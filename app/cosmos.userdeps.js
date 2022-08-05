@@ -3,7 +3,7 @@
 
 // Keeping global imports here is superior to making them bundle entry points
 // because this way they become hot-reloadable.
-
+import './styles/app.css';
 
 import fixture0 from './components/molecules/button/button.fixture.tsx';
 
