@@ -4,11 +4,13 @@
 .tooltip {
   small();
   themed();
-  padding: 6px 10px;
+  padding: 8px 12px;
   border-radius: 6px;
   background-color: var(--themed-bg);
   color: var(--themed-fg);
   display: none;
+  max-width: 200px;
+  text-align: center;
 
   &[data-show] {
     display: block;
