@@ -13,10 +13,13 @@ export interface NoteProps {
   action?: any;
 }
 
-const Note = ({ children, label, type = "surface", variant = "default", action, size }: NoteProps) => {
+const Note = (
+  { children, label, type = "surface", variant = "default", action, size }:
+    NoteProps,
+) => {
   const legibleTypes = ["success", "warning", "error"];
   if (!label && label != false) {
-    if (legibleTypes.indexOf(type)>=0) {
+    if (legibleTypes.indexOf(type) >= 0) {
       label = capitalize(type);
     } else {
       label = "Note";
@@ -29,17 +32,17 @@ const Note = ({ children, label, type = "surface", variant = "default", action, 
       direction={["column", "column", "row"]}
       justify="space-between"
       align="start"
-      className={
-        cn(
-          "note",
-          type,
-          variant,
-          size === "default" ? undefined : size,
-        )
-      }
+      className={cn(
+        "note",
+        type,
+        variant,
+        size === "default" ? undefined : size,
+      )}
     >
       <span style={{ flex: 1 }}>
-        <Text format="bold">{label ? `${label}${children ? ':' : ''} ` : null}</Text>
+        <Text format="bold">
+          {label ? `${label}${children ? ":" : ""} ` : null}
+        </Text>
         {children}
       </span>
       {action ? action : null}

@@ -13,11 +13,12 @@
     "forceConsistentCasingInFileNames": true,
     "baseUrl": ".",
     "typeRoots": [
-      "./app/types", "./node_modules/@types"
+      "./app/types",
+      "./node_modules/@types"
     ],
     "paths": {
       "~/*": ["./app/*"],
-      "@/*": ["./app/components/*"],
+      "@/*": ["./app/components/*"]
     },
 
     // Remix takes care of building everything in `remix build`.

@@ -9,11 +9,15 @@ export interface ErrorProps {
 
 const Error = ({ children, label = "Error" }: ErrorProps) => {
   return (
-    <Text style={{
-      color: "var(--error-color)"
-    }}>
+    <Text
+      style={{
+        color: "var(--error-color)",
+      }}
+    >
       <Icons.Warn />{" "}
-      <Text format="bold">{label ? `${label}${children ? ':' : ''} ` : null}</Text>
+      <Text format="bold">
+        {label ? `${label}${children ? ":" : ""} ` : null}
+      </Text>
       {children ? children : null}
     </Text>
   );

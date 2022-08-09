@@ -7,16 +7,20 @@ export interface BadgeProps {
   variant?: "outline" | "contrast" | "default";
 }
 
-const Badge = ({ children, type = "surface", variant = "default" }: BadgeProps) => {
-  return <span className={
-    cn(
-      "badge",
-      type,
-      variant,
-    )
-  }>
-    {children}
-  </span>
-}
+const Badge = (
+  { children, type = "surface", variant = "default" }: BadgeProps,
+) => {
+  return (
+    <span
+      className={cn(
+        "badge",
+        type,
+        variant,
+      )}
+    >
+      {children}
+    </span>
+  );
+};
 
 export default Badge;

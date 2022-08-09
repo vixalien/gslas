@@ -5,8 +5,8 @@ import { HeadersFunction, LinksFunction } from "@remix-run/node";
 /// @ts-ignore - is generated everytime by cosmos
 import { decorators, fixtures, rendererConfig } from "~/cosmos.userdeps.js";
 
-const shouldLoadCosmos =
-typeof window !== "undefined" && process.env.NODE_ENV === "development";
+const shouldLoadCosmos = typeof window !== "undefined" &&
+  process.env.NODE_ENV === "development";
 
 import styles from "~/styles/cosmos.css";
 import micronsStyle from "~/../public/microns/microns.css";

@@ -11,16 +11,27 @@ export interface ButtonProps {
   loading?: boolean;
   disabled?: boolean;
   width?: number | string;
-  style?: CSSProperties,
+  style?: CSSProperties;
 }
 
-const Button = ({ children, size, shape, width, type = "surface", variant = "default", disabled, style }: ButtonProps) => {
+const Button = (
+  {
+    children,
+    size,
+    shape,
+    width,
+    type = "surface",
+    variant = "default",
+    disabled,
+    style,
+  }: ButtonProps,
+) => {
   const fixedWidthStyles: CSSProperties = {
     overflow: "hidden",
     textOverflow: "ellipsis",
     whiteSpace: "nowrap",
     width,
-  }
+  };
 
   return (
     <button

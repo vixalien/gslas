@@ -3,17 +3,31 @@ import Badge, { BadgeProps } from ".";
 import Container from "../container";
 import { types } from "../variables";
 
-const Badges = ({ useTypes = true, ...props }: (Omit<BadgeProps, "children"> & { useTypes?: boolean })) => {
+const Badges = (
+  { useTypes = true, ...props }: Omit<BadgeProps, "children"> & {
+    useTypes?: boolean;
+  },
+) => {
   const data = ["1", "5", "50", "150", "500", "New"];
 
-  return <Container>
-    {data.map((item, i) => {
-      return <Container align="left">
-        <Badge key={item} type={useTypes ? types[i] : undefined as any} {...props}>{item}</Badge>
-      </Container>
-    })}
-  </Container>
-}
+  return (
+    <Container>
+      {data.map((item, i) => {
+        return (
+          <Container align="left">
+            <Badge
+              key={item}
+              type={useTypes ? types[i] : undefined as any}
+              {...props}
+            >
+              {item}
+            </Badge>
+          </Container>
+        );
+      })}
+    </Container>
+  );
+};
 
 const BadgeFixture = () => {
   const [type] = useSelect("Type", {
@@ -22,16 +36,18 @@ const BadgeFixture = () => {
   });
   const [variant] = useSelect("Variant", {
     options: ["default", "contrast", "outline"],
-    defaultValue: "default"
+    defaultValue: "default",
   });
   const [text] = useValue("Text", {
-    defaultValue: "Badge"
-  })
+    defaultValue: "Badge",
+  });
 
-  return <Badge variant={variant as any} type={type as any}>
-    {text}
-  </Badge>
-}
+  return (
+    <Badge variant={variant as any} type={type as any}>
+      {text}
+    </Badge>
+  );
+};
 
 export default {
   "Badge": BadgeFixture,
@@ -43,4 +59,4 @@ export default {
   "Contrast": <Badges variant="contrast" />,
 
   "Outline": <Badges variant="outline" />,
-}
+};

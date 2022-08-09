@@ -10,11 +10,17 @@ export interface DescriptionProps {
 
 const Description = ({ title, content, tooltip }: DescriptionProps) => {
   return (
-    <div className={
-      cn("description")
-    }>
+    <div className={cn("description")}>
       <dl>
-        <dt>{title} {tooltip ? <Tooltip text={tooltip}><Icons.Info /></Tooltip> : null}</dt>
+        <dt>
+          {title} {tooltip
+            ? (
+              <Tooltip text={tooltip}>
+                <Icons.Info />
+              </Tooltip>
+            )
+            : null}
+        </dt>
         <dd>{content}</dd>
       </dl>
     </div>
