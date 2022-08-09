@@ -1,0 +1,49 @@
+@import '../atoms/typography.styl';
+@import '../atoms/themed.styl';
+
+.tooltip {
+  small();
+  themed();
+  padding: 6px 10px;
+  border-radius: 6px;
+  background-color: var(--themed-bg);
+  color: var(--themed-fg);
+  display: none;
+
+  &[data-show] {
+    display: block;
+  }
+
+  .arrow {
+    visibility: hidden;
+
+    &::before {
+      visibility: visible;
+      content: '';
+      transform: rotate(45deg);
+    }
+
+    &, &::before {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      background: inherit;
+    }
+  }
+
+  &[data-popper-placement^='top'] > .arrow {
+    bottom: -4px;
+  }
+
+  &[data-popper-placement^='bottom'] > .arrow {
+    top: -4px;
+  }
+
+  &[data-popper-placement^='left'] > .arrow {
+    right: -4px;
+  }
+
+  &[data-popper-placement^='right'] > .arrow {
+    left: -4px;
+  }
+}
