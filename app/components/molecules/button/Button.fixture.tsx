@@ -2,6 +2,7 @@ import { useValue, useSelect } from 'react-cosmos/fixture';
 
 import Button, { ButtonProps } from ".";
 import Container from '~/components/atoms/container';
+import { Type, types } from "~/components/atoms/variables";
 
 const ButtonFixture = () => {
   const [text] = useValue('Text', { defaultValue: "Button" });
@@ -9,7 +10,7 @@ const ButtonFixture = () => {
     options: ['square', 'circle'],
   });
   const [type] = useSelect("Type", {
-    options: ["primary", "secondary", "success", "warning", "error"]
+    options: types,
   });
   const [variant] = useSelect("Variant", {
     options: ["default", "shadow", "ghost"],
@@ -28,7 +29,7 @@ const ButtonFixture = () => {
 
   return <Button
     shape={shape}
-    type={type}
+    type={type as Type}
     variant={variant}
     loading={loading === 'true'}
     disabled={disabled === 'true'}
@@ -39,11 +40,10 @@ const ButtonFixture = () => {
 }
 
 const ButtonSet = (props: ButtonProps) => {
-  const types = ["primary", "secondary", "success", "warning", "error"] as const;
   return (
     <Container direction={['column', 'row', 'row']}>
       {types.map(type => {
-        return <Button key={type} type={type} {...props} />
+        return <Button key={type} type={type as Type} {...props} />
       })}
     </Container>
   );
@@ -61,7 +61,10 @@ const ButtonType = (props: ButtonProps) => {
 }
 
 export default {
-  "Type - Primary": <ButtonType>Button</ButtonType>,
+  Button: ButtonFixture,
+
+  "Type - Default": <ButtonType type="surface">Button</ButtonType>,
+  "Type - Primary": <ButtonType type="primary">Button</ButtonType>,
   "Type - Secondary": <ButtonType type='secondary'>Button</ButtonType>,
   "Type - Success": <ButtonType type='success'>Button</ButtonType>,
   "Type - Warning": <ButtonType type='warning'>Button</ButtonType>,

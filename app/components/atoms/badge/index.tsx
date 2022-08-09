@@ -1,12 +1,13 @@
 import cn from "classnames";
+import { Type } from "../variables";
 
 export interface BadgeProps {
   children: any;
-  type?: "success" | "error" | "error" | "warning" | "primary" | "secondary";
+  type?: Type;
   variant?: "outline" | "contrast" | "default";
 }
 
-const Badge = ({ children, type = "primary", variant = "default" }: BadgeProps) => {
+const Badge = ({ children, type = "surface", variant = "default" }: BadgeProps) => {
   return <span className={
     cn(
       "badge",

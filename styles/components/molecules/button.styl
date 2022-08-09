@@ -1,9 +1,9 @@
+@import '../atoms/themed.styl';
+
 .button {
+  themed();
   --shadow-small: 0 5px 10px rgba(0, 0, 0, 0.12);
   --shadow-medium: 0 8px 30px rgba(0, 0, 0, 0.12);
-  --themed-fg: var(--surface-text-color);
-  --themed-bg: var(--primary-color);
-  --themed-border: var(--themed-bg);
   button-text();
   border-radius: 5px;
   padding: 6px 12px;
@@ -16,43 +16,14 @@
     border-radius: 20px;
   }
 
-  &.primary {
-  }
-
-  &.secondary {
-    --themed-fg: var(--secondary-color);
-    --themed-bg: var(--background-color);
-    --themed-border: var(--themed-bg);
-
-    &.default {
-      border-color: var(--secondary-color);
-    }
-
-    &.ghost {
-      --themed-bg: var(--secondary-color);
-    }
-  }
-
-  &.success {
-    --themed-bg: var(--success-color);
-  }
-
-  &.error {
-    --themed-bg: var(--error-color);
-  }
-
-  &.warning {
-    --themed-bg: var(--warning-color);
-  }
-
   // variants
   &.default {
     color: var(--themed-fg);
     background-color: var(--themed-bg);
-    border: 2px solid var(--themed-border);
+    border: 2px solid var(--themed-bg);
 
     &:hover {
-      color: var(--themed-bg);
+      color: var(--themed-border);
       background-color: var(--themed-fg);
       border-color: var(--themed-bg);
     }
@@ -61,7 +32,7 @@
   &.shadow {
     color: var(--themed-fg);
     background-color: var(--themed-bg);
-    border: 2px solid var(--themed-border);
+    border: 2px solid var(--themed-bg);
     box-shadow: var(--shadow-small);
 
     &:hover {
@@ -75,6 +46,7 @@
     background-image: linear-gradient(to right, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.8));
 
     &:hover {
+      color: var(--themed-border);
       background-color: var(--themed-bg);
     }
   }

@@ -1,11 +1,12 @@
 import cn from "classnames";
 import { CSSProperties } from "react";
+import { Type } from "~/components/atoms/variables";
 
 export interface ButtonProps {
   children: any;
   size?: "small" | "large";
   shape?: "square" | "circle";
-  type?: "secondary" | "success" | "error" | "warning" | "primary";
+  type?: Type | "default";
   variant?: "shadow" | "ghost" | "default";
   loading?: boolean;
   disabled?: boolean;
@@ -13,7 +14,7 @@ export interface ButtonProps {
   style?: CSSProperties,
 }
 
-const Button = ({ children, size, shape, width, type, variant, disabled, style }: ButtonProps) => {
+const Button = ({ children, size, shape, width, type = "surface", variant = "default", disabled, style }: ButtonProps) => {
   const fixedWidthStyles: CSSProperties = {
     overflow: "hidden",
     textOverflow: "ellipsis",
@@ -28,8 +29,8 @@ const Button = ({ children, size, shape, width, type, variant, disabled, style }
           size,
           circle: shape === "circle",
         },
-        !type ? "primary" : type,
-        !variant ? "default" : variant,
+        type === "default" ? "success" : type,
+        variant,
       ])}
       style={{
         ...(width ? fixedWidthStyles : {}),

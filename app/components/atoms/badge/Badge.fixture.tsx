@@ -1,16 +1,15 @@
 import { useSelect, useValue } from "react-cosmos/fixture";
 import Badge, { BadgeProps } from ".";
 import Container from "../container";
+import { types } from "../variables";
 
-const allTypes = ["primary", "secondary", "success", "error", "warning"];
-
-const Badges = ({ types = true, ...props }: (Omit<BadgeProps, "children"> & { types?: boolean })) => {
-  const data = ["1", "5", "50", "150", "New"];
+const Badges = ({ useTypes = true, ...props }: (Omit<BadgeProps, "children"> & { useTypes?: boolean })) => {
+  const data = ["1", "5", "50", "150", "500", "New"];
 
   return <Container>
     {data.map((item, i) => {
       return <Container align="left">
-        <Badge key={item} type={types ? allTypes[i] : undefined as any} {...props}>{item}</Badge>
+        <Badge key={item} type={useTypes ? types[i] : undefined as any} {...props}>{item}</Badge>
       </Container>
     })}
   </Container>
@@ -18,8 +17,8 @@ const Badges = ({ types = true, ...props }: (Omit<BadgeProps, "children"> & { ty
 
 const BadgeFixture = () => {
   const [type] = useSelect("Type", {
-    options: allTypes,
-    defaultValue: "primary",
+    options: types,
+    defaultValue: "surface",
   });
   const [variant] = useSelect("Variant", {
     options: ["default", "contrast", "outline"],
@@ -37,7 +36,7 @@ const BadgeFixture = () => {
 export default {
   "Badge": BadgeFixture,
 
-  "Default": <Badges types={false} />,
+  "Default": <Badges useTypes={false} />,
 
   "Types": <Badges />,
 
