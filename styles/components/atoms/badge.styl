@@ -1,12 +1,13 @@
 @import 'typography.styl';
+@import 'themed.styl';
 
 .badge {
   small();
+  themed();
   border-radius: 15px;
   padding: 0 7px;
   display: inline-block;
   border: 1px solid var(--themed-bg);
-
   --themed-fg: var(--surface-text-color);
 
   &.default {
@@ -24,30 +25,5 @@
     background-color: var(--background-color);
     color: var(--themed-border);
     border-color: var(--themed-border);
-  }
-
-  &.primary {
-    --themed-bg: var(--primary-color);
-    --themed-border: var(--primary-color-dark);
-  }
-
-  &.success {
-    --themed-bg: var(--success-color);
-    --themed-border: var(--success-color-dark);
-  }
-
-  &.error {
-    --themed-bg: var(--error-color);
-    --themed-border: var(--error-color-dark);
-  }
-
-  &.warning {
-    --themed-bg: var(--warning-color);
-    --themed-border: var(--warning-color-dark);
-  }
-
-  &.secondary {
-    --themed-bg: var(--secondary-color);
-    --themed-border: var(--secondary-color-dark);
   }
 }
