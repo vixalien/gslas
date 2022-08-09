@@ -7410,6 +7410,11 @@ write-file-atomic@^2.3.0:
     imurmurhash "^0.1.4"
     signal-exit "^3.0.2"
 
+written@^0.1.8:
+  version "0.1.8"
+  resolved "https://registry.yarnpkg.com/written/-/written-0.1.8.tgz#0118737a1f285840d4ad2366de85d5f08b451000"
+  integrity sha512-D4M/vzqrI4jZ/Qy+QS4xL47hv4CX1tNuRLuiUw0bvMLXqxmBzQqOZYoU9FMPLE6ONQB4UhVKZKy7k9PoS3bEUQ==
+
 ws@^7.4.5:
   version "7.5.9"
   resolved "https://registry.yarnpkg.com/ws/-/ws-7.5.9.tgz#54fa7db29f4c7cec68b1ddd3a89de099942bb591"
