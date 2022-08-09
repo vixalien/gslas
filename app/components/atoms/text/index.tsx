@@ -1,4 +1,4 @@
-import classNames from "classnames";
+import cn from "classnames";
 import { createElement, CSSProperties } from "react";
 
 
@@ -41,9 +41,10 @@ export interface TextProps {
   align?: "left" | "center" | "right";
   format?: ExtendedModifier | ExtendedModifier[];
   style?: CSSProperties;
+  className?: string;
 }
 
-const Text = ({ tag, children, style, size, weight, color, format, truncate, align }: TextProps) => {
+const Text = ({ tag, children, style, size, weight, color, format, truncate, align, className }: TextProps) => {
   const realTag = extendedToModifier(tag as any) || tag || "span";
 
   let sizeProps: CSSProperties = {
@@ -68,7 +69,8 @@ const Text = ({ tag, children, style, size, weight, color, format, truncate, ali
       color,
       ...style
     },
-    className: classNames(
+    className: cn(
+      className,
       `text`,
       format && [format].flat().map(extendedToModifier).join(" "),
       align && `align-${align}`,

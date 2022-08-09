@@ -4,7 +4,7 @@ import { Type } from "~/components/atoms/variables";
 
 export interface ButtonProps {
   children: any;
-  size?: "small" | "large";
+  size?: "small" | "large" | "default";
   shape?: "square" | "circle";
   type?: Type | "default";
   variant?: "shadow" | "ghost" | "default";
@@ -26,9 +26,9 @@ const Button = ({ children, size, shape, width, type = "surface", variant = "def
     <button
       className={cn("button", [
         {
-          size,
           circle: shape === "circle",
         },
+        size === "default" ? undefined : size,
         type === "default" ? "success" : type,
         variant,
       ])}

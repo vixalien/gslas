@@ -9,6 +9,9 @@ const ButtonFixture = () => {
   const [shape] = useSelect('Shape', {
     options: ['square', 'circle'],
   });
+  const [size] = useSelect('Size', {
+    options: ['default', 'small', 'large'],
+  });
   const [type] = useSelect("Type", {
     options: types,
   });
@@ -34,6 +37,7 @@ const ButtonFixture = () => {
     loading={loading === 'true'}
     disabled={disabled === 'true'}
     width={width}
+    size={size}
   >
     {text}
   </Button>
@@ -62,6 +66,12 @@ const ButtonType = (props: ButtonProps) => {
 
 export default {
   Button: ButtonFixture,
+
+  "Sizes": <Container direction={["column", "row", "row"]} align="start">
+    <Button size='small'>Small</Button>
+    <Button>Default</Button>
+    <Button size='large'>Large</Button>
+  </Container>,
 
   "Type - Default": <ButtonType type="surface">Button</ButtonType>,
   "Type - Primary": <ButtonType type="primary">Button</ButtonType>,
