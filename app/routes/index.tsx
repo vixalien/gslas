@@ -1,3 +1,13 @@
+import styles from "~/styles/cosmos.css";
+import micronsStyle from "~/../public/microns/microns.css";
+
+export function links() {
+  return [
+    { rel: "stylesheet", href: styles },
+    { rel: "stylesheet", href: micronsStyle },
+  ];
+}
+
 export default function Index() {
   return (
     <div style={{ fontFamily: "system-ui, sans-serif", lineHeight: "1.4" }}>

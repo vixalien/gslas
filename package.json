@@ -2,9 +2,11 @@
   "private": true,
   "sideEffects": false,
   "scripts": {
+    "prepare": "yarn microns && yarn build:css",
     "build": "remix build",
     "dev": "remix dev",
     "start": "remix-serve build",
+    "microns": "cp node_modules/microns/fonts/* public/microns",
     "clean:css": "rm -rf app/styles/*",
     "dev:css": "yarn clean:css && stylus styles/app.styl styles/cosmos.styl -o app/styles -m -w",
     "build:css": "yarn clean:css && stylus styles/app.styl -o app/styles -c",
@@ -17,6 +19,7 @@
     "@remix-run/react": "^1.6.7",
     "@remix-run/serve": "^1.6.7",
     "classnames": "^2.3.1",
+    "microns": "^1.0.11",
     "react": "^17.0.2",
     "react-dom": "^17.0.2",
     "react-popper": "^2.3.0"

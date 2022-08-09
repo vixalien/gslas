@@ -44,7 +44,7 @@ export interface TextProps {
 }
 
 const Text = ({ tag, children, style, size, weight, color, format, truncate, align }: TextProps) => {
-  const realTag = extendedToModifier(tag as any) || tag || "p";
+  const realTag = extendedToModifier(tag as any) || tag || "span";
 
   let sizeProps: CSSProperties = {
     fontSize: size,

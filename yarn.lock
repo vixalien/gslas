@@ -5199,6 +5199,11 @@ micromatch@^4.0.2, micromatch@^4.0.4:
     braces "^3.0.2"
     picomatch "^2.3.1"
 
+microns@^1.0.11:
+  version "1.0.11"
+  resolved "https://registry.yarnpkg.com/microns/-/microns-1.0.11.tgz#4178133c2791db4cd622f8496ada66e46928b6b2"
+  integrity sha512-k5xH+E8zSMeCHhNcrNLBQk4Zu6qMWZP2jMfIT7xMRaAxwOQnMPUWxcuZ6GUzjs9sn+FEIH9pquOw8QtoBzB+Gg==
+
 mime-db@1.52.0, "mime-db@>= 1.43.0 < 2":
   version "1.52.0"
   resolved "https://registry.yarnpkg.com/mime-db/-/mime-db-1.52.0.tgz#bbabcdc02859f4987301c856e3387ce5ec43bf70"
