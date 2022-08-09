@@ -1,0 +1,15 @@
+progress {
+  --color: var(--primary-color);
+
+  width: 100px;
+  height: 10px;
+  appearance: none;
+  border: none;
+  border-radius: 3px;
+  overflow: hidden;
+  background-color: var(--accent-color-light);
+
+  &::-moz-progress-bar, &::-webkit-progress-value {
+    background-color: var(--color);
+  }
+}
