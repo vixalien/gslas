@@ -1,29 +1,34 @@
 title() {
   font-size: 64px;
-  font-weight: bold;
+  font-weight: 800;
   color: var(--text-color);
+  line-height: 4rem;
 }
 
 header2() {
   font-size: 40px;
-  font-weight: bold;
+  font-weight: 800;
   color: var(--text-color);
+  line-height: 3rem;
 }
 
 header3() {
   font-size: 24px;
-  font-weight: bold;
+  font-weight: 800;
   color: var(--text-color);
+  line-height: 2.5rem;
 }
 
 subtitle() {
   font-size: 24px;
   color: var(--text-color);
+  line-height: 2.5rem;
 }
 
 body() {
   font-size: 16px;
   color: var(--text-color);
+  line-height: 2rem;
 }
 
 bold() {
@@ -43,7 +48,7 @@ pre-title() {
 
 button-text() {
   font-size: 16px;
-  letter-spacing: .04em;
+  letter-spacing: 0.04em;
   font-weight: bold;
   text-transform: uppercase;
   color: var(--text-color);
@@ -51,9 +56,114 @@ button-text() {
 
 link-text() {
   font-size: 16px;
-  letter-spacing: .04em;
+  letter-spacing: 0.04em;
   font-weight: bold;
   text-transform: uppercase;
   border-bottom: 1px solid currentColor;
   color: var(--link-color);
+}
+
+h1 {
+  title();
+}
+
+h2 {
+  header2();
+}
+
+h3 {
+  header3();
+}
+
+h4 {
+  subtitle();
+}
+
+h5, dt {
+  pre-title();
+}
+
+p, ul, ol, dd, menu, .body {
+  body();
+}
+
+b {
+  bold();
+}
+
+small {
+  small();
+}
+
+a[href] {
+  link-text();
+}
+
+.text {
+  &.bold {
+    bold();
+  }
+
+  &.small {
+    small();
+  }
+
+  &.italic {
+    font-style: italic;
+  }
+
+  &.strike {
+    text-decoration: line-through;
+  }
+
+  &.underline {
+    text-decoration: underline;
+  }
+
+  &.strike.underline {
+    text-decoration: underline line-through;
+  }
+
+  &.truncate {
+    display: inline-block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    word-wrap: normal;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  &.clamp {
+    --clamp: 1;
+    display: -webkit-box;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    -webkit-line-clamp: var(--clamp);
+    -webkit-box-orient: vertical;
+  }
+
+  for alignment in center left right {
+    &.align-{alignment} {
+      text-align: alignment;
+    }
+  }
+}
+
+ul {
+  list-style-type: none;
+
+  li {
+    &::before {
+      content: "–";
+      position: absolute;
+      margin-left: -15px;
+    }
+  }
+}
+
+dl {
+  dd {
+    margin-bottom: 1em;
+  }
 }

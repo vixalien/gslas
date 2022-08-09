@@ -1,10 +1,10 @@
 import Container, { ContainerProps } from ".";
 
-const BlueContainer = ({ style, children, ...props }: Omit<ContainerProps, 'children'> & { children?: any }) => {
+export const BlueContainer = ({ style, children, ...props }: Omit<ContainerProps, 'children'> & { children?: any }) => {
   return <Container
     style={{
-      backgroundColor: "blue",
-      color: "white",
+      backgroundColor: "var(--success-color)",
+      color: "var(--surface-text-color)",
       padding: 10,
       borderRadius: 5,
       ...style,
