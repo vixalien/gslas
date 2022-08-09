@@ -8,7 +8,7 @@ import { decorators, fixtures, rendererConfig } from "~/cosmos.userdeps.js";
 const shouldLoadCosmos =
 typeof window !== "undefined" && process.env.NODE_ENV === "development";
 
-import styles from "~/styles/app.css";
+import styles from "~/styles/cosmos.css";
 
 export function links() {
   return [{ rel: "stylesheet", href: styles }];

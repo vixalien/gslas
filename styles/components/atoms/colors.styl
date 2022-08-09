@@ -1,0 +1,40 @@
+adjustment = 30%;
+
+:root {
+  --primary-color: #ED4B9E;
+  --primary-color-light: lighten(@--primary-color, adjustment);
+  --primary-color-dark: darken(@--primary-color, adjustment);
+
+  --surface-color: #8C8CA1;
+  --surface-color-light: lighten(@--surface-color, adjustment);
+  --surface-color-dark: darken(@--surface-color, adjustment);
+
+  --accent-color: #ECF1F4;
+  --accent-color-light: lighten(@--accent-color, adjustment);
+  --accent-color-dark: darken(@--accent-color, adjustment);
+
+  --background-color: #FFF;
+  --surface-background-color: #0E0E2C;
+  --accent-background-color: var(--accent-color);
+
+  --text-color: #0E0E2C;
+  --surface-text-color: #FAFCFE;
+  --accent-text-color: #4A4A68;
+  --link-color: #4B4DED;
+
+  --secondary-color: #666;
+  --secondary-color-light: lighten(@--secondary-color, adjustment);
+  --secondary-color-dark: #000;
+
+  --success-color: #0070F3;
+  --success-color-light: lighten(@--success-color, adjustment);
+  --success-color-dark: darken(@--success-color, adjustment);
+
+  --warning-color: #F5A623;
+  --warning-color-light: lighten(@--warning-color, adjustment);
+  --warning-color-dark: darken(@--warning-color, adjustment);
+
+  --error-color: #E00;
+  --error-color-light: lighten(@--error-color, adjustment);
+  --error-color-dark: darken(@--error-color, adjustment);
+}
