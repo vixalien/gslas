@@ -43,16 +43,14 @@ const Tooltip = ({ text, children, position, type = "default" }: TooltipProps) =
 
   return (
     <>
-      <Container align='left'>
-        <div ref={setReferenceElement}
-          onMouseEnter={show}
-          onFocus={show}
-          onMouseLeave={hide}
-          onBlur={hide}
-        >
-          {children}
-        </div>
-      </Container>
+      <span ref={setReferenceElement}
+        onMouseEnter={show}
+        onFocus={show}
+        onMouseLeave={hide}
+        onBlur={hide}
+      >
+        {children}
+      </span>
 
       <div
         ref={setPopperElement}
