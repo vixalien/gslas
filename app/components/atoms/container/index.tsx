@@ -10,9 +10,17 @@ export interface ContainerProps {
   gap?: number | string;
   direction?: [Direction, Direction, Direction];
   style?: CSSProperties,
+  align?: "center" | "left" | "right" | "stretch";
 }
 
-const Container = ({ children, row, direction, flex, style, gap }: ContainerProps) => {
+const alignMap = new Map<ContainerProps["align"], string> ([
+  ["center", "center"],
+  ["stretch", "stretch"],
+  ["left", "flex-start"],
+  ["right", "flex-end"],
+])
+
+const Container = ({ children, row, direction, flex, style, gap, align }: ContainerProps) => {
   return <div
     className={cn("container", {
       "sm-row": direction?.[0] ? direction[0] === "row" : row,
@@ -20,7 +28,9 @@ const Container = ({ children, row, direction, flex, style, gap }: ContainerProp
       "lg-row": direction?.[2] ? direction[2] === "row" : row,
     })}
     style={{
-      flex: flex || 1,
+      flex: flex,
+      /// @ts-ignore custom prop
+      "--align": alignMap.get(align) || align,
       /// @ts-ignore custom prop
       "--gap-ratio": gap,
       ...style,

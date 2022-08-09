@@ -1,13 +1,14 @@
 .container {
   --gap: 24px;
   --gap-ratio: 1;
+  --align: stretch;
 
   display: flex;
   flex-direction: column;
   min-width: 1px;
   max-width: 100%;
   justify-content: flex-start;
-  align-items: stretch;
+  align-items: var(--align);
   gap: calc(var(--gap) * var(--gap-ratio));
 
   &.sm-row {

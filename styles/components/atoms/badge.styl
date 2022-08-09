@@ -1,0 +1,53 @@
+@import 'typography.styl';
+
+.badge {
+  small();
+  border-radius: 15px;
+  padding: 0 7px;
+  display: inline-block;
+  border: 1px solid var(--themed-bg);
+
+  --themed-fg: var(--surface-text-color);
+
+  &.default {
+    background-color: var(--themed-bg);
+    color: var(--themed-fg);
+  }
+
+  &.contrast {
+    background-image: linear-gradient(to right, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.8));
+    color: var(--themed-border);
+    background-color: var(--themed-bg);
+  }
+
+  &.outline {
+    background-color: var(--background-color);
+    color: var(--themed-border);
+    border-color: var(--themed-border);
+  }
+
+  &.primary {
+    --themed-bg: var(--primary-color);
+    --themed-border: var(--primary-color-dark);
+  }
+
+  &.success {
+    --themed-bg: var(--success-color);
+    --themed-border: var(--success-color-dark);
+  }
+
+  &.error {
+    --themed-bg: var(--error-color);
+    --themed-border: var(--error-color-dark);
+  }
+
+  &.warning {
+    --themed-bg: var(--warning-color);
+    --themed-border: var(--warning-color-dark);
+  }
+
+  &.secondary {
+    --themed-bg: var(--secondary-color);
+    --themed-border: var(--secondary-color-dark);
+  }
+}
