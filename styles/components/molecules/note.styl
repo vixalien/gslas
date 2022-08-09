@@ -1,0 +1,35 @@
+@import '../atoms/themed.styl';
+
+.note {
+  themed();
+  --themed-bg: var(--accent-color-light);
+  --themed-border: var(--surface-background-color);
+
+  border: 1px solid var(--themed-bg);
+  color: var(--themed-border);
+  padding: 5px 7px;
+  border-radius: 5px;
+
+  // sizes
+  &.small {
+    padding: 3px 7px;
+    font-size: 14px;
+  }
+
+  &.large {
+    font-size: 18px;
+    padding: 8px 12px;
+  }
+
+  // variants
+  &.fill {
+    background-color: var(--themed-bg);
+    color: var(--themed-fg);
+  }
+
+  &.contrast {
+    background-image: linear-gradient(to right, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.8));
+    background-color: var(--themed-bg);
+    color: var(--themed-border);
+  }
+}
