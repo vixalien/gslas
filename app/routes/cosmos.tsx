@@ -9,7 +9,7 @@ const shouldLoadCosmos = typeof window !== "undefined" &&
   process.env.NODE_ENV === "development";
 
 import styles from "~/styles/cosmos.css";
-import micronsStyle from "~/../public/microns/microns.css";
+import micronsStyle from "~/../public/css/microns.css";
 
 export function links() {
   return [

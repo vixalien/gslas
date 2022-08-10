@@ -10,4 +10,3 @@ node_modules
 /app/styles/
 
 /public/microns
-!/public/microns/microns.css

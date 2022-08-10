@@ -1,5 +1,5 @@
 import styles from "~/styles/cosmos.css";
-import micronsStyle from "~/../public/microns/microns.css";
+import micronsStyle from "~/../public/css/microns.css";
 
 export function links() {
   return [
