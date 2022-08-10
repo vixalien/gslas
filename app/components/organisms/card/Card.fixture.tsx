@@ -1,5 +1,5 @@
 import Container from "~/components/atoms/container";
-import { types } from "~/components/atoms/variables";
+import { Type, types } from "~/components/atoms/variables";
 import Button from "~/components/molecules/button";
 import Card from ".";
 
@@ -9,7 +9,7 @@ export default {
       title="The quick brown fox jumps over the lazy dog"
       description="The quick brown fox jumps over the lazy dog"
       status="The quick brown fox jumps over the lazy dog"
-      actions={<Button small>Hello</Button>}
+      actions={<Button size="small">Hello</Button>}
     />
   ),
 
@@ -18,7 +18,7 @@ export default {
       title="The quick brown fox jumps over the lazy dog"
       description="The quick brown fox jumps over the lazy dog"
       status="The quick brown fox jumps over the lazy dog"
-      actions={<Button small>Hello</Button>}
+      actions={<Button size="small">Hello</Button>}
       disabled
     />
   ),
@@ -28,7 +28,7 @@ export default {
       title="The quick brown fox jumps over the lazy dog"
       description="The quick brown fox jumps over the lazy dog"
       status="The quick brown fox jumps over the lazy dog"
-      actions={<Button small>Hello</Button>}
+      actions={<Button size="small">Hello</Button>}
       disabled="content"
     />
   ),
@@ -38,7 +38,7 @@ export default {
       title="The quick brown fox jumps over the lazy dog"
       description="The quick brown fox jumps over the lazy dog"
       status="The quick brown fox jumps over the lazy dog"
-      actions={<Button small>Hello</Button>}
+      actions={<Button size="small">Hello</Button>}
       disabled="footer"
     />
   ),
@@ -50,8 +50,8 @@ export default {
           title="The quick brown fox jumps over the lazy dog"
           description="The quick brown fox jumps over the lazy dog"
           status="The quick brown fox jumps over the lazy dog"
-          actions={<Button small>Hello</Button>}
-          type={type}
+          actions={<Button size="small">Hello</Button>}
+          type={type as Type}
         />
       )
     })}

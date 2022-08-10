@@ -1,5 +1,5 @@
 ---
-to: app/components/<%= type %>/<%= name %>/<%= Name %>.fixture.js
+to: app/components/<%= type %>/<%= name %>/<%= Name %>.fixture.tsx
 ---
 import <%= Name %> from "."
 
