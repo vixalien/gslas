@@ -19,14 +19,16 @@ adjustment = 30%;
 
   --text-color: #0E0E2C;
   --surface-text-color: #FAFCFE;
-  --accent-text-color: #4A4A68;
   --link-color: #4B4DED;
+
+  --accent-text-color: #4A4A68;
+  --accent-drop-color: alpha(@--accent-text-color, 10%);
 
   --secondary-color: #666;
   --secondary-color-light: lighten(@--secondary-color, adjustment);
   --secondary-color-dark: #000;
 
-  --success-color: #0070F3;
+  --success-color: #31D0AA;
   --success-color-light: lighten(@--success-color, adjustment);
   --success-color-dark: darken(@--success-color, adjustment);
 
