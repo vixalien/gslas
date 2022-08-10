@@ -29,7 +29,7 @@ const Note = (
   return (
     <Container
       gap={0.5}
-      direction={["column", "column", "row"]}
+      direction={["column", "row", "row"]}
       justify="space-between"
       align="start"
       className={cn(

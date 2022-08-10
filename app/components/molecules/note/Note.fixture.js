@@ -39,6 +39,9 @@ export default {
 
   "Types": (
     <Container>
+      <Note type="surface">
+        This note details some information.
+      </Note>
       <Note type="primary">This note details some information.</Note>
       <Note type="secondary">
         This note details some secondary information.
@@ -51,6 +54,9 @@ export default {
 
   "Filled": (
     <Container>
+      <Note type="surface" variant="fill">
+        This note details some information.
+      </Note>
       <Note type="primary" variant="fill">
         This note details some information.
       </Note>
@@ -65,6 +71,9 @@ export default {
 
   "Contrast": (
     <Container>
+      <Note type="surface" variant="contrast">
+        This note details some information.
+      </Note>
       <Note type="primary" variant="contrast">
         This note details some information.
       </Note>
