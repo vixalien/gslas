@@ -6,7 +6,7 @@ export interface ButtonProps {
   children: any;
   size?: "small" | "large" | "default";
   shape?: "square" | "circle";
-  type?: Type | "default";
+  type?: Type;
   variant?: "shadow" | "ghost" | "default";
   loading?: boolean;
   disabled?: boolean;
@@ -40,7 +40,7 @@ const Button = (
           circle: shape === "circle",
         },
         size === "default" ? undefined : size,
-        type === "default" ? "success" : type,
+        type,
         variant,
       ])}
       style={{

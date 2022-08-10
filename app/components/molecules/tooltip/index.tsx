@@ -8,12 +8,12 @@ import cn from "classnames";
 export interface TooltipProps {
   text: any;
   children: any;
-  type?: Type | "default";
+  type?: Type;
   position?: Placement;
 }
 
 const Tooltip = (
-  { text, children, position, type = "default" }: TooltipProps,
+  { text, children, position, type = "surface" }: TooltipProps,
 ) => {
   const [visible, setVisible] = useState(false);
   const [referenceElement, setReferenceElement] = useState<HTMLElement | null>(
@@ -66,7 +66,7 @@ const Tooltip = (
         ref={setPopperElement}
         className={cn(
           "tooltip",
-          type === "default" ? undefined : type,
+          type,
         )}
         style={styles.popper}
         data-show={visible ? "show" : undefined}

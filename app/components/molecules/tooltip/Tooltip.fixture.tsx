@@ -69,7 +69,7 @@ export default {
 
       <Container row style={{ padding: 50 }}>
         <Container align="center">
-          <Tooltip text="The Evil Rabbit Jumped over the Fence" type="default">
+          <Tooltip text="The Evil Rabbit Jumped over the Fence" type="surface">
             <span>Default</span>
           </Tooltip>
         </Container>
