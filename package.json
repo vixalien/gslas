@@ -6,7 +6,7 @@
     "build": "remix build",
     "dev": "remix dev",
     "start": "remix-serve build",
-    "microns": "cp node_modules/microns/fonts/* public/microns",
+    "microns": "mkdir public/microns -p && cp node_modules/microns/fonts/* public/microns",
     "clean:css": "rm -rf app/styles/*",
     "dev:css": "yarn clean:css && stylus styles/app.styl styles/cosmos.styl -o app/styles -m -w --sourcemap-inline",
     "build:css": "yarn clean:css && stylus styles/app.styl -o app/styles -c",
