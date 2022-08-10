@@ -1,5 +1,6 @@
 import cn from "classnames";
 import ImportedIcons from "microns/icons.json";
+import { HTMLAttributes } from "react";
 
 export type IconMeta = {
   name: string;
@@ -120,7 +121,7 @@ export type Icon =
   | "Web"
   | "Wifi";
 
-export interface IconProps {
+export interface IconProps extends HTMLAttributes<HTMLSpanElement> {
   align?: "top" | "bottom" | "middle";
   color?: string;
   size?: string | number;
@@ -135,10 +136,11 @@ const alignMap = new Map([
 const Icon = (icon: string) => {
   const meta = (ImportedIcons as IconMetas).find((i) => i.name === icon)!;
 
-  return ({ align, size, color }: IconProps) => {
+  return ({ align, size, color, className, style, ...props }: IconProps) => {
     return (
       <span
         className={cn(
+          className,
           "icon mu",
           meta.class,
         )}
@@ -146,7 +148,9 @@ const Icon = (icon: string) => {
           verticalAlign: align ? alignMap.get(align) : undefined,
           fontSize: size,
           color: color,
+          ...style,
         }}
+        {...props}
       />
     );
   };
