@@ -1,0 +1,35 @@
+@import '../atoms/themed.styl';
+
+.card {
+  themed();
+  --gap-ratio: 0.5;
+  --theme-gap: calc(var(--gap) * var(--gap-ratio));
+  border: 1px solid var(--themed-border);
+  border-radius: 10px;
+  overflow: hidden;
+
+  &.surface {
+    --themed-border: var(--accent-color-light);
+  }
+
+  & > .content, & > .footer {
+    &[aria-disabled] {
+      user-select: none;
+      cursor: not-allowed;
+
+      h4, p, .status {
+        color: var(--secondary-color-light);
+      }
+    }
+  }
+
+  & > .content {
+    padding: var(--theme-gap);
+  }
+
+  & > .footer {
+    border-block-start: 1px solid var(--themed-border);
+    padding: var(--theme-gap);
+    background-color: var(--surface-text-color);
+  }
+}
