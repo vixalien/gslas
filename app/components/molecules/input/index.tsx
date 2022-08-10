@@ -12,9 +12,10 @@ export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   suffix?: any;
   label?: string;
   ref?: ClassAttributes<HTMLInputElement>["ref"],
+  disabled?: boolean;
 }
 
-const Input = ({ placeholder, valid, error, clearable, onChange, prefix, suffix, ref, label, ...props }: InputProps) => {
+const Input = ({ placeholder, valid, error, clearable, onChange, prefix, suffix, ref, label, disabled, ...props }: InputProps) => {
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [value, setValue] = useState("");
   const [clearVisible, setClearVisible] = useState(false);
@@ -25,7 +26,7 @@ const Input = ({ placeholder, valid, error, clearable, onChange, prefix, suffix,
   }, [value])
 
   return (
-    <label className="input-area">
+    <label className="input-area" >
 
       {label ? <>
         <span className="text pre-title">
@@ -36,7 +37,8 @@ const Input = ({ placeholder, valid, error, clearable, onChange, prefix, suffix,
 
       <div className={cn("input", {
         valid,
-        error
+        error,
+        disabled
       })}>
         <div className="prefix">
           {prefix ? prefix : null}
@@ -52,6 +54,7 @@ const Input = ({ placeholder, valid, error, clearable, onChange, prefix, suffix,
             setValue(e.currentTarget.value);
             onChange?.(e);
           }}
+          disabled={disabled}
           {...props}
         />
 

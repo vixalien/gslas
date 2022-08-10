@@ -48,4 +48,8 @@ export default {
   Label: <Container>
     <Input placeholder="Password" label="Enter your password" />
   </Container>,
+
+  Disabled: <Container>
+    <Input placeholder="Password" label="Enter your password" disabled/>
+  </Container>,
 }
