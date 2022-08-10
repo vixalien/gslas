@@ -1,9 +1,9 @@
 import cn from "classnames";
-import { CSSProperties } from "react";
+import { CSSProperties, HTMLAttributes } from "react";
 
 type Direction = "row" | "column";
 
-export interface ContainerProps {
+export interface ContainerProps extends HTMLAttributes<HTMLDivElement> {
   children: any;
   row?: boolean;
   flex?: number | string;
@@ -23,7 +23,7 @@ const alignMap = new Map<ContainerProps["align"], string>([
 ]);
 
 const Container = (
-  { children, row, direction, flex, style, gap, align, className, justify }:
+  { children, row, direction, flex, style, gap, align, className, justify, ...props }:
     ContainerProps,
 ) => {
   return (
@@ -42,6 +42,7 @@ const Container = (
         justifyContent: justify,
         ...style,
       }}
+      {...props}
     >
       {children}
     </div>
