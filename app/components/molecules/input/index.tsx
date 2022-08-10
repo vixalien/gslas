@@ -1,0 +1,80 @@
+import cn from "classnames";
+import { ClassAttributes, InputHTMLAttributes, useEffect, useRef, useState } from "react";
+import Icons from "~/components/atoms/icons";
+import Spacer from "~/components/atoms/spacer";
+import Error from "../error";
+
+export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
+  valid?: boolean;
+  error?: boolean | string;
+  clearable?: boolean;
+  prefix?: any;
+  suffix?: any;
+  label?: string;
+  ref?: ClassAttributes<HTMLInputElement>["ref"],
+}
+
+const Input = ({ placeholder, valid, error, clearable, onChange, prefix, suffix, ref, label, ...props }: InputProps) => {
+  const inputRef = useRef<HTMLInputElement | null>(null);
+  const [value, setValue] = useState("");
+  const [clearVisible, setClearVisible] = useState(false);
+
+  useEffect(() => {
+    if (!value) setClearVisible(false);
+    else setClearVisible(true);
+  }, [value])
+
+  return (
+    <label className="input-area">
+
+      {label ? <>
+        <span className="text pre-title">
+          {label}
+        </span>
+        <Spacer y={.25} />
+      </> : null}
+
+      <div className={cn("input", {
+        valid,
+        error
+      })}>
+        <div className="prefix">
+          {prefix ? prefix : null}
+        </div>
+
+        <input
+          ref={e => {
+            inputRef.current = e;
+            if (typeof ref === "function") ref(e);
+          }}
+          placeholder={placeholder}
+          onChange={e => {
+            setValue(e.currentTarget.value);
+            onChange?.(e);
+          }}
+          {...props}
+        />
+
+        <div className="suffix">
+          {error ? <Icons.Warn /> : null}
+          {valid ? <Icons.Pass /> : null}
+          {clearable ? <Icons.Fail className="clear-button" hidden={!clearVisible} onClick={() => {
+            const input = inputRef.current;
+            if (!input) return;
+            input.value = "";
+            input.focus();
+          }} /> : null}
+          {suffix ? suffix : null}
+        </div>
+      </div>
+
+      {typeof error === "string" ? <>
+        <Spacer y={.25} />
+        <Error>{error}</Error>
+      </> : null}
+      <Spacer y={.25} />
+    </label>
+  );
+};
+
+export default Input;
