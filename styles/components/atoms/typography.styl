@@ -40,7 +40,7 @@ small() {
 }
 
 pre-title() {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: bold;
   text-transform: uppercase;
   color: var(--accent-text-color);
@@ -100,6 +100,34 @@ a[href] {
 }
 
 .text {
+  &.title {
+    title();
+  }
+
+  &.header2 {
+    header2();
+  }
+
+  &.header3 {
+    header3();
+  }
+
+  &.subtitle {
+    subtitle();
+  }
+
+  &.pre-title {
+    pre-title();
+  }
+
+  &.button-text {
+    button-text();
+  }
+
+  &.link-text {
+    link-text();
+  }
+
   &.bold {
     bold();
   }
@@ -155,7 +183,7 @@ ul {
 
   li {
     &::before {
-      content: "–";
+      content: '–';
       position: absolute;
       margin-left: -15px;
     }
@@ -169,7 +197,7 @@ dl {
 }
 
 h1, h2, h3, h4, h5 {
-  margin-bottom: .5em;
+  margin-bottom: 0.5em;
 }
 
 p {
