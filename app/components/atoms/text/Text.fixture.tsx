@@ -65,11 +65,11 @@ export default {
   Clamp: <Text truncate={2}>{text.repeat(5)}</Text>,
 
   Align: (
-    <>
+    <Container>
       <Text align="center">{shortText}</Text>
       <Text align="left">{shortText}</Text>
       <Text align="right">{shortText}</Text>
-    </>
+    </Container>
   ),
 
   "Unordered List": (
