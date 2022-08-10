@@ -64,16 +64,12 @@
     }
   }
 
-  disabled-selector = '';
-
-  disabled-styles() {
-    color: var(--secondary-color);
-    cursor: not-allowed;
-    background-color: var(--surface-color-light);
-    border-color: var(--surface-color-light);
-  }
-
-  &[disabled], &[disabled]:hover, &[aria-disabled], &[aria-disabled]:hover, [disabled] &, [disabled]:hover &, [aria-disabled] &, [aria-disabled]:hover & {
-    disabled-styles();
+  &[disabled], &[aria-disabled], [disabled] &, [aria-disabled] & {
+    &, &:hover {
+      color: var(--secondary-color);
+      cursor: not-allowed;
+      background-color: var(--surface-color-light);
+      border-color: var(--surface-color-light);
+    }
   }
 }
