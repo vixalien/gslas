@@ -1,0 +1,102 @@
+@import 'tooltip.styl';
+
+.select {
+  .select-input {
+    cursor: pointer;
+    outline: none;
+
+    .label {
+      flex: 1;
+    }
+
+    .suffix {
+      transition: transform 0.3s;
+    }
+
+    &[data-show] {
+      .suffix {
+        transform: rotate(180deg);
+      }
+    }
+  }
+
+  .select-popper {
+    popper();
+    display: block;
+
+    .select-container {
+      position: relative;
+      opacity: 0;
+      top: 50px;
+      transition: opacity 0.3s, top 0.3s;
+      pointer-events: none;
+    }
+
+    .arrow {
+      background-color: var(--surface-background-color);
+      top: -4px;
+    }
+
+    .content {
+      padding: 8px;
+      background-color: var(--surface-background-color);
+      color: var(--surface-color-light);
+      border-radius: 10px;
+      min-width: 200px;
+      max-width: 100%;
+      width: inherit;
+
+      .divider {
+        border-top: 1px solid var(--accent-text-color);
+        margin-block: 10px;
+      }
+
+      h5 {
+        color: inherit;
+        padding-inline-start: 27px;
+      }
+
+      .option, h5 {
+        display: flex;
+        gap: 5px;
+      }
+
+      .option {
+        padding: 2px 4px;
+
+        .selected-check {
+          width: 18px;
+          line-height: 30%;
+          align-items: center;
+          display: flex;
+          font-size: 24px;
+        }
+
+        &[aria-disabled] {
+          color: var(--secondary-color-light);
+        }
+
+        &:not(:last-child) {
+          margin-bottom: 3px;
+        }
+
+        &:not([aria-disabled]) {
+          cursor: pointer;
+
+          &:hover, &:active, &:focus {
+            background-color: rgba(255, 255, 255, 0.15);
+            border-radius: 5px;
+          }
+        }
+      }
+    }
+
+    &[data-show] {
+      .select-container {
+        opacity: 1;
+        top: 0;
+        pointer-events: all;
+      }
+    }
+  }
+}

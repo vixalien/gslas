@@ -1,18 +1,8 @@
 @import '../atoms/typography.styl';
 @import '../atoms/themed.styl';
 
-.tooltip {
-  small();
-  themed();
-  padding: 8px 12px;
-  border-radius: 6px;
-  background-color: var(--themed-bg);
-  color: var(--themed-fg);
+popper() {
   display: none;
-  max-width: 200px;
-  text-align: center;
-  text-transform: initial;
-  font-weight: initial;
 
   &[data-show] {
     display: block;
@@ -50,4 +40,18 @@
   &[data-popper-placement^='right'] > .arrow {
     left: -4px;
   }
+}
+
+.tooltip {
+  small();
+  themed();
+  padding: 8px 12px;
+  border-radius: 6px;
+  background-color: var(--themed-bg);
+  color: var(--themed-fg);
+  max-width: 200px;
+  text-align: center;
+  text-transform: initial;
+  font-weight: initial;
+  popper();
 }

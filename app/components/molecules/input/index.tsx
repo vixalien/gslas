@@ -64,6 +64,7 @@ const Input = ({ placeholder, valid, error, clearable, onChange, prefix, suffix,
           {clearable ? <Icons.Fail className="clear-button" hidden={!clearVisible} onClick={() => {
             const input = inputRef.current;
             if (!input) return;
+            setClearVisible(false)
             input.value = "";
             input.focus();
           }} /> : null}
