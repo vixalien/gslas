@@ -71,6 +71,14 @@ export default {
     />
   </Container>,
 
+  Disabled: <Container align={"start"}>
+    <Select
+      label="Choose an color"
+      options={colors}
+      disabled
+    />
+  </Container>,
+
   "Dividers": <Container align={"start"}>
     <Select
       label="Choose an option"

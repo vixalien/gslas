@@ -22,6 +22,16 @@
         transform: rotate(180deg);
       }
     }
+
+    &.disabled {
+      cursor: not-allowed;
+      --themed-bg: var(--surface-color-light);
+      color: var(--themed-bg);
+
+      &::before {
+        opacity: 0;
+      }
+    }
   }
 
   .select-popper {

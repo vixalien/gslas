@@ -19,6 +19,7 @@ export interface SelectProps {
   addDividers?: boolean;
   placeholder?: string;
   disableAutoClose?: boolean;
+  disabled?: boolean;
 }
 
 export interface MultiSelectProps extends SelectProps {
@@ -50,7 +51,7 @@ const getTextForOption = (value: string | undefined, groups?: GroupProps[]) => {
 
 
 const Select = (
-  { label, position = "bottom-start", type = "surface", placeholder = "Select", options, groups, defaultValue, children, addDividers = true, multiple, onChange, disableAutoClose = multiple }: SingleOrMultiSelectProps,
+  { label, position = "bottom-start", type = "surface", placeholder = "Select", options, groups, defaultValue, children, addDividers = true, multiple, onChange, disableAutoClose = multiple, disabled }: SingleOrMultiSelectProps,
 ) => {
   const [visible, setVisible] = useState(false);
   const [customDefault, setCustomDefault] = useState(defaultValue);
@@ -157,13 +158,14 @@ const Select = (
       </> : null}
 
       <div
-        className="input select-input"
+        className={cn("input select-input", {
+          disabled,
+        })}
         tabIndex={0}
         ref={reference}
         data-show={visible ? true : undefined}
-        {...getReferenceProps({
-          onClick: toggle
-        })}
+        aria-disabled={disabled}
+        {...(disabled ? {} : getReferenceProps())}
       >
         <div className={cn("label", {
           "placeholder-shown": !selectedValue && placeholder
@@ -189,7 +191,7 @@ const Select = (
         data-show={visible ? "show" : undefined}
         tabIndex={visible ? 0 : -1}
         aria-label={label}
-        {...getFloatingProps()}
+        {...(disabled ? {} : getFloatingProps())}
       >
         <div className="select-container">
           <div className="content">
