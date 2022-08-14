@@ -1,8 +1,6 @@
-import { useEffect, useState } from "react";
-import { Modifier, usePopper } from "react-popper";
-import { Placement, VirtualElement } from "@popperjs/core";
+import { useState } from "react";
 import cn from "classnames";
-import { debounce } from "lodash";
+import { useFloating, shift, flip, offset, autoUpdate, size, useInteractions, useFocus, useClick, useRole, Placement } from "@floating-ui/react-dom-interactions";
 
 import { Type } from "../../atoms/variables";
 import Icons from "~/components/atoms/icons";
@@ -20,6 +18,7 @@ export interface SelectProps {
   label?: string;
   addDividers?: boolean;
   placeholder?: string;
+  disableAutoClose?: boolean;
 }
 
 export interface MultiSelectProps extends SelectProps {
@@ -49,75 +48,42 @@ const getTextForOption = (value: string | undefined, groups?: GroupProps[]) => {
   }
 }
 
-const applyMaxSize: Modifier<"applyMaxSize"> = {
-  name: "applyMaxSize",
-  enabled: true,
-  phase: "beforeWrite",
-  requires: ["maxSize"],
-  fn({ state }) {
-    const { height } = state.modifiersData.maxSize;
-    state.styles.popper.maxHeight = `${height}px`;
-  }
-};
-
-const sameWidth: Modifier<"sameWidth"> = {
-  name: "sameWidth",
-  enabled: true,
-  phase: "beforeWrite",
-  requires: ["computeStyles"],
-  fn: ({ state }) => {
-    state.styles.popper.width = `${state.rects.reference.width}px`;
-  },
-  effect: ({ state }) => {
-    state.elements.popper.style.width = `${
-      (state.elements.reference as any).offsetWidth
-    }px`;
-  }
-};
 
 const Select = (
-  { label, position = "bottom-start", type = "surface", placeholder = "Select", options, groups, defaultValue, children, addDividers = true, multiple, onChange }: SingleOrMultiSelectProps,
+  { label, position = "bottom-start", type = "surface", placeholder = "Select", options, groups, defaultValue, children, addDividers = true, multiple, onChange, disableAutoClose = multiple }: SingleOrMultiSelectProps,
 ) => {
-  const [customDefault, setCustomDefault] = useState(defaultValue);
   const [visible, setVisible] = useState(false);
-  const [referenceElement, setReferenceElement] = useState<HTMLElement | null>(
-    null,
-  );
-  const [popperElement, setPopperElement] = useState<HTMLElement | null>(null);
-  const [arrowElement, setArrowElement] = useState<HTMLElement | null>(null);
-  const { styles, attributes, update } = usePopper(
-    referenceElement,
-    popperElement,
-    {
-      placement: "right",
-      modifiers: [
-        {
-          name: "arrow",
-          options: { element: arrowElement },
+  const [customDefault, setCustomDefault] = useState(defaultValue);
+
+  const { x, y, reference, floating, strategy, update, context } = useFloating({
+    placement: position,
+    strategy: 'fixed',
+    open: visible,
+    onOpenChange: setVisible,
+    whileElementsMounted: autoUpdate,
+    middleware: [
+      flip(),
+      shift({
+        padding: 10,
+      }),
+      offset(10),
+      size({
+        apply({ availableWidth, availableHeight, elements, rects }) {
+          Object.assign((elements.floating.children[0] as HTMLElement).style, {
+            maxWidth: `${availableWidth - 10}px`,
+            maxHeight: `${availableHeight - 10}px`,
+            width: `${rects.reference.width}px`
+          });
         },
-        {
-          name: "offset",
-          options: {
-            offset: [0, 10],
-          },
-        },
-      ],
-    },
-  );
-
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      if (update) {
-        const debouncedUpdate = debounce(update);
-        window.addEventListener("scroll", e => {
-          console.log("scrolled");
-          debouncedUpdate();
-        });
-      }
-
-    }
-  }, [])
-
+      }),
+    ]
+  });
+  const { getReferenceProps, getFloatingProps } =
+    useInteractions([
+      useFocus(context),
+      useRole(context),
+      useClick(context)
+    ]);
 
   const onOptionToggle = (value?: string, selected?: boolean) => {
     console.log("onOptionToggle called", value, selected);
@@ -156,7 +122,7 @@ const Select = (
       onChange?.(selectedValues);
     } else {
       onChange?.(value, selected);
-      hide();
+      !disableAutoClose && hide();
     }
 
     setGroups(tempGroups);
@@ -174,8 +140,8 @@ const Select = (
   if (!managedGroups && !children) throw new Error("You must provide either groups, options or children to Select");
 
   const show = () => {
-    popperElement!.style.width = `${referenceElement?.offsetWidth}px`;
-    update?.();
+    // popperElement!.style.width = `${referenceElement?.offsetWidth}px`;
+    update();
     setVisible(true);
   }
 
@@ -184,9 +150,7 @@ const Select = (
   const toggle = () => visible ? hide() : show();
 
   return (
-    <div className="select"
-      onBlur={e => { !e.relatedTarget && hide() }}
-    >
+    <div className="select">
       {label ? <>
         <h5>{label}</h5>
         <Spacer y={0.25} />
@@ -195,13 +159,14 @@ const Select = (
       <div
         className="input select-input"
         tabIndex={0}
-        ref={setReferenceElement}
-        onClick={toggle}
-        onFocus={() => setTimeout(show, 200)}
+        ref={reference}
         data-show={visible ? true : undefined}
+        {...getReferenceProps({
+          onClick: toggle
+        })}
       >
         <div className={cn("label", {
-          "placeholder-shown": !selectedValue
+          "placeholder-shown": !selectedValue && placeholder
         })}>
           {selectedValue || placeholder}
         </div>
@@ -211,15 +176,20 @@ const Select = (
       </div>
 
       <div
-        ref={setPopperElement}
+        ref={floating}
         className={cn(
           "select-popper",
           type,
         )}
-        style={styles.popper}
+        style={{
+          position: strategy,
+          top: y ?? 0,
+          left: x ?? 0,
+        }}
         data-show={visible ? "show" : undefined}
         tabIndex={visible ? 0 : -1}
-        {...attributes.popper}
+        aria-label={label}
+        {...getFloatingProps()}
       >
         <div className="select-container">
           <div className="content">
@@ -228,12 +198,12 @@ const Select = (
               {addDividers && (index !== managedGroups!.length - 1) ? <Divider divider={true} /> : null}
             </>)}
           </div>
-          <div
+          {/* <div
             className="arrow"
             ref={setArrowElement}
             style={styles.arrow}
             data-popper-arrow
-          />
+          /> */}
         </div>
       </div>
     </div>
@@ -282,7 +252,7 @@ export interface OptionProps {
 }
 
 const Option = ({ value, text, selected, disabled, onToggle }: OptionProps) => {
-  return <div className="option" role="option" tabIndex={0} aria-disabled={disabled} onClick={() => !disabled && onToggle?.(value, !selected)}>
+  return <div className="option" role="option" tabIndex={disabled ? -1 : 0} aria-disabled={disabled} onClick={() => !disabled && onToggle?.(value, !selected)}>
     <span className="selected-check">{selected ? <Icons.TickInline /> : null}</span>{" "}
     <option value={value} disabled={disabled}>
       {text}

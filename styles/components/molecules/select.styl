@@ -7,6 +7,10 @@
 
     .label {
       flex: 1;
+
+      &.placeholder-shown {
+        color: var(--surface-color);
+      }
     }
 
     .suffix {
@@ -23,13 +27,16 @@
   .select-popper {
     popper();
     display: block;
+    z-index: 10;
+    pointer-events: none;
+    visibility: collapse;
 
     .select-container {
       position: relative;
       opacity: 0;
       top: 50px;
       transition: opacity 0.3s, top 0.3s;
-      pointer-events: none;
+      display: flex;
     }
 
     .arrow {
@@ -45,6 +52,8 @@
       min-width: 200px;
       max-width: 100%;
       width: inherit;
+      height: auto;
+      overflow: auto;
 
       .divider {
         border-top: 1px solid var(--accent-text-color);
@@ -52,7 +61,7 @@
       }
 
       h5 {
-        color: inherit;
+        color: var(--accent-color-light);
         padding-inline-start: 27px;
       }
 
@@ -92,6 +101,9 @@
     }
 
     &[data-show] {
+      pointer-events: all;
+      visibility: visible;
+
       .select-container {
         opacity: 1;
         top: 0;
