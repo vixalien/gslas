@@ -1,0 +1,44 @@
+.toggle {
+  --width: 1.5em;
+  --height: 0.9em;
+  --spacing: 0.075em;
+  appearance: none;
+  display: block;
+  width: var(--width);
+  height: var(--height);
+  border-radius: 0.9em;
+  position: relative;
+  box-sizing: content-box;
+  background-color: var(--surface-color-light);
+  cursor: pointer;
+  overflow: hidden;
+  transition: 0.3s background-color;
+  font-size: 32px;
+
+  &::before {
+    content: '';
+    background-color: var(--background-color);
+    width: calc(var(--height) - calc(var(--spacing) * 2));
+    height: calc(var(--height) - calc(var(--spacing) * 2));
+    position: absolute;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: 0.2s all cubic-bezier(0.46, 0.03, 0.52, 0.96);
+    box-shadow: 2px 4px 6px var(--accent-drop-color);
+    top: var(--spacing);
+    left: var(--spacing);
+  }
+
+  &:checked {
+    background-color: var(--success-color);
+
+    &::before {
+      left: calc(var(--width) - var(--height) + var(--spacing));
+    }
+  }
+
+  &[disabled] {
+    background-color: var(--accent-color-light);
+    cursor: not-allowed;
+  }
+}
