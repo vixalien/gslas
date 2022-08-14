@@ -209,6 +209,9 @@ const Select = (
         }
         setVisible(false);
       }}
+      onKeyDown={e => {
+        if (e.key === "Escape") setVisible(false);
+      }}
     >
       {label
         ? (
