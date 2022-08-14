@@ -1,7 +1,6 @@
-import React, { useState } from "react";
-import { usePopper } from "react-popper";
-import { Placement } from "@popperjs/core";
-import Container from "../../atoms/container";
+import { useRef, useState } from "react";
+import { useFloating, shift, flip, offset, autoUpdate, size, useInteractions, useFocus, useClick, useRole, Placement, useHover, arrow } from "@floating-ui/react-dom-interactions";
+
 import { Type } from "../../atoms/variables";
 import cn from "classnames";
 
@@ -16,68 +15,83 @@ const Tooltip = (
   { text, children, position, type = "surface" }: TooltipProps,
 ) => {
   const [visible, setVisible] = useState(false);
-  const [referenceElement, setReferenceElement] = useState<HTMLElement | null>(
-    null,
-  );
-  const [popperElement, setPopperElement] = useState<HTMLElement | null>(null);
-  const [arrowElement, setArrowElement] = useState<HTMLElement | null>(null);
-  const { styles, attributes, update } = usePopper(
-    referenceElement,
-    popperElement,
-    {
-      placement: position,
-      modifiers: [
-        {
-          name: "arrow",
-          options: { element: arrowElement },
-        },
-        {
-          name: "offset",
-          options: {
-            offset: [0, 10],
-          },
-        },
-      ],
-    },
-  );
+  const arrowRef = useRef<HTMLDivElement | null>(null);
 
-  function show() {
-    setVisible(true);
-    update?.();
-  }
+  const { x, y, reference, floating, strategy, context, middlewareData, placement } = useFloating({
+    placement: position,
+    strategy: 'fixed',
+    open: visible,
+    onOpenChange: setVisible,
+    whileElementsMounted: autoUpdate,
+    middleware: [
+      flip(),
+      shift({
+        padding: 10,
+      }),
+      offset(10),
+      size({
+        apply({ availableWidth, availableHeight, elements }) {
+          Object.assign((elements.floating.children[0] as HTMLElement).style, {
+            maxWidth: `${availableWidth - 10}px`,
+            maxHeight: `${availableHeight - 10}px`,
+          });
+        },
+      }),
+      arrow({
+        element: arrowRef,
+      }),
+    ]
+  });
 
-  function hide() {
-    setVisible(false);
-  }
+  const { getReferenceProps, getFloatingProps } =
+    useInteractions([
+      useHover(context),
+      useFocus(context),
+      useRole(context),
+      useClick(context)
+    ]);
+
+  const staticSide = {
+    top: 'bottom',
+    right: 'left',
+    bottom: 'top',
+    left: 'right',
+  }[placement.split('-')[0]] as 'bottom' | 'right' | 'top' | 'left';
 
   return (
     <>
       <span
-        ref={setReferenceElement}
-        onMouseEnter={show}
-        onFocus={show}
-        onMouseLeave={hide}
-        onBlur={hide}
+        ref={reference}
+        {...getReferenceProps()}
       >
         {children}
       </span>
 
       <div
-        ref={setPopperElement}
+        ref={floating}
         className={cn(
           "tooltip",
           type,
         )}
-        style={styles.popper}
+        style={{
+          position: strategy,
+          top: y ?? 0,
+          left: x ?? 0,
+        }}
         data-show={visible ? "show" : undefined}
-        {...attributes.popper}
+        {...getFloatingProps()}
       >
         {text}
         <div
+          ref={arrowRef}
+          style={{
+            top: middlewareData.arrow?.y ?? "",
+            left: middlewareData.arrow?.x ?? "",
+            bottom: "",
+            right: "",
+            [staticSide]: -4,
+          }}
           className="arrow"
-          ref={setArrowElement}
-          style={styles.arrow}
-          data-popper-arrow
         />
       </div>
     </>
