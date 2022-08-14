@@ -1,12 +1,16 @@
-import Spinner from "."
-import Container from "../container"
+import Spinner from ".";
+import Container from "../container";
 
 export default {
-  Default: <Container>
-    <Spinner />
-  </Container>,
+  Default: (
+    <Container>
+      <Spinner />
+    </Container>
+  ),
 
-  "Custom Size": <Container>
-    <Spinner size={32}/>
-  </Container>
-}
+  "Custom Size": (
+    <Container>
+      <Spinner size={32} />
+    </Container>
+  ),
+};

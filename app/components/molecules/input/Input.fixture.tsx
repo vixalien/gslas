@@ -1,55 +1,72 @@
-import Container from "~/components/atoms/container"
-import Icons from "~/components/atoms/icons"
-import Input from "."
+import Container from "~/components/atoms/container";
+import Icons from "~/components/atoms/icons";
+import Input from ".";
 
 export default {
-  Default: <Container>
+  Default: (
     <Container>
-      <Input placeholder="Small" />
-    </Container>
+      <Container>
+        <Input placeholder="Small" />
+      </Container>
 
+      <Container>
+        <Input placeholder="Default" />
+      </Container>
+
+      <Container>
+        <Input placeholder="Large" />
+      </Container>
+    </Container>
+  ),
+
+  Valid: (
     <Container>
-      <Input placeholder="Default" />
+      <Input placeholder="I'm valid" valid />
     </Container>
+  ),
 
+  Error: (
     <Container>
-      <Input placeholder="Large" />
+      <Container>
+        <Input placeholder="I'm invalid" error />
+      </Container>
+
+      <Container>
+        <Input placeholder="I'm invalid" error="Something isn't right!" />
+      </Container>
     </Container>
-  </Container>,
+  ),
 
-  Valid: <Container>
-    <Input placeholder="I'm valid" valid />
-  </Container>,
-
-  Error: <Container>
+  Clearable: (
     <Container>
-      <Input placeholder="I'm invalid" error />
+      <Input
+        placeholder="Start typing and you'll see an option to clear this"
+        clearable
+      />
+      <Input placeholder="I'm both clearable and valid" clearable valid />
     </Container>
+  ),
 
+  "Prefix & Suffix": (
     <Container>
-      <Input placeholder="I'm invalid" error="Something isn't right!" />
+      <Container>
+        <Input placeholder="Username" prefix={<Icons.User />} />
+      </Container>
+      <Container>
+        <Input placeholder="Password" suffix={<Icons.Lock />} />
+      </Container>
     </Container>
-  </Container>,
+  ),
 
-  Clearable: <Container>
-    <Input placeholder="Start typing and you'll see an option to clear this" clearable />
-    <Input placeholder="I'm both clearable and valid" clearable valid />
-  </Container>,
-
-  "Prefix & Suffix": <Container>
+  Label: (
     <Container>
-      <Input placeholder="Username" prefix={<Icons.User />} />
+      <Input placeholder="Password" label="Enter your password" />
     </Container>
+  ),
+
+  Disabled: (
     <Container>
-      <Input placeholder="Password" suffix={<Icons.Lock />} />
+      <Input placeholder="Password" label="Enter your password" disabled />
     </Container>
-  </Container>,
-
-  Label: <Container>
-    <Input placeholder="Password" label="Enter your password" />
-  </Container>,
-
-  Disabled: <Container>
-    <Input placeholder="Password" label="Enter your password" disabled/>
-  </Container>,
-}
+  ),
+};

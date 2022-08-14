@@ -13,7 +13,8 @@ export interface CardProps {
 }
 
 const Card = (
-  { children, title, description, status, disabled, actions, type = "surface" }: CardProps,
+  { children, title, description, status, disabled, actions, type = "surface" }:
+    CardProps,
 ) => {
   return (
     <div
@@ -24,7 +25,9 @@ const Card = (
     >
       <div
         className="content"
-        aria-disabled={disabled === true || disabled === "content" ? true : undefined}
+        aria-disabled={disabled === true || disabled === "content"
+          ? true
+          : undefined}
       >
         {title ? <h4>{title}</h4> : null}
         {description ? <p>{description}</p> : null}
@@ -32,7 +35,9 @@ const Card = (
       </div>
       <Container
         className="footer"
-        aria-disabled={disabled === true || disabled === "footer" ? true : undefined}
+        aria-disabled={disabled === true || disabled === "footer"
+          ? true
+          : undefined}
         justify="space-between"
         direction={["column", "row", "row"]}
         align="center"

@@ -4,8 +4,22 @@ export interface SpinnerProps {
 
 const Spinner = ({ size = "1em" }: SpinnerProps) => {
   return (
-    <svg version="1.1" xmlns="http://www.w3.org/2000/svg" x="0px" y="0px" viewBox="0 0 2400 2400" width={size} height={size}>
-      <g stroke-width="200" stroke-linecap="round" stroke="currentColor" fill="none" id="spinner">
+    <svg
+      version="1.1"
+      xmlns="http://www.w3.org/2000/svg"
+      x="0px"
+      y="0px"
+      viewBox="0 0 2400 2400"
+      width={size}
+      height={size}
+    >
+      <g
+        stroke-width="200"
+        stroke-linecap="round"
+        stroke="currentColor"
+        fill="none"
+        id="spinner"
+      >
         <line x1="1200" y1="600" x2="1200" y2="100" />
         <line opacity="0.5" x1="1200" y1="2300" x2="1200" y2="1800" />
         <line opacity="0.917" x1="900" y1="680.4" x2="650" y2="247.4" />
@@ -18,7 +32,8 @@ const Spinner = ({ size = "1em" }: SpinnerProps) => {
         <line opacity="0.167" x1="2152.6" y1="650" x2="1719.6" y2="900" />
         <line opacity="0.583" x1="900" y1="1719.6" x2="650" y2="2152.6" />
         <line opacity="0.083" x1="1750" y1="247.4" x2="1500" y2="680.4" />
-        <animateTransform attributeName="transform"
+        <animateTransform
+          attributeName="transform"
           attributeType="XML"
           type="rotate"
           keyTimes="0;0.08333;0.16667;0.25;0.33333;0.41667;0.5;0.58333;0.66667;0.75;0.83333;0.91667"
@@ -26,10 +41,10 @@ const Spinner = ({ size = "1em" }: SpinnerProps) => {
           dur="0.83333s"
           begin="0s"
           repeatCount="indefinite"
-          calcMode="discrete" />
+          calcMode="discrete"
+        />
       </g>
     </svg>
-
   );
 };
 

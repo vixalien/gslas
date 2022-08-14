@@ -43,17 +43,19 @@ export default {
     />
   ),
 
-  "Types": <Container row>
-    {types.map(type => {
-      return (
-        <Card
-          title="The quick brown fox jumps over the lazy dog"
-          description="The quick brown fox jumps over the lazy dog"
-          status="The quick brown fox jumps over the lazy dog"
-          actions={<Button size="small">Hello</Button>}
-          type={type as Type}
-        />
-      )
-    })}
-  </Container>
+  "Types": (
+    <Container row>
+      {types.map((type) => {
+        return (
+          <Card
+            title="The quick brown fox jumps over the lazy dog"
+            description="The quick brown fox jumps over the lazy dog"
+            status="The quick brown fox jumps over the lazy dog"
+            actions={<Button size="small">Hello</Button>}
+            type={type as Type}
+          />
+        );
+      })}
+    </Container>
+  ),
 };

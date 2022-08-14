@@ -1,6 +1,6 @@
-import Container from "~/components/atoms/container"
+import Container from "~/components/atoms/container";
 import Icons from "~/components/atoms/icons";
-import Select from "."
+import Select from ".";
 
 const colors = [
   { value: "red", text: "Red" },
@@ -28,7 +28,7 @@ const cars = {
     { value: "tesla", text: "Tesla" },
     { value: "chevy", text: "Chevrolet" },
     { value: "jeep", text: "Jeep" },
-  ]
+  ],
 };
 
 const countries = [
@@ -40,7 +40,7 @@ const countries = [
       { value: "nigeria", text: "Nigeria" },
       { value: "guinea", text: "Guinea" },
       { value: "somalia", text: "Somalia" },
-    ]
+    ],
   },
   {
     title: "Europe",
@@ -50,7 +50,7 @@ const countries = [
       { value: "wales", text: "Wales" },
       { value: "georgia", text: "Georgia" },
       { value: "turkey", text: "Turkey" },
-    ]
+    ],
   },
   {
     title: "Asia",
@@ -60,143 +60,171 @@ const countries = [
       { value: "singapore", text: "Singapore" },
       { value: "vietnam", text: "Vietnam" },
       { value: "saudi", text: "Saudi Arabia" },
-    ]
-  }
-]
+    ],
+  },
+];
 
 export default {
-  Default: <Container>
-    <Select
-      label="Choose a color"
-      options={colors}
-    />
-  </Container>,
-
-  Valid: <Container>
-    <Select placeholder="I'm valid" options={colors} valid />
-  </Container>,
-
-  Error: <Container>
-    <Container>
-      <Select placeholder="I'm invalid" options={colors} error />
-    </Container>
-
-    <Container>
-      <Select placeholder="I'm invalid" options={colors} error="Something isn't right!" />
-    </Container>
-  </Container>,
-
-  "Prefix & Suffix": <Container>
+  Default: (
     <Container>
       <Select
         label="Choose a color"
         options={colors}
-        prefix={<Icons.Edit />}
       />
     </Container>
+  ),
 
+  Valid: (
+    <Container>
+      <Select placeholder="I'm valid" options={colors} valid />
+    </Container>
+  ),
+
+  Error: (
+    <Container>
+      <Container>
+        <Select placeholder="I'm invalid" options={colors} error />
+      </Container>
+
+      <Container>
+        <Select
+          placeholder="I'm invalid"
+          options={colors}
+          error="Something isn't right!"
+        />
+      </Container>
+    </Container>
+  ),
+
+  "Prefix & Suffix": (
+    <Container>
+      <Container>
+        <Select
+          label="Choose a color"
+          options={colors}
+          prefix={<Icons.Edit />}
+        />
+      </Container>
+
+      <Container>
+        <Select
+          label="Choose a color"
+          options={colors}
+          suffix={<Icons.Edit />}
+        />
+      </Container>
+    </Container>
+  ),
+
+  Disabled: (
     <Container>
       <Select
         label="Choose a color"
         options={colors}
-        suffix={<Icons.Edit />}
+        disabled
       />
     </Container>
-  </Container>,
+  ),
 
-  Disabled: <Container>
-    <Select
-      label="Choose a color"
-      options={colors}
-      disabled
-    />
-  </Container>,
-
-  "Dividers": <Container>
-    <Select
-      label="Choose a option"
-      placeholder="Car"
-      options={cars.options}
-    />
-  </Container>,
-
-  "Default Value": <Container>
-    <Select
-      label="Choose a single option"
-      options={colors}
-      defaultValue="green"
-    />
-  </Container>,
-
-  "Clearable": <Container>
-    <Select
-      label="Choose a single option"
-      options={colors}
-      clearable
-    />
-  </Container>,
-
-  "Groups": <Container>
+  "Dividers": (
     <Container>
       <Select
-        label="Choose a car"
-        groups={[cars]}
+        label="Choose a option"
+        placeholder="Car"
+        options={cars.options}
       />
     </Container>
+  ),
 
+  "Default Value": (
     <Container>
       <Select
-        label="Choose a country from multiple groups"
-        groups={countries}
+        label="Choose a single option"
+        options={colors}
+        defaultValue="green"
       />
     </Container>
-  </Container>,
+  ),
 
-  "Multiple Select": <Container>
+  "Clearable": (
     <Container>
       <Select
-        label="Choose cars"
-        groups={[cars]}
-        multiple={true}
+        label="Choose a single option"
+        options={colors}
+        clearable
       />
     </Container>
+  ),
 
+  "Groups": (
     <Container>
+      <Container>
+        <Select
+          label="Choose a car"
+          groups={[cars]}
+        />
+      </Container>
+
+      <Container>
+        <Select
+          label="Choose a country from multiple groups"
+          groups={countries}
+        />
+      </Container>
+    </Container>
+  ),
+
+  "Multiple Select": (
+    <Container>
+      <Container>
+        <Select
+          label="Choose cars"
+          groups={[cars]}
+          multiple={true}
+        />
+      </Container>
+
+      <Container>
+        <Select
+          label="Choose countries from multiple groups"
+          groups={countries}
+          multiple={true}
+        />
+      </Container>
+    </Container>
+  ),
+
+  "Many Groups (Overflow)": (
+    <Container>
+      <Container>
+        <Select
+          label="Choose a country or a car"
+          groups={[
+            ...countries,
+            cars,
+          ]}
+          multiple={true}
+        />
+      </Container>
+    </Container>
+  ),
+
+  "Callback ": (
+    <Container>
+      <Container>
+        <Select
+          label="Choose a conutry from multiple groups"
+          groups={countries}
+          onChange={(value) => alert("You selected: " + value)}
+        />
+      </Container>
+
       <Select
         label="Choose countries from multiple groups"
         groups={countries}
         multiple={true}
+        onChange={(value) => alert("You selected: " + value)}
       />
     </Container>
-  </Container>,
-
-  "Many Groups (Overflow)": <Container>
-    <Container>
-      <Select
-        label="Choose a country or a car"
-        groups={[
-          ...countries,
-          cars
-        ]}
-        multiple={true}
-      />
-    </Container>
-  </Container>,
-
-  "Callback ": <Container>
-    <Container>
-      <Select
-        label="Choose a conutry from multiple groups"
-        groups={countries}
-        onChange={value => alert("You selected: " + value)}
-      />
-    </Container>
-
-    <Select
-      label="Choose countries from multiple groups"
-      groups={countries}
-      multiple={true}
-      onChange={value => alert("You selected: " + value)}
-    />
-  </Container>
-}
+  ),
+};

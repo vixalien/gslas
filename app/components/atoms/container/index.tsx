@@ -23,8 +23,18 @@ const alignMap = new Map<ContainerProps["align"], string>([
 ]);
 
 const Container = (
-  { children, row, direction, flex, style, gap, align, className, justify, ...props }:
-    ContainerProps,
+  {
+    children,
+    row,
+    direction,
+    flex,
+    style,
+    gap,
+    align,
+    className,
+    justify,
+    ...props
+  }: ContainerProps,
 ) => {
   return (
     <div

@@ -1,5 +1,19 @@
 import { useRef, useState } from "react";
-import { useFloating, shift, flip, offset, autoUpdate, size, useInteractions, useFocus, useClick, useRole, Placement, useHover, arrow } from "@floating-ui/react-dom-interactions";
+import {
+  arrow,
+  autoUpdate,
+  flip,
+  offset,
+  Placement,
+  shift,
+  size,
+  useClick,
+  useFloating,
+  useFocus,
+  useHover,
+  useInteractions,
+  useRole,
+} from "@floating-ui/react-dom-interactions";
 
 import { Type } from "../../atoms/variables";
 import cn from "classnames";
@@ -17,9 +31,18 @@ const Tooltip = (
   const [visible, setVisible] = useState(false);
   const arrowRef = useRef<HTMLDivElement | null>(null);
 
-  const { x, y, reference, floating, strategy, context, middlewareData, placement } = useFloating({
+  const {
+    x,
+    y,
+    reference,
+    floating,
+    strategy,
+    context,
+    middlewareData,
+    placement,
+  } = useFloating({
     placement: position,
-    strategy: 'fixed',
+    strategy: "fixed",
     open: visible,
     onOpenChange: setVisible,
     whileElementsMounted: autoUpdate,
@@ -40,23 +63,22 @@ const Tooltip = (
       arrow({
         element: arrowRef,
       }),
-    ]
+    ],
   });
 
-  const { getReferenceProps, getFloatingProps } =
-    useInteractions([
-      useHover(context),
-      useFocus(context),
-      useRole(context),
-      useClick(context)
-    ]);
+  const { getReferenceProps, getFloatingProps } = useInteractions([
+    useHover(context),
+    useFocus(context),
+    useRole(context),
+    useClick(context),
+  ]);
 
   const staticSide = {
-    top: 'bottom',
-    right: 'left',
-    bottom: 'top',
-    left: 'right',
-  }[placement.split('-')[0]] as 'bottom' | 'right' | 'top' | 'left';
+    top: "bottom",
+    right: "left",
+    bottom: "top",
+    left: "right",
+  }[placement.split("-")[0]] as "bottom" | "right" | "top" | "left";
 
   return (
     <>

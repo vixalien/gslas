@@ -9,12 +9,20 @@ export interface TagProps<T> {
 
 const Tag = <T extends any>({ id, children, onRemove }: TagProps<T>) => {
   return (
-    <span className={cn(
-      "tag",
-      { "no-remove": !onRemove },
-    )}>
+    <span
+      className={cn(
+        "tag",
+        { "no-remove": !onRemove },
+      )}
+    >
       <span className="content">{children}</span>
-      {onRemove ? <button onClick={() => onRemove(id)}><Icons.CrossInline /></button> : null}
+      {onRemove
+        ? (
+          <button onClick={() => onRemove(id)}>
+            <Icons.CrossInline />
+          </button>
+        )
+        : null}
     </span>
   );
 };

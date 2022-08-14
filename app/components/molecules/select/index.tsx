@@ -129,7 +129,6 @@ const Select = (
   ]);
 
   const onOptionToggle = (value?: string, selected?: boolean) => {
-    console.log("onOptionToggle called", value, selected);
     if (!managedGroups) return;
     const tempGroups = [...managedGroups];
     const ismulti = isMultiSelect(multiple, onChange);
@@ -260,7 +259,6 @@ const Select = (
                 className="clear-button"
                 hidden={!clearVisible}
                 onClick={() => {
-                  console.log("initial groups", options, getInitialGroups());
                   setClearVisible(false);
                   setGroups(getInitialGroups());
                   setSelectedValue(defaultValue);

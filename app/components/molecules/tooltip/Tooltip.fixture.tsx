@@ -67,7 +67,10 @@ export default {
     <Container>
       <SampleText />
 
-      <Container direction={["column", "column", "row"]} style={{ padding: 50 }}>
+      <Container
+        direction={["column", "column", "row"]}
+        style={{ padding: 50 }}
+      >
         <Container align="center">
           <Tooltip text="The Evil Rabbit Jumped over the Fence" type="surface">
             <span>Default</span>
