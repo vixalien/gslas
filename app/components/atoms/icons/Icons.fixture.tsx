@@ -1,4 +1,4 @@
-import Icons, { Icon, IconMeta, IconMetas } from ".";
+import Icons, { IconType, IconMeta, IconMetas, Icon } from ".";
 import Container from "../container";
 import Text from "../text";
 import AllIcons from "microns/icons.json";
@@ -60,11 +60,10 @@ export default {
     <Container>
       {(AllIcons as IconMetas).map((icon) => {
         const title = icon.name.split(" ").join("");
-        const Icon = Icons[title as Icon];
 
         return (
           <Text key={title}>
-            <Icon /> - <Text format="bold">{title}</Text>
+            <Icon icon={icon.name} /> - <Text format="bold">{title}</Text>
           </Text>
         );
       })}

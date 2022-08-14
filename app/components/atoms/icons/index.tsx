@@ -11,7 +11,7 @@ export type IconMeta = {
 
 export type IconMetas = IconMeta[];
 
-export type Icon =
+export type IconType =
   | "LeftArrow"
   | "RightArrow"
   | "UpArrow"
@@ -125,6 +125,7 @@ export interface IconProps extends HTMLAttributes<HTMLSpanElement> {
   align?: "top" | "bottom" | "middle";
   color?: string;
   size?: string | number;
+  icon: string;
 }
 
 const alignMap = new Map([
@@ -133,34 +134,41 @@ const alignMap = new Map([
   ["middle", "middle"],
 ]);
 
-const Icon = (icon: string) => {
-  const meta = (ImportedIcons as IconMetas).find((i) => i.name === icon)!;
+export const Icon = (
+  { align, size, color, className, style, icon, ...props }: IconProps,
+) => {
+  const meta = (ImportedIcons as IconMetas).find((i) => i.name === icon);
 
-  return ({ align, size, color, className, style, ...props }: IconProps) => {
-    return (
-      <span
-        className={cn(
-          className,
-          "icon mu",
-          meta.class,
-        )}
-        style={{
-          verticalAlign: align ? alignMap.get(align) : undefined,
-          fontSize: size,
-          color: color,
-          ...style,
-        }}
-        {...props}
-      />
-    );
-  };
+  if (!meta) {
+    return <>Invalid Icon name</>;
+  }
+
+  return (
+    <span
+      className={cn(
+        className,
+        "icon mu",
+        meta.class,
+      )}
+      style={{
+        verticalAlign: align ? alignMap.get(align) : undefined,
+        fontSize: size,
+        color: color,
+        ...style,
+      }}
+      {...props}
+    />
+  );
 };
 
 const Icons = Object.fromEntries(
   ImportedIcons.map((icon) => [
     icon.name.split(" ").join(""),
-    Icon(icon.name),
+    (props: Omit<IconProps, "icon">) => <Icon icon={icon.name} {...props} />,
   ]),
 );
 
-export default Icons as Record<Icon, (props: IconProps) => JSX.Element>;
+export default Icons as Record<
+  IconType,
+  (props: Omit<IconProps, "icon">) => JSX.Element
+>;
