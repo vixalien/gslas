@@ -1,4 +1,5 @@
 import Container from "~/components/atoms/container"
+import Icons from "~/components/atoms/icons";
 import Select from "."
 
 const colors = [
@@ -64,30 +65,62 @@ const countries = [
 ]
 
 export default {
-  Default: <Container align={"start"}>
+  Default: <Container>
     <Select
-      label="Choose an color"
+      label="Choose a color"
       options={colors}
     />
   </Container>,
 
-  Disabled: <Container align={"start"}>
+  Valid: <Container>
+    <Select placeholder="I'm valid" options={colors} valid />
+  </Container>,
+
+  Error: <Container>
+    <Container>
+      <Select placeholder="I'm invalid" options={colors} error />
+    </Container>
+
+    <Container>
+      <Select placeholder="I'm invalid" options={colors} error="Something isn't right!" />
+    </Container>
+  </Container>,
+
+  "Prefix & Suffix": <Container>
+    <Container>
+      <Select
+        label="Choose a color"
+        options={colors}
+        prefix={<Icons.Edit />}
+      />
+    </Container>
+
+    <Container>
+      <Select
+        label="Choose a color"
+        options={colors}
+        suffix={<Icons.Edit />}
+      />
+    </Container>
+  </Container>,
+
+  Disabled: <Container>
     <Select
-      label="Choose an color"
+      label="Choose a color"
       options={colors}
       disabled
     />
   </Container>,
 
-  "Dividers": <Container align={"start"}>
+  "Dividers": <Container>
     <Select
-      label="Choose an option"
+      label="Choose a option"
       placeholder="Car"
       options={cars.options}
     />
   </Container>,
 
-  "Default Value": <Container align={"start"}>
+  "Default Value": <Container>
     <Select
       label="Choose a single option"
       options={colors}
@@ -95,15 +128,23 @@ export default {
     />
   </Container>,
 
+  "Clearable": <Container>
+    <Select
+      label="Choose a single option"
+      options={colors}
+      clearable
+    />
+  </Container>,
+
   "Groups": <Container>
-    <Container align={"start"}>
+    <Container>
       <Select
         label="Choose a car"
         groups={[cars]}
       />
     </Container>
 
-    <Container align={"start"}>
+    <Container>
       <Select
         label="Choose a country from multiple groups"
         groups={countries}
@@ -112,7 +153,7 @@ export default {
   </Container>,
 
   "Multiple Select": <Container>
-    <Container align={"start"}>
+    <Container>
       <Select
         label="Choose cars"
         groups={[cars]}
@@ -120,7 +161,7 @@ export default {
       />
     </Container>
 
-    <Container align={"start"}>
+    <Container>
       <Select
         label="Choose countries from multiple groups"
         groups={countries}
@@ -130,7 +171,7 @@ export default {
   </Container>,
 
   "Many Groups (Overflow)": <Container>
-    <Container align={"start"}>
+    <Container>
       <Select
         label="Choose a country or a car"
         groups={[
@@ -143,7 +184,7 @@ export default {
   </Container>,
 
   "Callback ": <Container>
-    <Container align={"start"}>
+    <Container>
       <Select
         label="Choose a conutry from multiple groups"
         groups={countries}

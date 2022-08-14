@@ -1,10 +1,23 @@
-import { useState } from "react";
+import { ClassAttributes, useRef, useState } from "react";
 import cn from "classnames";
-import { useFloating, shift, flip, offset, autoUpdate, size, useInteractions, useFocus, useClick, useRole, Placement } from "@floating-ui/react-dom-interactions";
+import {
+  autoUpdate,
+  flip,
+  offset,
+  Placement,
+  shift,
+  size,
+  useClick,
+  useFloating,
+  useFocus,
+  useInteractions,
+  useRole,
+} from "@floating-ui/react-dom-interactions";
 
 import { Type } from "../../atoms/variables";
 import Icons from "~/components/atoms/icons";
 import Spacer from "~/components/atoms/spacer";
+import ErrorComponent from "../error";
 
 export type ToggleFunction = (value?: string, selected?: boolean) => void;
 export type MultiChangeFunction = (value?: string[]) => void;
@@ -20,6 +33,12 @@ export interface SelectProps {
   placeholder?: string;
   disableAutoClose?: boolean;
   disabled?: boolean;
+  prefix?: any;
+  suffix?: any;
+  valid?: boolean;
+  error?: boolean | string;
+  ref?: ClassAttributes<HTMLDivElement>["ref"];
+  clearable?: boolean;
 }
 
 export interface MultiSelectProps extends SelectProps {
@@ -36,9 +55,12 @@ export interface SingleSelectProps extends SelectProps {
 
 type SingleOrMultiSelectProps = MultiSelectProps | SingleSelectProps;
 
-const isMultiSelect = (multiple: boolean | undefined, _onChange: ToggleFunction | MultiChangeFunction | undefined): _onChange is MultiChangeFunction | undefined => {
+const isMultiSelect = (
+  multiple: boolean | undefined,
+  _onChange: ToggleFunction | MultiChangeFunction | undefined,
+): _onChange is MultiChangeFunction | undefined => {
   return multiple === true;
-}
+};
 
 const getTextForOption = (value: string | undefined, groups?: GroupProps[]) => {
   if (!value || !groups) return;
@@ -47,18 +69,39 @@ const getTextForOption = (value: string | undefined, groups?: GroupProps[]) => {
       if (!isDivider(option) && option.value === value) return option.text;
     }
   }
-}
-
+};
 
 const Select = (
-  { label, position = "bottom-start", type = "surface", placeholder = "Select", options, groups, defaultValue, children, addDividers = true, multiple, onChange, disableAutoClose = multiple, disabled }: SingleOrMultiSelectProps,
+  {
+    label,
+    position = "bottom-start",
+    type = "surface",
+    placeholder = "Select",
+    options,
+    groups,
+    defaultValue,
+    children,
+    addDividers = true,
+    multiple,
+    onChange,
+    disableAutoClose = multiple,
+    disabled,
+    prefix,
+    valid,
+    error,
+    suffix,
+    clearable,
+    ref,
+  }: SingleOrMultiSelectProps,
 ) => {
   const [visible, setVisible] = useState(false);
   const [customDefault, setCustomDefault] = useState(defaultValue);
+  const [clearVisible, setClearVisible] = useState(false);
+  const inputRef = useRef<HTMLDivElement | null>(null);
 
   const { x, y, reference, floating, strategy, update, context } = useFloating({
     placement: position,
-    strategy: 'fixed',
+    strategy: "fixed",
     open: visible,
     onOpenChange: setVisible,
     whileElementsMounted: autoUpdate,
@@ -73,18 +116,17 @@ const Select = (
           Object.assign((elements.floating.children[0] as HTMLElement).style, {
             maxWidth: `${availableWidth - 10}px`,
             maxHeight: `${availableHeight - 10}px`,
-            width: `${rects.reference.width}px`
+            width: `${rects.reference.width}px`,
           });
         },
       }),
-    ]
+    ],
   });
-  const { getReferenceProps, getFloatingProps } =
-    useInteractions([
-      useFocus(context),
-      useRole(context),
-      useClick(context)
-    ]);
+  const { getReferenceProps, getFloatingProps } = useInteractions([
+    useFocus(context),
+    useRole(context),
+    useClick(context),
+  ]);
 
   const onOptionToggle = (value?: string, selected?: boolean) => {
     console.log("onOptionToggle called", value, selected);
@@ -101,7 +143,6 @@ const Select = (
 
         if (isDivider(option)) continue;
         if (ismulti) {
-          console.log("is multi and", value, option.value)
           if (value && value === option.value) {
             updatedSelected = selected;
             selectedValues.push(option.value);
@@ -115,7 +156,10 @@ const Select = (
             updatedSelected = false;
           }
         }
-        if (typeof updatedSelected === "boolean") (tempGroups[groupIndex].options[optionIndex] as OptionProps).selected = updatedSelected;
+        if (typeof updatedSelected === "boolean") {
+          (tempGroups[groupIndex].options[optionIndex] as OptionProps)
+            .selected = updatedSelected;
+        }
       }
     }
 
@@ -123,59 +167,124 @@ const Select = (
       onChange?.(selectedValues);
     } else {
       onChange?.(value, selected);
-      !disableAutoClose && hide();
+      !disableAutoClose && setVisible(false);
     }
 
     setGroups(tempGroups);
     setCustomDefault(undefined);
 
     if (!ismulti && value) {
+      setClearVisible(true);
       setSelectedValue(getTextForOption(value, tempGroups));
+    } else if (ismulti && selectedValues.length !== 0) {
+      setClearVisible(true);
+    } else {
+      setClearVisible(false);
     }
+  };
+
+  const getInitialGroups = () =>
+    getGroups({ options, groups, defaultValue, onToggle: onOptionToggle });
+
+  const [managedGroups, setGroups] = useState(getInitialGroups());
+  const [selectedValue, setSelectedValue] = useState(
+    getTextForOption(defaultValue, managedGroups),
+  );
+
+  if (!managedGroups && !children) {
+    throw new Error(
+      "You must provide either groups, options or children to Select",
+    );
   }
-
-  const [managedGroups, setGroups] = useState(getGroups({ options, groups, defaultValue, onToggle: onOptionToggle }));
-
-  const [selectedValue, setSelectedValue] = useState(getTextForOption(defaultValue, managedGroups));
-
-  if (!managedGroups && !children) throw new Error("You must provide either groups, options or children to Select");
-
-  const show = () => {
-    // popperElement!.style.width = `${referenceElement?.offsetWidth}px`;
-    update();
-    setVisible(true);
-  }
-
-  const hide = () => setVisible(false);
-
-  const toggle = () => visible ? hide() : show();
 
   return (
-    <div className="select">
-      {label ? <>
-        <h5>{label}</h5>
-        <Spacer y={0.25} />
-      </> : null}
+    <div
+      className="select"
+      onBlur={(e) => {
+        if (e.relatedTarget) {
+          const parents = [...(function* (e) {
+            /// @ts-ignore get all parents
+            while (e = e.parentNode) yield e;
+          })(e.relatedTarget)] as HTMLElement[];
+          if (parents.includes(e.currentTarget)) return;
+        }
+        setVisible(false);
+      }}
+    >
+      {label
+        ? (
+          <>
+            <h5>{label}</h5>
+            <Spacer y={0.25} />
+          </>
+        )
+        : null}
 
       <div
         className={cn("input select-input", {
           disabled,
+          valid,
+          error,
         })}
         tabIndex={0}
-        ref={reference}
+        ref={(e) => {
+          if (typeof ref === "function") ref(e);
+          reference(e);
+        }}
         data-show={visible ? true : undefined}
         aria-disabled={disabled}
         {...(disabled ? {} : getReferenceProps())}
       >
-        <div className={cn("label", {
-          "placeholder-shown": !selectedValue && placeholder
-        })}>
+        {prefix
+          ? (
+            <div className="prefix">
+              {prefix}
+            </div>
+          )
+          : null}
+
+        <div
+          className={cn("label", {
+            "placeholder-shown": !selectedValue && placeholder,
+          })}
+        >
           {selectedValue || placeholder}
         </div>
+
         <div className="suffix">
-          <Icons.DownInline />
+          {error ? <Icons.Warn /> : null}
+          {valid ? <Icons.Pass /> : null}
+          {clearable
+            ? (
+              <Icons.Fail
+                className="clear-button"
+                hidden={!clearVisible}
+                onClick={() => {
+                  console.log("initial groups", options, getInitialGroups());
+                  setClearVisible(false);
+                  setGroups(getInitialGroups());
+                  setSelectedValue(defaultValue);
+                }}
+              />
+            )
+            : null}
+          {suffix ? suffix : null}
+          <span className="down-arrow">
+            <Icons.DownInline />
+          </span>
         </div>
       </div>
+
+      {typeof error === "string"
+        ? (
+          <>
+            <Spacer y={.25} />
+            <ErrorComponent>{error}</ErrorComponent>
+          </>
+        )
+        : null}
+
+      <Spacer y={.25} />
 
       <div
         ref={floating}
@@ -195,17 +304,20 @@ const Select = (
       >
         <div className="select-container">
           <div className="content">
-            {children ? children : managedGroups!.map((group, index) => <>
-              <Group key={group.title || index} {...group} defaultValue={customDefault} onToggle={onOptionToggle} />
-              {addDividers && (index !== managedGroups!.length - 1) ? <Divider divider={true} /> : null}
-            </>)}
+            {children ? children : managedGroups!.map((group, index) => (
+              <>
+                <Group
+                  key={group.title || index}
+                  {...group}
+                  defaultValue={customDefault}
+                  onToggle={onOptionToggle}
+                />
+                {addDividers && (index !== managedGroups!.length - 1)
+                  ? <Divider divider={true} />
+                  : null}
+              </>
+            ))}
           </div>
-          {/* <div
-            className="arrow"
-            ref={setArrowElement}
-            style={styles.arrow}
-            data-popper-arrow
-          /> */}
         </div>
       </div>
     </div>
@@ -220,21 +332,35 @@ interface OptionOrDividerProps {
   onToggle?: ToggleFunction;
 }
 
-const OptionOrDivider = ({ option, defaultValue, onToggle }: OptionOrDividerProps) => {
+const OptionOrDivider = (
+  { option, defaultValue, onToggle }: OptionOrDividerProps,
+) => {
   if (isDivider(option)) {
     return <Divider divider={option.divider} />;
   }
-  return <Option selected={defaultValue ? option.value === defaultValue : false} onToggle={onToggle} {...option} />;
-}
+  return (
+    <Option
+      selected={defaultValue ? option.value === defaultValue : false}
+      onToggle={onToggle}
+      {...option}
+    />
+  );
+};
 
-export const getGroups = ({ options, groups, defaultValue, onToggle }: Pick<SelectProps, "options" | "groups"> & { onToggle: ToggleFunction, defaultValue?: string }): GroupProps[] | undefined => {
-  if (groups) return groups;
-  if (options) return [{
-    options,
-    defaultValue,
-    onToggle
-  }];
-}
+export const getGroups = (
+  { options, groups, defaultValue, onToggle }:
+    & Pick<SelectProps, "options" | "groups">
+    & { onToggle: ToggleFunction; defaultValue?: string },
+): GroupProps[] | undefined => {
+  if (groups) return structuredClone(groups);
+  if (options) {
+    return [{
+      options: structuredClone(options),
+      defaultValue,
+      onToggle,
+    }];
+  }
+};
 
 // export const SelectOptions = ({ options, groups, children, defaultValue, addDividers = true, onToggle }: Pick<SelectProps, "options" | "groups" | "children" | "defaultValue" | "onToggle" | "addDividers">) => {
 //   if (children) return children;
@@ -254,13 +380,23 @@ export interface OptionProps {
 }
 
 const Option = ({ value, text, selected, disabled, onToggle }: OptionProps) => {
-  return <div className="option" role="option" tabIndex={disabled ? -1 : 0} aria-disabled={disabled} onClick={() => !disabled && onToggle?.(value, !selected)}>
-    <span className="selected-check">{selected ? <Icons.TickInline /> : null}</span>{" "}
-    <option value={value} disabled={disabled}>
-      {text}
-    </option>
-  </div>;
-}
+  return (
+    <div
+      className="option"
+      role="option"
+      tabIndex={disabled ? -1 : 0}
+      aria-disabled={disabled}
+      onClick={() => !disabled && onToggle?.(value, !selected)}
+    >
+      <span className="selected-check">
+        {selected ? <Icons.TickInline /> : null}
+      </span>{" "}
+      <option value={value} disabled={disabled}>
+        {text}
+      </option>
+    </div>
+  );
+};
 
 export interface DividerProps {
   divider?: boolean;
@@ -269,7 +405,7 @@ export interface DividerProps {
 const Divider = ({ divider }: DividerProps) => {
   if (!divider) return null;
   return <div className="divider" />;
-}
+};
 
 export interface GroupProps {
   title?: any;
@@ -280,15 +416,26 @@ export interface GroupProps {
 
 const isDivider = (item: ListOption): item is DividerProps => {
   return (item as DividerProps).divider === true;
-}
+};
 
-export const Group = ({ title, options, defaultValue, onToggle }: GroupProps) => {
-  return <div>
-    <h5>
-      <span>{title}</span>
-    </h5>
-    {options.map((option, index) => <OptionOrDivider key={index} option={option} defaultValue={defaultValue} onToggle={onToggle} />)}
-  </div>;
-}
+export const Group = (
+  { title, options, defaultValue, onToggle }: GroupProps,
+) => {
+  return (
+    <div>
+      <h5>
+        <span>{title}</span>
+      </h5>
+      {options.map((option, index) => (
+        <OptionOrDivider
+          key={index}
+          option={option}
+          defaultValue={defaultValue}
+          onToggle={onToggle}
+        />
+      ))}
+    </div>
+  );
+};
 
 export default Select;

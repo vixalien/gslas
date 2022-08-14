@@ -23,11 +23,11 @@ export default {
 
   Error: <Container>
     <Container>
-      <Input placeholder="I'm valid" error />
+      <Input placeholder="I'm invalid" error />
     </Container>
 
     <Container>
-      <Input placeholder="I'm valid" error="Something isn't right!" />
+      <Input placeholder="I'm invalid" error="Something isn't right!" />
     </Container>
   </Container>,
 

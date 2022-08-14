@@ -1,5 +1,11 @@
 import cn from "classnames";
-import { ClassAttributes, InputHTMLAttributes, useEffect, useRef, useState } from "react";
+import {
+  ClassAttributes,
+  InputHTMLAttributes,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import Icons from "~/components/atoms/icons";
 import Spacer from "~/components/atoms/spacer";
 import Error from "../error";
@@ -11,11 +17,25 @@ export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   prefix?: any;
   suffix?: any;
   label?: string;
-  ref?: ClassAttributes<HTMLInputElement>["ref"],
+  ref?: ClassAttributes<HTMLInputElement>["ref"];
   disabled?: boolean;
 }
 
-const Input = ({ placeholder, valid, error, clearable, onChange, prefix, suffix, ref, label, disabled, ...props }: InputProps) => {
+const Input = (
+  {
+    placeholder,
+    valid,
+    error,
+    clearable,
+    onChange,
+    prefix,
+    suffix,
+    ref,
+    label,
+    disabled,
+    ...props
+  }: InputProps,
+) => {
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [value, setValue] = useState("");
   const [clearVisible, setClearVisible] = useState(false);
@@ -23,34 +43,43 @@ const Input = ({ placeholder, valid, error, clearable, onChange, prefix, suffix,
   useEffect(() => {
     if (!value) setClearVisible(false);
     else setClearVisible(true);
-  }, [value])
+  }, [value]);
 
   return (
-    <label className="input-area" >
+    <label className="input-area">
+      {label
+        ? (
+          <>
+            <span className="text pre-title">
+              {label}
+            </span>
+            <Spacer y={.25} />
+          </>
+        )
+        : null}
 
-      {label ? <>
-        <span className="text pre-title">
-          {label}
-        </span>
-        <Spacer y={.25} />
-      </> : null}
-
-      <div className={cn("input", {
-        valid,
-        error,
-        disabled
-      })}>
-        <div className="prefix">
-          {prefix ? prefix : null}
-        </div>
+      <div
+        className={cn("input", {
+          valid,
+          error,
+          disabled,
+        })}
+      >
+        {prefix
+          ? (
+            <div className="prefix">
+              {prefix}
+            </div>
+          )
+          : null}
 
         <input
-          ref={e => {
+          ref={(e) => {
             inputRef.current = e;
             if (typeof ref === "function") ref(e);
           }}
           placeholder={placeholder}
-          onChange={e => {
+          onChange={(e) => {
             setValue(e.currentTarget.value);
             onChange?.(e);
           }}
@@ -58,24 +87,40 @@ const Input = ({ placeholder, valid, error, clearable, onChange, prefix, suffix,
           {...props}
         />
 
-        <div className="suffix">
-          {error ? <Icons.Warn /> : null}
-          {valid ? <Icons.Pass /> : null}
-          {clearable ? <Icons.Fail className="clear-button" hidden={!clearVisible} onClick={() => {
-            const input = inputRef.current;
-            if (!input) return;
-            setClearVisible(false)
-            input.value = "";
-            input.focus();
-          }} /> : null}
-          {suffix ? suffix : null}
-        </div>
+        {(error || valid || clearable || suffix)
+          ? (
+            <div className="suffix">
+              {error ? <Icons.Warn /> : null}
+              {valid ? <Icons.Pass /> : null}
+              {clearable
+                ? (
+                  <Icons.Fail
+                    className="clear-button"
+                    hidden={!clearVisible}
+                    onClick={() => {
+                      const input = inputRef.current;
+                      if (!input) return;
+                      setClearVisible(false);
+                      input.value = "";
+                      input.focus();
+                    }}
+                  />
+                )
+                : null}
+              {suffix ? suffix : null}
+            </div>
+          )
+          : null}
       </div>
 
-      {typeof error === "string" ? <>
-        <Spacer y={.25} />
-        <Error>{error}</Error>
-      </> : null}
+      {typeof error === "string"
+        ? (
+          <>
+            <Spacer y={.25} />
+            <Error>{error}</Error>
+          </>
+        )
+        : null}
       <Spacer y={.25} />
     </label>
   );
