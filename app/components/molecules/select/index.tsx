@@ -421,9 +421,13 @@ export const Group = (
 ) => {
   return (
     <div>
-      <h5>
-        <span>{title}</span>
-      </h5>
+      {title
+        ? (
+          <h5>
+            <span>{title}</span>
+          </h5>
+        )
+        : null}
       {options.map((option, index) => (
         <OptionOrDivider
           key={index}
