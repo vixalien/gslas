@@ -393,7 +393,7 @@ export interface DividerProps {
 
 const Divider = ({ divider }: DividerProps) => {
   if (!divider) return null;
-  return <div className="divider" />;
+  return <hr className="divider" />;
 };
 
 export interface GroupProps {
