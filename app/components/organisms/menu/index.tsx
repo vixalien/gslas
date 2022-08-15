@@ -7,26 +7,27 @@ export interface MenuProps {
   reservePrefix?: boolean;
   maxWidth?: number | string;
   width?: number | string;
-  arrow?: true | ArrowProps;
+  arrow?: ArrowProps;
 }
 
 export const Menu = (
   { children, reservePrefix = true, width, maxWidth, arrow }: MenuProps,
 ) => {
   return (
-    <div
-      className={cn("menu", {
-        "reserve-prefix": reservePrefix,
-      })}
-      style={{
-        width,
-        maxWidth,
-        position: arrow === true ? "relative" : undefined,
-      }}
-    >
-      {arrow ? <Arrow {...(typeof arrow === "object" ? arrow : {})} /> : null}
-      {children}
-    </div>
+    <>
+      {arrow ? <Arrow {...arrow} /> : null}
+      <div
+        className={cn("menu", {
+          "reserve-prefix": reservePrefix,
+        })}
+        style={{
+          width,
+          maxWidth,
+        }}
+      >
+        {children}
+      </div>
+    </>
   );
 };
 
@@ -50,13 +51,13 @@ export const Item = (
     reservePrefix = true,
     disabled,
     onClick,
+    className,
     ...props
   }: ItemProps,
 ) => {
   return (
     <div
-      className="menu-item"
-      role="option"
+      className={cn("menu-item", className)}
       tabIndex={disabled ? -1 : 0}
       aria-disabled={disabled}
       onClick={(e) => !disabled && onClick?.(e)}

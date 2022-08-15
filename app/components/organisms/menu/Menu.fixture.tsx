@@ -3,7 +3,7 @@ import * as Menu from ".";
 
 export default {
   Default: (
-    <Menu.Menu arrow={true}>
+    <Menu.Menu>
       <Menu.Item>New Item</Menu.Item>
 
       <Menu.Item>New Incognito Tab</Menu.Item>

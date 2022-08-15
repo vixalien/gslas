@@ -1,4 +1,4 @@
-import { ClassAttributes, useRef, useState } from "react";
+import { ClassAttributes, useState } from "react";
 import cn from "classnames";
 import {
   autoUpdate,
@@ -15,10 +15,11 @@ import {
   useRole,
 } from "@floating-ui/react-dom-interactions";
 
-import { Type } from "../../atoms/variables";
+import { Type } from "~/components/atoms/variables";
 import Icons from "~/components/atoms/icons";
 import Spacer from "~/components/atoms/spacer";
-import ErrorComponent from "../error";
+import ErrorComponent from "~/components/molecules/error";
+import * as Menu from "~/components/organisms/menu";
 
 export type ToggleFunction = (value?: string, selected?: boolean) => void;
 export type MultiChangeFunction = (value?: string[]) => void;
@@ -126,7 +127,7 @@ const Select = (
     useFocus(context),
     useRole(context),
     useClick(context),
-    useDismiss(context)
+    useDismiss(context),
   ]);
 
   const onOptionToggle = (value?: string, selected?: boolean) => {
@@ -198,9 +199,7 @@ const Select = (
   }
 
   return (
-    <div
-      className="select"
-    >
+    <div className="select">
       {label
         ? (
           <>
@@ -292,7 +291,7 @@ const Select = (
         {...(disabled ? {} : getFloatingProps())}
       >
         <div className="select-container">
-          <div className="content">
+          <Menu.Menu>
             {children ? children : managedGroups!.map((group, index) => (
               <>
                 <Group
@@ -302,11 +301,11 @@ const Select = (
                   onToggle={onOptionToggle}
                 />
                 {addDividers && (index !== managedGroups!.length - 1)
-                  ? <Divider divider={true} />
+                  ? <Menu.Divider />
                   : null}
               </>
             ))}
-          </div>
+          </Menu.Menu>
         </div>
       </div>
     </div>
@@ -325,7 +324,7 @@ const OptionOrDivider = (
   { option, defaultValue, onToggle }: OptionOrDividerProps,
 ) => {
   if (isDivider(option)) {
-    return <Divider divider={option.divider} />;
+    return <Menu.Divider />;
   }
   return (
     <Option
@@ -370,31 +369,21 @@ export interface OptionProps {
 
 const Option = ({ value, text, selected, disabled, onToggle }: OptionProps) => {
   return (
-    <div
+    <Menu.Item
       className="option"
       role="option"
-      tabIndex={disabled ? -1 : 0}
-      aria-disabled={disabled}
-      onClick={() => !disabled && onToggle?.(value, !selected)}
+      disabled={disabled}
+      onClick={() => onToggle?.(value, !selected)}
+      prefix={selected ? <Icons.TickInline /> : null}
     >
-      <span className="selected-check">
-        {selected ? <Icons.TickInline /> : null}
-      </span>{" "}
-      <option value={value} disabled={disabled}>
-        {text}
-      </option>
-    </div>
+      {text}
+    </Menu.Item>
   );
 };
 
 export interface DividerProps {
   divider?: boolean;
 }
-
-const Divider = ({ divider }: DividerProps) => {
-  if (!divider) return null;
-  return <hr className="divider" />;
-};
 
 export interface GroupProps {
   title?: any;
@@ -412,13 +401,7 @@ export const Group = (
 ) => {
   return (
     <div>
-      {title
-        ? (
-          <h5>
-            <span>{title}</span>
-          </h5>
-        )
-        : null}
+      {title ? <Menu.Title>{title}</Menu.Title> : null}
       {options.map((option, index) => (
         <OptionOrDivider
           key={index}
