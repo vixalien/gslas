@@ -9,7 +9,7 @@ export default {
       </Container>
 
       <Container>
-        <Toggle checked={true} />
+        <Toggle defaultChecked={true} />
       </Container>
     </Container>
   ),
@@ -21,7 +21,7 @@ export default {
       </Container>
 
       <Container>
-        <Toggle disabled checked={true} />
+        <Toggle disabled defaultChecked={true} />
       </Container>
     </Container>
   ),
