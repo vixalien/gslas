@@ -1,7 +1,7 @@
 import Container from "~/components/atoms/container";
-import Table from ".";
+import Table, { Column, Row } from ".";
 
-const columns = [
+const columns: Column[] = [
   {
     header: "First Name",
     accessor: "first",
@@ -16,7 +16,7 @@ const columns = [
   },
 ];
 
-const data = [
+const data: Row[] = [
   {
     first: "John",
     last: "Doe",
@@ -31,6 +31,65 @@ const data = [
     first: "Baby",
     last: "Moe",
     email: "baby@moe.com",
+  },
+];
+
+const expandableColumns: Column[] = [
+  {
+    header: "Item",
+    accessor: "item",
+    expandable: true,
+    fixedWidth: 300,
+  },
+  {
+    header: "Count",
+    accessor: "count",
+    numeral: true,
+  },
+  {
+    header: "Unit Price",
+    accessor: "unit",
+    numeral: true,
+  },
+  {
+    header: "Price",
+    accessor: "price",
+    numeral: true,
+  },
+];
+
+const expandableRows: Row[] = [
+  {
+    item: "Preview Deployment Suffix",
+    count: 2,
+    unit: 500,
+    price: 130,
+  },
+  {
+    item: "Additional Items",
+    subRows: [
+      {
+        item: "Password Protection",
+        count: 1,
+        unit: 100,
+        price: 120,
+        disableSelection: true,
+      },
+      {
+        item: "Team Seats",
+        count: 5,
+        unit: 20,
+        price: 110,
+      },
+    ],
+  },
+  {
+    item: "More Details",
+    subRows: [
+      {
+        item: "Full width column text can go here.",
+      },
+    ],
   },
 ];
 
@@ -341,14 +400,14 @@ export default {
               if (sort === "desc") res = -res;
               return res;
             },
-          }
+          },
         ]}
         rows={[
           {
             names: "Boris Dwayne",
             age: 43,
             rank: 4,
-            maxWord: "Onomatopoeia"
+            maxWord: "Onomatopoeia",
           },
           {
             names: "Angel Fish",
@@ -360,80 +419,34 @@ export default {
             names: "Derrick Johnson",
             age: 41,
             rank: 3,
-            maxWord: "One"
+            maxWord: "One",
           },
           {
             names: "Carol Tunt",
             age: 42,
             rank: 1,
-            maxWord: "Selectables"
-          }
+            maxWord: "Selectables",
+          },
         ]}
         sortable
         overflow={false}
       />
+
+      <Container>
+        <Table
+          columns={expandableColumns}
+          rows={expandableRows}
+          sortable
+        />
+      </Container>
     </Container>
   ),
 
   "Expandable": (
     <Container>
       <Table
-        columns={[
-          {
-            header: "Item",
-            accessor: "item",
-            expandable: true,
-            fixedWidth: 300,
-          },
-          {
-            header: "Count",
-            accessor: "count",
-            numeral: true,
-          },
-          {
-            header: "Unit Price",
-            accessor: "unit",
-            numeral: true,
-          },
-          {
-            header: "Price",
-            accessor: "price",
-            numeral: true,
-          },
-        ]}
-        rows={[
-          {
-            item: "Preview Deployment Suffix",
-            count: "1",
-            unit: "100",
-            price: "100",
-          },
-          {
-            item: "Additional Items",
-            subRows: [
-              {
-                item: "Password Protection",
-                count: "1",
-                unit: "100",
-                price: "100",
-              },
-              {
-                item: "Team Seats",
-                count: "5",
-                unit: "20",
-                price: "100",
-              },
-            ],
-          },
-          {
-            item: "More Details",
-            subRows: [
-              {
-                item: "Full width column text can go here.",
-              },
-            ],
-          },
-        ]}
+        columns={expandableColumns}
+        rows={expandableRows}
         overflow={false}
       />
     </Container>
@@ -441,11 +454,46 @@ export default {
 
   Selectable: (
     <Container>
-      <Table
-        columns={columns}
-        rows={data}
-        selectable
-      />
+      <Container>
+        <Table
+          columns={columns}
+          rows={data}
+          selectable
+        />
+      </Container>
+
+      <Container>
+        <Table
+          columns={columns}
+          rows={[
+            {
+              first: "John",
+              last: "Doe",
+              email: "john@doe.com",
+              disableSelection: true,
+            },
+            {
+              first: "Dorothy",
+              last: "Boe",
+              email: "dorothy@boe.com",
+            },
+            {
+              first: "Baby",
+              last: "Moe",
+              email: "baby@moe.com",
+            },
+          ]}
+          selectable
+        />
+      </Container>
+
+      <Container>
+        <Table
+          columns={expandableColumns}
+          rows={expandableRows}
+          selectable
+        />
+      </Container>
     </Container>
   ),
 };

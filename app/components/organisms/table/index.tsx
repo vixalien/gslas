@@ -6,7 +6,7 @@ import Icons from "~/components/atoms/icons";
 
 type SortFunction = (a: Row, b: Row, sort: "asc" | "desc") => number;
 
-interface Column {
+export interface Column {
   accessor?: string;
   key?: string;
   header?: string;
@@ -22,7 +22,7 @@ interface Column {
 
 export interface Row extends Record<string, any> {
   disableSelection?: boolean;
-  subRows?: Record<string, any>[];
+  subRows?: (Record<string, any> & { disableSelection?: boolean })[];
 }
 
 export interface TableProps {
@@ -86,7 +86,7 @@ const Row = (
             <Container align="center">
               {!selectDisabled
                 ? <Checkbox checked={selected} onChange={onToggleSelect} />
-                : "Unselectable"}
+                : null}
             </Container>
           </td>
         )
@@ -118,7 +118,29 @@ const Row = (
   );
 };
 
-const Table = <Data extends Row = Row>(
+const getSortedRows = (
+  sort: "asc" | "desc" | null,
+  rows: Row[],
+  column: Column | null,
+) => {
+  if (!column) return rows;
+
+  const sortFn = (aRow: Row, bRow: Row) => {
+    const a = getValue(column, aRow), b = getValue(column, bRow);
+    if (!a || !b) return 0;
+    let ret = a > b ? 1 : -1;
+    if (sort === "desc") ret = -ret;
+    return ret;
+  };
+
+  return sort === null ? rows : structuredClone(rows).sort(
+    typeof column.sort === "function"
+      ? (a, b) => (column.sort as SortFunction)(a, b, sort!)
+      : sortFn,
+  );
+};
+
+const Table = (
   {
     caption,
     columns,
@@ -161,27 +183,11 @@ const Table = <Data extends Row = Row>(
     } else {
       newSort = "asc";
     }
-    const sortFn = (a: Row, b: Row) => {
-      const get = (d: Row) =>
-        column.getValue
-          ? column.getValue(d)
-          : column.accessor
-          ? d[column.accessor]
-          : d;
-      let ret = get(a) > get(b) ? 1 : -1;
-      if (newSort! === "desc") ret = -ret;
-      return ret;
-    };
-    const newSortedRows = newSort === null ? rows : structuredClone(rows).sort(
-      typeof column.sort === "function"
-        ? (a, b) => (column.sort as SortFunction)(a, b, newSort!)
-        : sortFn,
-    );
     setSortState({
       column: newSort === null ? null : column,
       sort: newSort,
     });
-    setSortedRows(newSortedRows);
+    setSortedRows(getSortedRows(newSort, rows, column));
   };
 
   const [expandedRows, setExpandedRows] = useState<{
@@ -253,7 +259,10 @@ const Table = <Data extends Row = Row>(
       newRows.push(row);
     }
     let newAllSelected: "indeterminate" | boolean;
-    if (newRows.length === sortedRows?.length) {
+    if (
+      newRows.length ===
+        sortedRows?.filter((row) => !row.disableSelection)?.length
+    ) {
       newAllSelected = true;
     } else if (newRows.length === 0) {
       newAllSelected = false;
@@ -380,12 +389,22 @@ const Table = <Data extends Row = Row>(
                     const { expandedIndex, column } = props;
                     const isExpanded = expandedIndex >= 0;
                     const value = getValue(column, row);
+                    let sortedRows: Row[] | null;
+                    if (isExpanded && row.subRows && row.subRows.length > 0) {
+                      sortedRows = getSortedRows(
+                        sortState.sort,
+                        row.subRows,
+                        sortState.column,
+                      );
+                    } else {
+                      sortedRows = null;
+                    }
 
                     return (
                       <>
                         <tr className="expandable-row">
                           <td
-                            colSpan={columns.length}
+                            colSpan={columns.length + (selectable ? 1 : 0)}
                             className={cn(column.columnClassName, {
                               ellipsis: column.ellipsis,
                               expanded: isExpanded,
@@ -411,14 +430,15 @@ const Table = <Data extends Row = Row>(
                             </span>
                           </td>
                         </tr>
-                        {(isExpanded && row.subRows && row.subRows.length > 0)
-                          ? row.subRows.map((row, index) => {
+                        {(sortedRows)
+                          ? sortedRows.map((row, index) => {
                             return (
                               <Row
                                 key={index + 1}
                                 columns={columns}
                                 row={row}
                                 canExpand={false}
+                                selectDisabled={row.disableSelection}
                                 selectable={selectable}
                                 selected={selected}
                                 onToggleSelect={() => toggleSelect(row)}
@@ -436,6 +456,7 @@ const Table = <Data extends Row = Row>(
                         columns={columns}
                         row={row}
                         canExpand={false}
+                        selectDisabled={row.disableSelection}
                         selectable={selectable}
                         selected={selected}
                         onToggleSelect={() => toggleSelect(row)}
