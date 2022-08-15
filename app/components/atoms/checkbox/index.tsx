@@ -1,5 +1,5 @@
 import cn from "classnames";
-import { ChangeEvent, InputHTMLAttributes, useState } from "react";
+import { ChangeEvent, InputHTMLAttributes, useEffect, useState } from "react";
 import Container from "../container";
 import Spacer from "../spacer";
 
@@ -16,6 +16,20 @@ export interface CheckboxProps extends
   label?: any;
 }
 
+const getValue = (
+  indeterminate: boolean | undefined,
+  checked: boolean | "indeterminate" | undefined,
+  defaultChecked: boolean | "indeterminate" | undefined,
+) => {
+  return indeterminate === true
+    ? "indeterminate"
+    : typeof checked !== "undefined"
+    ? checked
+    : typeof defaultChecked !== "undefined"
+    ? defaultChecked
+    : false;
+};
+
 const Checkbox = (
   {
     className,
@@ -29,9 +43,18 @@ const Checkbox = (
     ...props
   }: CheckboxProps,
 ) => {
-  const [managedChecked, toggle] = useCheckbox(
-    indeterminate ? "indeterminate" : checked || defaultChecked,
+  const [managedChecked, setChecked] = useState(
+    getValue(indeterminate, checked, defaultChecked),
   );
+
+  useEffect(() => {
+    setChecked(checked ?? false);
+  }, [checked]);
+
+  const toggle = () => {
+    const value = (checked === "indeterminate" ? true : !checked);
+    setChecked(value);
+  };
 
   return (
     <label className="checkbox-container">
@@ -56,11 +79,15 @@ const Checkbox = (
         <input
           className={cn("checkbox mu", className, {
             indeterminate: managedChecked === "indeterminate",
+            checked: managedChecked,
           })}
           type="checkbox"
           disabled={disabled}
           checked={managedChecked === "indeterminate" ? false : managedChecked}
-          onChange={onChange || toggle}
+          onChange={onChange || (() => {
+            toggle();
+            return null;
+          })}
           {...props}
         />
         <span>
