@@ -1,6 +1,7 @@
 import cn from "classnames";
 import { HTMLAttributes, TdHTMLAttributes, useState } from "react";
 import Checkbox from "~/components/atoms/checkbox";
+import Container from "~/components/atoms/container";
 import Icons from "~/components/atoms/icons";
 
 type SortFunction = (a: Row, b: Row, sort: "asc" | "desc") => number;
@@ -24,7 +25,7 @@ export interface Row extends Record<string, any> {
   subRows?: Record<string, any>[];
 }
 
-export interface TableProps<Data extends Row = Row> {
+export interface TableProps {
   caption?: string;
   columns: Column[];
   rows?: Row[];
@@ -81,10 +82,12 @@ const Row = (
     >
       {selectable
         ? (
-          <td>
-            {!selectDisabled
-              ? <Checkbox checked={selected} onChange={onToggleSelect} />
-              : "Unselectable"}
+          <td className="box-cell">
+            <Container align="center">
+              {!selectDisabled
+                ? <Checkbox checked={selected} onChange={onToggleSelect} />
+                : "Unselectable"}
+            </Container>
           </td>
         )
         : null}
@@ -129,7 +132,7 @@ const Table = <Data extends Row = Row>(
     overflow,
     selectable,
     onSelectionChange,
-  }: TableProps<Data>,
+  }: TableProps,
 ) => {
   const [sortedRows, setSortedRows] = useState(rows);
   const [sortState, setSortState] = useState<{
@@ -263,7 +266,9 @@ const Table = <Data extends Row = Row>(
 
   const toggleSelectAll = () => {
     let toSelectAll = false;
-    if (allSelected === "indeterminate" || allSelected === false) toSelectAll = true;
+    if (allSelected === "indeterminate" || allSelected === false) {
+      toSelectAll = true;
+    }
     setSelectedRows(toSelectAll ? sortedRows ?? [] : []);
     setAllSelected(toSelectAll);
   };
@@ -298,11 +303,13 @@ const Table = <Data extends Row = Row>(
               <tr>
                 {selectable
                   ? (
-                    <th>
-                      <Checkbox
-                        checked={allSelected}
-                        onChange={toggleSelectAll}
-                      />
+                    <th className="box-cell">
+                      <Container align="center">
+                        <Checkbox
+                          checked={allSelected}
+                          onChange={toggleSelectAll}
+                        />
+                      </Container>
                     </th>
                   )
                   : null}

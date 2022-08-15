@@ -90,9 +90,13 @@ const Checkbox = (
           })}
           {...props}
         />
-        <span>
-          {children}
-        </span>
+        {children
+          ? (
+            <span>
+              {children}
+            </span>
+          )
+          : null}
       </Container>
     </label>
   );

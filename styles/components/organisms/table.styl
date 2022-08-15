@@ -42,8 +42,8 @@
         border-bottom: 1px solid var(--themed-border);
         background-color: var(--primary-color-light);
 
-        &:not(:first-of-type) {
-          border-left: 1px solid var(--themed-border);
+        &:not(:last-of-type) {
+          border-right: 1px solid var(--themed-border);
         }
 
         .sortable-header {
@@ -90,8 +90,8 @@
             word-break: keep-all;
           }
 
-          &:not(:first-of-type) {
-            border-left: 1px solid var(--themed-border);
+          &:not(:last-of-type) {
+            border-right: 1px solid var(--themed-border);
           }
         }
 
@@ -140,6 +140,15 @@
           td:first-of-type {
             padding-inline-start: calc(var(--padding-inline) + 20px);
           }
+        }
+      }
+    }
+
+    thead, tbody {
+      th, td {
+        &.box-cell {
+          padding: 0;
+          width: 42px;
         }
       }
     }
