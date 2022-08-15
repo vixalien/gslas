@@ -8,6 +8,7 @@ import {
   shift,
   size,
   useClick,
+  useDismiss,
   useFloating,
   useFocus,
   useInteractions,
@@ -97,7 +98,6 @@ const Select = (
   const [visible, setVisible] = useState(false);
   const [customDefault, setCustomDefault] = useState(defaultValue);
   const [clearVisible, setClearVisible] = useState(false);
-  const inputRef = useRef<HTMLDivElement | null>(null);
 
   const { x, y, reference, floating, strategy, update, context } = useFloating({
     placement: position,
@@ -126,6 +126,7 @@ const Select = (
     useFocus(context),
     useRole(context),
     useClick(context),
+    useDismiss(context)
   ]);
 
   const onOptionToggle = (value?: string, selected?: boolean) => {
@@ -199,19 +200,6 @@ const Select = (
   return (
     <div
       className="select"
-      onBlur={(e) => {
-        if (e.relatedTarget) {
-          const parents = [...(function* (e) {
-            /// @ts-ignore get all parents
-            while (e = e.parentNode) yield e;
-          })(e.relatedTarget)] as HTMLElement[];
-          if (parents.includes(e.currentTarget)) return;
-        }
-        setVisible(false);
-      }}
-      onKeyDown={e => {
-        if (e.key === "Escape") setVisible(false);
-      }}
     >
       {label
         ? (
