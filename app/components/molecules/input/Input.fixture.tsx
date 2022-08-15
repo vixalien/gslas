@@ -1,20 +1,12 @@
 import Container from "~/components/atoms/container";
 import Icons from "~/components/atoms/icons";
-import Input from ".";
+import Input, { SearchInput } from ".";
 
 export default {
   Default: (
     <Container>
       <Container>
         <Input placeholder="Small" />
-      </Container>
-
-      <Container>
-        <Input placeholder="Default" />
-      </Container>
-
-      <Container>
-        <Input placeholder="Large" />
       </Container>
     </Container>
   ),
@@ -67,6 +59,14 @@ export default {
   Disabled: (
     <Container>
       <Input placeholder="Password" label="Enter your password" disabled />
+    </Container>
+  ),
+
+  "Search Input": (
+    <Container>
+      <Container>
+        <SearchInput placeholder="Search" />
+      </Container>
     </Container>
   ),
 };

@@ -126,4 +126,14 @@ const Input = (
   );
 };
 
+export type SearchInputProps = Omit<InputProps, "prefix" | "clearable">;
+
+export const SearchInput = (props: SearchInputProps) => {
+  return <Input
+    prefix={<Icons.Search/>}
+    clearable
+    {...props}
+  />
+}
+
 export default Input;
