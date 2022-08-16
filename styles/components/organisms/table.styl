@@ -76,6 +76,7 @@
     tbody {
       tr {
         height: var(--height);
+        transition: background-color 0.3s;
 
         td {
           --align: inherit;
@@ -114,6 +115,10 @@
           }
         }
 
+        &:hover {
+          background-color: var(--accent-background-color);
+        }
+
         &.expandable-row {
           .collapse-arrow {
             transition: transform 0.2s;
@@ -149,6 +154,15 @@
         &.box-cell {
           padding: 0;
           width: 42px;
+        }
+
+        .row-popover-trigger {
+          cursor: pointer;
+        }
+
+        .row-popover {
+          text-align: initial;
+          text-transform: initial;
         }
       }
     }

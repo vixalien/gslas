@@ -1,8 +1,11 @@
 import cn from "classnames";
-import { HTMLAttributes, TdHTMLAttributes, useState } from "react";
+import { TdHTMLAttributes, useEffect, useMemo, useState } from "react";
+import Badge from "~/components/atoms/badge";
 import Checkbox from "~/components/atoms/checkbox";
 import Container from "~/components/atoms/container";
-import Icons from "~/components/atoms/icons";
+import Icons, { Icon } from "~/components/atoms/icons";
+import Popover from "~/components/molecules/popover";
+import { ArrowProps } from "../menu";
 
 type SortFunction = (a: Row, b: Row, sort: "asc" | "desc") => number;
 
@@ -18,12 +21,20 @@ export interface Column {
   sort?: boolean | SortFunction;
   ellipsis?: boolean;
   expandable?: boolean;
+  format?: (value: any) => any;
 }
 
 export interface Row extends Record<string, any> {
   disableSelection?: boolean;
   subRows?: (Record<string, any> & { disableSelection?: boolean })[];
 }
+
+export type HeaderActions = (
+  rows: Row[],
+  allRows: Row[],
+  arrowProps: ArrowProps,
+) => any;
+export type RowActions = (row: Row, arrowProps: ArrowProps) => any;
 
 export interface TableProps {
   caption?: string;
@@ -38,6 +49,10 @@ export interface TableProps {
   overflow?: boolean | number;
   selectable?: boolean;
   onSelectionChange?: (rows: Row[]) => void;
+  headerActions?: HeaderActions;
+  rowActions?: RowActions;
+  filters?: ((rows: Row[]) => Row[])[];
+  children?: any;
 }
 
 const getValue = (column: Column, row: Row) => {
@@ -57,6 +72,8 @@ interface RowProps extends TdHTMLAttributes<HTMLTableCellElement> {
   selected?: boolean;
   selectDisabled?: boolean;
   onToggleSelect?: () => void;
+  headerActions?: TableProps["headerActions"];
+  rowActions?: TableProps["rowActions"];
 }
 
 const Row = (
@@ -71,6 +88,8 @@ const Row = (
     selected,
     onToggleSelect,
     selectDisabled = false,
+    rowActions,
+    headerActions,
     ...props
   }: RowProps,
 ) => {
@@ -92,7 +111,9 @@ const Row = (
         )
         : null}
       {columns.map((column, index) => {
-        const value = getValue(column, row);
+        let value = getValue(column, row);
+        value = column.format ? column.format(value) : value;
+
         return (
           <>
             <td
@@ -114,6 +135,19 @@ const Row = (
           </>
         );
       })}
+      {rowActions
+        ? (
+          <td>
+            <MenuPopover
+              header={false}
+              data={row}
+              actions={rowActions}
+            />
+          </td>
+        )
+        : headerActions
+        ? <td />
+        : null}
     </tr>
   );
 };
@@ -140,6 +174,57 @@ const getSortedRows = (
   );
 };
 
+type MenuPopoverProps = {
+  header: true;
+  actions:
+    | ((rows: Row[], allRows: Row[], arrowProps: ArrowProps) => any)
+    | undefined;
+  data: Row[];
+  rows: Row[];
+} | {
+  header: false;
+  actions: ((row: Row, arrowProps: ArrowProps) => any) | undefined;
+  data: Row;
+};
+
+const MenuPopover = (props: MenuPopoverProps) => {
+  const [arrowProps, setArrowProps] = useState<ArrowProps>({});
+  if (!props.actions) return <></>;
+
+  const data = useMemo(
+    () => {
+      if (!props.actions) return;
+      return props.header
+        ? props.actions(props.data, props.rows, arrowProps)
+        : props.actions(props.data, arrowProps);
+    },
+    [arrowProps, props],
+  );
+
+  if (!data) return <></>;
+
+  return (
+    <Popover
+      onOpen={(e) => {
+        console.log("got arrow props", e);
+        setArrowProps(e);
+      }}
+      trigger={
+        <Container align="center" className="row-popover-trigger">
+          {props.header && props.data.length
+            ? <Badge variant="outline">{props.data.length}</Badge>
+            : <Icon icon="Options (Vertical)" />}
+        </Container>
+      }
+      floatingPointerDown={true}
+    >
+      <div className="row-popover">
+        {data}
+      </div>
+    </Popover>
+  );
+};
+
 const Table = (
   {
     caption,
@@ -154,6 +239,10 @@ const Table = (
     overflow,
     selectable,
     onSelectionChange,
+    headerActions,
+    rowActions,
+    filters = [],
+    children,
   }: TableProps,
 ) => {
   const [sortedRows, setSortedRows] = useState(rows);
@@ -271,6 +360,7 @@ const Table = (
     }
     setAllSelected(newAllSelected);
     setSelectedRows(newRows);
+    onSelectionChange?.(newRows);
   };
 
   const toggleSelectAll = () => {
@@ -278,209 +368,258 @@ const Table = (
     if (allSelected === "indeterminate" || allSelected === false) {
       toSelectAll = true;
     }
-    setSelectedRows(toSelectAll ? sortedRows ?? [] : []);
+    const allRows = sortedRows?.map((row) => row.subRows ? row.subRows : row)
+      .flat() as Row[] ?? [];
+    setSelectedRows(toSelectAll ? allRows : []);
     setAllSelected(toSelectAll);
+    onSelectionChange?.(toSelectAll ? allRows : []);
   };
 
   const [allSelected, setAllSelected] = useState<"indeterminate" | boolean>(
     false,
   );
 
+  const [filteredRows, setFilteredRows] = useState(sortedRows);
+
+  useEffect(() => {
+    console.log(
+      "filtered",
+      filters,
+      filters.reduce((rows, filter) => filter(rows), sortedRows ?? []),
+    );
+    setFilteredRows(
+      filters.reduce((rows, filter) => filter(rows), sortedRows ?? []),
+    );
+  }, [sortedRows, filters]);
+
   return (
-    <div
-      className="table"
-      style={{
-        /// @ts-expect-error css property
-        "--rows": defaultRows,
-      }}
-    >
-      <table
-        className={cn({
-          fixed,
-        })}
+    <>
+      {children ?? null}
+      <div
+        className="table"
         style={{
           /// @ts-expect-error css property
-          "--width": typeof overflow === "number" ? `${overflow}px` : null,
-          minWidth: overflow === false ? "auto" : undefined,
-          overflow: overflow === false ? "initial" : undefined,
+          "--rows": rows ? rows?.length : defaultRows,
         }}
       >
-        <caption>{caption}</caption>
-        {header
-          ? (
-            <thead>
-              <tr>
-                {selectable
-                  ? (
-                    <th className="box-cell">
-                      <Container align="center">
-                        <Checkbox
-                          checked={allSelected}
-                          onChange={toggleSelectAll}
-                        />
-                      </Container>
-                    </th>
-                  )
-                  : null}
-                {columns.map((column) => {
-                  const canSort = sortable === true && column.sort !== false;
-                  const align = column.align ??
-                    (column.numeral ? "right" : undefined);
-                  return (
-                    <th
-                      key={column.key ?? column.header}
-                      className={cn(column.columnClassName)}
-                      style={{
-                        /// @ts-expect-error css property
-                        "--align": align,
-                        width: column.fixedWidth,
-                      }}
-                      onClick={(e) => {
-                        if (!canSort) return;
-                        sort(column);
-                      }}
-                    >
-                      <span
-                        className={cn("sortable-header", {
-                          sortable: canSort,
-                        })}
-                        style={{
-                          flexDirection: align === "right"
-                            ? "row-reverse"
-                            : undefined,
-                        }}
-                      >
-                        <span>{column.header}</span>
-                        {canSort
+        <table
+          className={cn({
+            fixed,
+          })}
+          style={{
+            /// @ts-expect-error css property
+            "--width": typeof overflow === "number" ? `${overflow}px` : null,
+            minWidth: overflow === false ? "auto" : undefined,
+            overflow: overflow === false ? "initial" : undefined,
+          }}
+        >
+          <caption>{caption}</caption>
+          {header
+            ? (
+              <thead>
+                <tr>
+                  {selectable
+                    ? (
+                      <th className="box-cell">
+                        {filteredRows?.length !== 0
                           ? (
-                            <span
-                              className={cn("sort-arrow", {
-                                inverted: sortState.sort === "desc",
-                              })}
-                            >
-                              {sortState.column === column
-                                ? <Icons.DownArrow />
-                                : null}
-                            </span>
+                            <Container align="center">
+                              <Checkbox
+                                checked={allSelected}
+                                onChange={toggleSelectAll}
+                              />
+                            </Container>
                           )
                           : null}
-                      </span>
-                    </th>
-                  );
-                })}
-              </tr>
-            </thead>
-          )
-          : null}
-        {(sortedRows || (defaultRows && (placeholder || empty)))
-          ? (
-            <tbody>
-              {sortedRows
-                ? sortedRows.map((row, index) => {
-                  const selected = selectedRows.findIndex((mRow) =>
-                    mRow === row
-                  ) >= 0;
-                  const [canExpand, props] = getRowData(
-                    columns,
-                    row,
-                  );
-
-                  if (canExpand) {
-                    const { expandedIndex, column } = props;
-                    const isExpanded = expandedIndex >= 0;
-                    const value = getValue(column, row);
-                    let sortedRows: Row[] | null;
-                    if (isExpanded && row.subRows && row.subRows.length > 0) {
-                      sortedRows = getSortedRows(
-                        sortState.sort,
-                        row.subRows,
-                        sortState.column,
-                      );
-                    } else {
-                      sortedRows = null;
-                    }
-
+                      </th>
+                    )
+                    : null}
+                  {columns.map((column) => {
+                    const canSort = sortable === true && column.sort !== false;
+                    const align = column.align ??
+                      (column.numeral ? "right" : undefined);
                     return (
-                      <>
-                        <tr className="expandable-row">
-                          <td
-                            colSpan={columns.length + (selectable ? 1 : 0)}
-                            className={cn(column.columnClassName, {
-                              ellipsis: column.ellipsis,
-                              expanded: isExpanded,
-                            })}
-                            key={column.key ? column.key : index}
-                            style={{
-                              /// @ts-expect-error css property
-                              "--align": column.align ??
-                                (column.numeral ? "right" : undefined),
-                              width: column.fixedWidth,
-                            }}
-                            onClick={() => toggleExpandRow(columns, row)}
-                          >
-                            <span className="expandable-row-content">
-                              <span>{value}</span>
+                      <th
+                        key={column.key ?? column.header}
+                        className={cn(column.columnClassName)}
+                        style={{
+                          /// @ts-expect-error css property
+                          "--align": align,
+                          width: column.fixedWidth,
+                        }}
+                        onClick={(e) => {
+                          if (!canSort) return;
+                          sort(column);
+                        }}
+                      >
+                        <span
+                          className={cn("sortable-header", {
+                            sortable: canSort,
+                          })}
+                          style={{
+                            flexDirection: align === "right"
+                              ? "row-reverse"
+                              : undefined,
+                          }}
+                        >
+                          <span>{column.header}</span>
+                          {canSort
+                            ? (
                               <span
-                                className={cn("collapse-arrow", {
-                                  expanded: isExpanded,
+                                className={cn("sort-arrow", {
+                                  inverted: sortState.sort === "desc",
                                 })}
                               >
-                                <Icons.RightInline />
+                                {sortState.column === column
+                                  ? <Icons.DownArrow />
+                                  : null}
                               </span>
-                            </span>
-                          </td>
-                        </tr>
-                        {(sortedRows)
-                          ? sortedRows.map((row, index) => {
-                            return (
-                              <Row
-                                key={index + 1}
-                                columns={columns}
-                                row={row}
-                                canExpand={false}
-                                selectDisabled={row.disableSelection}
-                                selectable={selectable}
-                                selected={selected}
-                                onToggleSelect={() => toggleSelect(row)}
-                                trClassName="expanded-row"
-                              />
-                            );
-                          })
-                          : null}
-                      </>
+                            )
+                            : null}
+                        </span>
+                      </th>
                     );
-                  } else {
-                    return (
-                      <Row
-                        key={index}
-                        columns={columns}
-                        row={row}
-                        canExpand={false}
-                        selectDisabled={row.disableSelection}
-                        selectable={selectable}
-                        selected={selected}
-                        onToggleSelect={() => toggleSelect(row)}
-                      />
+                  })}
+                  {headerActions
+                    ? (
+                      <th className="box-cell">
+                        <Container>
+                          <MenuPopover
+                            header={true}
+                            data={selectedRows ?? []}
+                            actions={headerActions}
+                            rows={rows ?? []}
+                          />
+                        </Container>
+                      </th>
+                    )
+                    : rowActions
+                    ? <th className="box-cell" />
+                    : null}
+                </tr>
+              </thead>
+            )
+            : null}
+          {(filteredRows || (defaultRows && (placeholder || empty)))
+            ? (
+              <tbody>
+                {filteredRows
+                  ? filteredRows.map((row, index) => {
+                    const selected = selectedRows.findIndex((mRow) =>
+                      mRow === row
+                    ) >= 0;
+                    const [canExpand, props] = getRowData(
+                      columns,
+                      row,
                     );
-                  }
-                })
-                : placeholder
-                ? new Array(defaultRows).fill("").map(() => {
-                  return <tr className="placeholder-row" />;
-                })
-                : null}
-            </tbody>
+
+                    if (canExpand) {
+                      const { expandedIndex, column } = props;
+                      const isExpanded = expandedIndex >= 0;
+                      const value = getValue(column, row);
+                      let sortedRows: Row[] | null;
+                      if (isExpanded && row.subRows && row.subRows.length > 0) {
+                        sortedRows = getSortedRows(
+                          sortState.sort,
+                          row.subRows,
+                          sortState.column,
+                        );
+                      } else {
+                        sortedRows = null;
+                      }
+
+                      return (
+                        <>
+                          <tr className="expandable-row">
+                            <td
+                              colSpan={columns.length +
+                                (selectable ? 1 : 0) +
+                                ((headerActions || rowActions) ? 1 : 0)}
+                              className={cn(column.columnClassName, {
+                                ellipsis: column.ellipsis,
+                                expanded: isExpanded,
+                              })}
+                              key={column.key ? column.key : index}
+                              style={{
+                                /// @ts-expect-error css property
+                                "--align": column.align ??
+                                  (column.numeral ? "right" : undefined),
+                                width: column.fixedWidth,
+                              }}
+                              onClick={() => toggleExpandRow(columns, row)}
+                            >
+                              <span className="expandable-row-content">
+                                <span>{value}</span>
+                                <span
+                                  className={cn("collapse-arrow", {
+                                    expanded: isExpanded,
+                                  })}
+                                >
+                                  <Icons.RightInline />
+                                </span>
+                              </span>
+                            </td>
+                          </tr>
+                          {(sortedRows)
+                            ? sortedRows.map((row, index) => {
+                              const selected = selectedRows.findIndex((mRow) =>
+                                mRow === row
+                              ) >= 0;
+                              return (
+                                <Row
+                                  key={index + 1}
+                                  columns={columns}
+                                  row={row}
+                                  canExpand={false}
+                                  selectDisabled={row.disableSelection}
+                                  selectable={selectable}
+                                  selected={selected}
+                                  onToggleSelect={() =>
+                                    toggleSelect(row)}
+                                  trClassName="expanded-row"
+                                  rowActions={rowActions}
+                                  headerActions={headerActions}
+                                />
+                              );
+                            })
+                            : null}
+                        </>
+                      );
+                    } else {
+                      return (
+                        <Row
+                          key={index}
+                          columns={columns}
+                          row={row}
+                          canExpand={false}
+                          selectDisabled={row.disableSelection}
+                          selectable={selectable}
+                          selected={selected}
+                          onToggleSelect={() => toggleSelect(row)}
+                          rowActions={rowActions}
+                          headerActions={headerActions}
+                        />
+                      );
+                    }
+                  })
+                  : placeholder
+                  ? new Array(defaultRows).fill("").map(() => {
+                    return <tr className="placeholder-row" />;
+                  })
+                  : null}
+              </tbody>
+            )
+            : null}
+        </table>
+        {((!rows || filteredRows?.length === 0) && !placeholder)
+          ? (
+            <div className="empty">
+              {typeof empty !== "boolean" ? <div>{empty}</div> : null}
+            </div>
           )
           : null}
-      </table>
-      {(!rows && !placeholder)
-        ? (
-          <div className="empty">
-            {typeof empty !== "boolean" ? <div>{empty}</div> : null}
-          </div>
-        )
-        : null}
-    </div>
+      </div>
+    </>
   );
 };
 

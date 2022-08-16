@@ -1,5 +1,31 @@
+import ms from "ms";
+import { useCallback, useMemo, useState } from "react";
 import Container from "~/components/atoms/container";
-import Table, { Column, Row } from ".";
+import Spacer from "~/components/atoms/spacer";
+import { SearchInput } from "~/components/molecules/input";
+import Select from "~/components/molecules/select";
+import Switch from "~/components/molecules/switch";
+import Table, { Column, HeaderActions, Row, RowActions } from ".";
+import * as Menu from "../menu";
+
+const headerActions: HeaderActions = (rows, _allRows, arrowProps) => {
+  if (rows.length === 0) return;
+  return (
+    <Menu.Menu arrow={arrowProps}>
+      <Menu.Item>
+        Delete All ({rows.length})
+      </Menu.Item>
+    </Menu.Menu>
+  );
+};
+const rowActions: RowActions = (row: Row, arrowProps) => {
+  if (row.first === "Dorothy") return;
+  return (
+    <Menu.Menu arrow={arrowProps}>
+      <Menu.Item>Delete {row.name}</Menu.Item>
+    </Menu.Menu>
+  );
+};
 
 const columns: Column[] = [
   {
@@ -496,4 +522,198 @@ export default {
       </Container>
     </Container>
   ),
+
+  "Actions": (
+    <Container>
+      <Container>
+        <Table
+          columns={columns}
+          rows={data}
+          selectable
+          headerActions={headerActions}
+          rowActions={rowActions}
+        />
+      </Container>
+
+      <Container>
+        <Table
+          columns={columns}
+          rows={[
+            {
+              first: "John",
+              last: "Doe",
+              email: "john@doe.com",
+              disableSelection: true,
+            },
+            {
+              first: "Dorothy",
+              last: "Boe",
+              email: "dorothy@boe.com",
+            },
+            {
+              first: "Baby",
+              last: "Moe",
+              email: "baby@moe.com",
+            },
+          ]}
+          selectable
+          headerActions={headerActions}
+          rowActions={rowActions}
+        />
+      </Container>
+
+      <Container>
+        <Table
+          columns={expandableColumns}
+          rows={expandableRows}
+          selectable
+          headerActions={headerActions}
+          rowActions={rowActions}
+        />
+      </Container>
+    </Container>
+  ),
+
+  "Custom Filters": () => {
+    const columns: Column[] = useMemo(
+      () => [
+        {
+          header: "Project",
+          accessor: "project",
+        },
+        {
+          header: "URL",
+          accessor: "url",
+        },
+        {
+          header: "Deployed",
+          accessor: "deployed",
+          format: (value: any) => {
+            return ms(Date.now() - value) + " ago";
+          },
+          numeral: true,
+        },
+      ],
+      [],
+    );
+
+    const data = useMemo(
+      () => [
+        {
+          project: "Blog",
+          url: "website.com/blog",
+          deployed: Date.now() - ms("23 hours"),
+          id: "blog",
+        },
+        {
+          project: "Home",
+          url: "website.com",
+          deployed: Date.now() - ms("1 week"),
+          id: "home",
+        },
+        {
+          project: "Design System",
+          url: "website.com/design",
+          deployed: Date.now() - ms("30 min"),
+          id: "design-system",
+        },
+        {
+          project: "Home",
+          url: "website.com",
+          deployed: Date.now() - ms("2 week"),
+          id: "home-2",
+        },
+      ],
+      [],
+    );
+
+    const [filter, setFilter] = useState("all");
+    const [project, setProject] = useState("all");
+    const [search, setSearch] = useState("");
+
+    const timeFilter = useCallback(
+      (rows) => {
+        if (filter === "all") return rows;
+        return rows.filter((r: any) => {
+          const hourAgo = Date.now() - ms("1 day");
+          return r.deployed >= hourAgo;
+        });
+      },
+      [filter],
+    );
+
+    const projectFilter = useCallback(
+      (rows) => {
+        if (project === "all") return rows;
+        return rows.filter((r: any) => r.project === project);
+      },
+      [project],
+    );
+
+    const searchFilter = useCallback(
+      (rows) => {
+        if (!search) return rows;
+        return rows.filter((r: any) =>
+          r.project.toLowerCase().includes(search.toLocaleLowerCase())
+        );
+      },
+      [search],
+    );
+
+    return (
+      <Table
+        columns={columns}
+        rows={data}
+        // caption="A table with a search filter and selectable rows."
+        defaultRows={3}
+        sortable
+        filters={[timeFilter, projectFilter, searchFilter]}
+      >
+        <Container row align="start" justify="flex-start" gap={0.5}>
+          <Switch
+            size="small"
+            items={[
+              {
+                name: "All",
+                value: "all",
+              },
+              {
+                name: "Recent",
+                value: "recent",
+              },
+            ]}
+            width={80}
+            active={filter}
+            onChange={(f) => setFilter(f)}
+          />
+          <Select
+            size="small"
+            placeholder="Select Project"
+            defaultValue="all"
+            onChange={(e) => setProject(e ?? "")}
+            options={[
+              { text: "All Projects", value: "all" },
+              ...data.map((row) => ({
+                text: row.project,
+                value: row.project,
+              })).filter((item, index, array) => {
+                return array.findIndex((fItem) => {
+                  return fItem.text === item.text &&
+                    fItem.value === item.value;
+                }) === index;
+              }),
+            ]}
+          >
+          </Select>
+          <SearchInput
+            size="small"
+            placeholder="Search Project..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+        </Container>
+        <Spacer y={0.25} />
+      </Table>
+    );
+  },
 };
