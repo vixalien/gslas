@@ -41,6 +41,7 @@ export interface SelectProps {
   error?: boolean | string;
   ref?: ClassAttributes<HTMLDivElement>["ref"];
   clearable?: boolean;
+  size?: "small" | "large" | "medium";
 }
 
 export interface MultiSelectProps extends SelectProps {
@@ -93,6 +94,7 @@ const Select = (
     error,
     suffix,
     clearable,
+    size: selectSize,
     ref,
   }: SingleOrMultiSelectProps,
 ) => {
@@ -214,7 +216,7 @@ const Select = (
           disabled,
           valid,
           error,
-        })}
+        }, selectSize === "medium" ? undefined : selectSize)}
         tabIndex={0}
         ref={(e) => {
           if (typeof ref === "function") ref(e);
