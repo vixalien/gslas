@@ -1,0 +1,81 @@
+@import '../atoms/typography.styl';
+
+.switch {
+  display: inline-flex;
+
+  .switch-item {
+    --radius: 10px;
+    border: 1px solid red;
+    text-align: center;
+    flex: 1;
+    cursor: pointer;
+    height: 42px;
+    transition: border-color 0.3s, color 0.3s, background-color 0.3s;
+
+    .switch-inner-item {
+      place-items: center;
+      display: grid;
+      height: 100%;
+    }
+
+    &:not(:last-child) {
+      border-right: none;
+    }
+
+    &:first-child {
+      border-start-start-radius: var(--radius);
+      border-end-start-radius: var(--radius);
+    }
+
+    &:last-child {
+      border-start-end-radius: var(--radius);
+      border-end-end-radius: var(--radius);
+    }
+
+    &.active {
+      background-color: var(--primary-color);
+      color: var(--surface-text-color);
+      border-color: var(--secondary-color-dark);
+      border-right: 1px solid var(--secondary-color-dark);
+    }
+
+    &.active + * {
+      border-left: none;
+    }
+
+    &:not(.active) {
+      --color: var(--secondary-color-light);
+      color: var(--color);
+      border-color: var(--color);
+
+      &:hover, &:focus {
+        --color: var(--text-color);
+
+        & + * {
+          border-left: 1px solid var(--text-color);
+        }
+      }
+    }
+
+    &[aria-disabled] {
+      &, &:hover, &:focus {
+        color: var(--secondary-color-light);
+        border-color: var(--secondary-color-light);
+        cursor: not-allowed;
+      }
+    }
+  }
+
+  &.small {
+    .switch-item {
+      height: 32px;
+      small();
+    }
+  }
+
+  &.large {
+    .switch-item {
+      height: 48px;
+    }
+  }
+}

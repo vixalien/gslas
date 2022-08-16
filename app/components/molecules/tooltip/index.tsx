@@ -19,15 +19,19 @@ import { Type } from "../../atoms/variables";
 import cn from "classnames";
 
 export interface TooltipProps {
-  text: any;
+  text?: any;
   children: any;
   type?: Type;
   position?: Placement;
+  disableDelay?: boolean;
 }
 
 const Tooltip = (
-  { text, children, position, type = "surface" }: TooltipProps,
+  { text, children, position, type = "surface", disableDelay = false }:
+    TooltipProps,
 ) => {
+  if (!text) return children;
+
   const [visible, setVisible] = useState(false);
   const arrowRef = useRef<HTMLDivElement | null>(null);
 
@@ -67,7 +71,9 @@ const Tooltip = (
   });
 
   const { getReferenceProps, getFloatingProps } = useInteractions([
-    useHover(context),
+    useHover(context, {
+      delay: disableDelay ? 0 : 300,
+    }),
     useFocus(context),
     useRole(context),
     useClick(context),
@@ -104,9 +110,13 @@ const Tooltip = (
         {...getFloatingProps()}
       >
         {text}
+
         <div
           ref={arrowRef}
           style={{
+            display: (middlewareData.arrow?.x || middlewareData.arrow?.y)
+              ? "block"
+              : "none",
             top: middlewareData.arrow?.y ?? "",
             left: middlewareData.arrow?.x ?? "",
             bottom: "",
