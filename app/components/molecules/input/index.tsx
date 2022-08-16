@@ -10,7 +10,8 @@ import Icons from "~/components/atoms/icons";
 import Spacer from "~/components/atoms/spacer";
 import Error from "../error";
 
-export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
+export interface InputProps
+  extends Omit<InputHTMLAttributes<HTMLInputElement>, "size"> {
   valid?: boolean;
   error?: boolean | string;
   clearable?: boolean;
@@ -19,6 +20,7 @@ export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   label?: string;
   ref?: ClassAttributes<HTMLInputElement>["ref"];
   disabled?: boolean;
+  size?: "small" | "large" | "medium";
 }
 
 const Input = (
@@ -33,6 +35,7 @@ const Input = (
     ref,
     label,
     disabled,
+    size,
     ...props
   }: InputProps,
 ) => {
@@ -63,7 +66,7 @@ const Input = (
           valid,
           error,
           disabled,
-        })}
+        }, size === "medium" ? undefined : size)}
       >
         {prefix
           ? (
@@ -97,12 +100,15 @@ const Input = (
                   <Icons.Fail
                     className="clear-button"
                     hidden={!clearVisible}
-                    onClick={() => {
+                    onClick={(e) => {
                       const input = inputRef.current;
                       if (!input) return;
                       setClearVisible(false);
                       input.value = "";
                       input.focus();
+                      onChange?.(
+                        { ...e, target: { ...e.target, value: "" } } as any,
+                      );
                     }}
                   />
                 )
@@ -129,11 +135,20 @@ const Input = (
 export type SearchInputProps = Omit<InputProps, "prefix" | "clearable">;
 
 export const SearchInput = (props: SearchInputProps) => {
-  return <Input
-    prefix={<Icons.Search/>}
-    clearable
-    {...props}
-  />
-}
+  return (
+    <Input
+      onKeyDown={(e) => {
+        if (e.key !== "Escape") return;
+        e.currentTarget.value = "";
+        /// @ts-expect-error
+        e.target.value = "";
+        props.onChange?.(e as any);
+      }}
+      prefix={<Icons.Search />}
+      clearable
+      {...props}
+    />
+  );
+};
 
 export default Input;

@@ -4,9 +4,17 @@ import Input, { SearchInput } from ".";
 
 export default {
   Default: (
-    <Container>
+    <Container row>
       <Container>
-        <Input placeholder="Small" />
+        <Input placeholder="Small" size="small" />
+      </Container>
+
+      <Container>
+        <Input placeholder="Medium" />
+      </Container>
+
+      <Container>
+        <Input placeholder="Large" size="large" />
       </Container>
     </Container>
   ),

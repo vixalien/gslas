@@ -74,6 +74,33 @@ export default {
     </Container>
   ),
 
+  Sizes: (
+    <Container row>
+      <Container>
+        <Select
+          label="Choose a color"
+          options={colors}
+          size="small"
+        />
+      </Container>
+
+      <Container>
+        <Select
+          label="Choose a color"
+          options={colors}
+        />
+      </Container>
+
+      <Container>
+        <Select
+          label="Choose a color"
+          options={colors}
+          size="large"
+        />
+      </Container>
+    </Container>
+  ),
+
   Valid: (
     <Container>
       <Select placeholder="I'm valid" options={colors} valid />
