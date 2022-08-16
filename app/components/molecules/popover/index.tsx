@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { HTMLAttributes, useEffect, useRef, useState } from "react";
 import {
   arrow,
   autoUpdate,
@@ -13,23 +13,34 @@ import {
   useInteractions,
   useRole,
 } from "@floating-ui/react-dom-interactions";
-
-import { Type } from "../../atoms/variables";
 import cn from "classnames";
 
-export interface PopoverProps {
+import { Type } from "../../atoms/variables";
+import { ArrowProps } from "~/components/organisms/menu";
+
+export interface PopoverProps extends HTMLAttributes<HTMLDivElement> {
   trigger: any;
   children: any;
   type?: Type;
   position?: Placement;
-  onOpen?: () => void;
-  onClose?: () => void;
+  onOpen?: (arrowProps: ArrowProps) => void;
+  onClose?: (arrowProps: ArrowProps) => void;
   disabled?: boolean;
+  floatingPointerDown?: boolean;
 }
 
 const Popover = (
-  { trigger, children, position, type = "surface", onOpen, onClose, disabled }:
-    PopoverProps,
+  {
+    trigger,
+    children,
+    position,
+    type = "surface",
+    onOpen,
+    onClose,
+    disabled,
+    floatingPointerDown,
+    ...props
+  }: PopoverProps,
 ) => {
   const [visible, setVisible] = useState(false);
   const arrowRef = useRef<HTMLDivElement | null>(null);
@@ -41,6 +52,8 @@ const Popover = (
     floating,
     strategy,
     context,
+    placement,
+    middlewareData,
   } = useFloating({
     placement: position,
     strategy: "fixed",
@@ -76,7 +89,13 @@ const Popover = (
   );
 
   useEffect(() => {
-    !visible ? onOpen?.() : onClose?.();
+    const { arrow: arrowData } = middlewareData;
+    const props: ArrowProps = {
+      x: arrowData?.x,
+      y: arrowData?.y,
+      placement,
+    };
+    !visible ? onOpen?.(props) : onClose?.(props);
   }, [visible]);
 
   return (
@@ -85,12 +104,17 @@ const Popover = (
         ref={reference}
         aria-disabled={disabled}
         {...getReferenceProps()}
+        {...props}
       >
         {trigger}
       </div>
 
       <div
         ref={floating}
+        onClick={() => {
+          floatingPointerDown ? setVisible(false) : null;
+          return true;
+        }}
         className={cn(
           "popover",
           type,
