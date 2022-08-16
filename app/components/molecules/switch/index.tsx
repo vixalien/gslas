@@ -13,7 +13,7 @@ export interface SwitchProps {
   items?: SwitchItem[];
   active?: string;
   onChange?: (value: string) => void;
-  size?: "small" | "large" | "normal";
+  size?: "small" | "large" | "medium";
   disabled?: boolean;
   width?: number | string;
 }
@@ -36,11 +36,13 @@ const Switch = (
 
   return (
     <div
-      className={cn("switch", size === "normal" ? undefined : size)}
+      className={cn("switch", size === "medium" ? undefined : size)}
       aria-disabled={disabled ?? undefined}
     >
       {items?.map((item) => {
         const active = item.value === currentActive;
+        const itemDisabled = disabled ?? item.disabled ?? undefined;
+
         return (
           <div
             key={item.value}
@@ -51,8 +53,10 @@ const Switch = (
               width: width,
             }}
             tabIndex={-1}
-            onClick={() => changeActive(item)}
-            aria-disabled={item.disabled ?? undefined}
+            onClick={() => {
+              if (!itemDisabled) changeActive(item)
+            }}
+            aria-disabled={itemDisabled}
           >
             <Tooltip text={item.tooltipText}>
               <div className="switch-inner-item">

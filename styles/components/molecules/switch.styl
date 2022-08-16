@@ -5,7 +5,7 @@
 
   .switch-item {
     --radius: 10px;
-    border: 1px solid red;
+    border: 2px solid red;
     text-align: center;
     flex: 1;
     cursor: pointer;
@@ -33,10 +33,11 @@
     }
 
     &.active {
-      background-color: var(--primary-color);
-      color: var(--surface-text-color);
+      background-color: var(--primary-color-light);
+      color: var(--text-color);
       border-color: var(--secondary-color-dark);
-      border-right: 1px solid var(--secondary-color-dark);
+      border-right: 2px solid var(--secondary-color-dark);
+      font-weight: bold;
     }
 
     &.active + * {
@@ -44,15 +45,16 @@
     }
 
     &:not(.active) {
-      --color: var(--secondary-color-light);
+      --color: var(--surface-color-light);
+      --themed-border: var(--surface-color-light);
       color: var(--color);
-      border-color: var(--color);
+      border-color: var(--themed-border);
 
       &:hover, &:focus {
         --color: var(--text-color);
 
         & + * {
-          border-left: 1px solid var(--text-color);
+          border-left: 2px solid var(--text-color);
         }
       }
     }
