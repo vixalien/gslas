@@ -1,3 +1,8 @@
+surface() {
+  --themed-bg: var(--surface-background-color);
+  --themed-border: var(--themed-bg);
+}
+
 themed() {
   bg() {
     --themed-fg: var(--surface-text-color);
@@ -5,8 +10,7 @@ themed() {
 
   &.surface {
     bg();
-    --themed-bg: var(--surface-background-color);
-    --themed-border: var(--themed-bg);
+    surface();
   }
 
   &.primary {

@@ -1,0 +1,47 @@
+@import './typography.styl';
+
+@keyframes loading-dots {
+  0% {
+    opacity: 0.2;
+  }
+
+  20% {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0.2;
+  }
+}
+
+.loading {
+  --size: 1em;
+  themed();
+  surface();
+  height: var(--size);
+  gap: 0.125em;
+  display: flex;
+  align-items: center;
+  font-size: var(--size)
+
+  .loading-dot {
+    width: 0.25em;
+    height: 0.25em;
+    background-color: var(--themed-bg);
+    display: inline-block;
+    border-radius: 100%;
+    animation: loading-dots 1.4s infinite both;
+  }
+
+  for item in 1 .. 2 {
+    .loading-dot-{item + 1} {
+      animation-delay: item * 0.2s;
+    }
+  }
+}
+
+.loading-container {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
