@@ -17,7 +17,7 @@ export default {
   Disabled: (
     <Container>
       <Container>
-        <Toggle disabled/>
+        <Toggle disabled />
       </Container>
 
       <Container>

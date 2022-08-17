@@ -54,7 +54,7 @@ const Switch = (
             }}
             tabIndex={0}
             onClick={() => {
-              if (!itemDisabled) changeActive(item)
+              if (!itemDisabled) changeActive(item);
             }}
             aria-disabled={itemDisabled}
           >

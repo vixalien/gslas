@@ -714,7 +714,9 @@ export default {
             onChange={(e) => setSearch(e.target.value)}
             width={250}
           />
-          <Button size="small" type="primary" variant="inline">Reset all filters</Button>
+          <Button size="small" type="primary" variant="inline">
+            Reset all filters
+          </Button>
         </Container>
         <Spacer y={0.25} />
       </Table>
