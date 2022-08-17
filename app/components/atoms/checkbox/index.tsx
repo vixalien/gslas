@@ -47,12 +47,8 @@ const Checkbox = (
     getValue(indeterminate, checked, defaultChecked),
   );
 
-  useEffect(() => {
-    setChecked(checked ?? false);
-  }, [checked]);
-
   const toggle = () => {
-    const value = (checked === "indeterminate" ? true : !checked);
+    const value = (managedChecked === "indeterminate" ? true : !managedChecked);
     setChecked(value);
   };
 
