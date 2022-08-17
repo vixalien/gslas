@@ -21,6 +21,7 @@ export interface InputProps
   ref?: ClassAttributes<HTMLInputElement>["ref"];
   disabled?: boolean;
   size?: "small" | "large" | "medium";
+  width?: number | string;
 }
 
 const Input = (
@@ -36,6 +37,7 @@ const Input = (
     label,
     disabled,
     size,
+    width,
     ...props
   }: InputProps,
 ) => {
@@ -67,6 +69,7 @@ const Input = (
           error,
           disabled,
         }, size === "medium" ? undefined : size)}
+        style={{ width }}
       >
         {prefix
           ? (
