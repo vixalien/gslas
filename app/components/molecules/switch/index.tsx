@@ -52,7 +52,7 @@ const Switch = (
             style={{
               width: width,
             }}
-            tabIndex={-1}
+            tabIndex={0}
             onClick={() => {
               if (!itemDisabled) changeActive(item)
             }}
