@@ -1,5 +1,6 @@
 import { useSelect, useValue } from "react-cosmos/fixture";
-import Badge, { BadgeProps } from ".";
+import type { BadgeProps } from ".";
+import Badge from ".";
 import Container from "../container";
 import { types } from "../variables";
 
@@ -14,7 +15,7 @@ const Badges = (
     <Container>
       {data.map((item, i) => {
         return (
-          <Container align="left">
+          <Container align="left" key={item}>
             <Badge
               key={item}
               type={useTypes ? types[i] : undefined as any}

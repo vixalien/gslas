@@ -1,16 +1,6 @@
-import Tooltip, { TooltipProps } from ".";
+import Tooltip from ".";
 import Container from "../../atoms/container";
 import Text from "../../atoms/text";
-
-const TooltipFixture = (
-  { text, ...props }: Omit<TooltipProps, "text" | "children"> & { text?: any },
-) => {
-  return (
-    <Tooltip text={text || "Tooltip"} {...props}>
-      <Text>Tooltip</Text>
-    </Tooltip>
-  );
-};
 
 const SampleText = () => {
   return (

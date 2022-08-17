@@ -1,11 +1,6 @@
 import cn from "classnames";
-import {
-  ClassAttributes,
-  InputHTMLAttributes,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+import type { ClassAttributes, InputHTMLAttributes } from "react";
+import { useEffect, useRef, useState } from "react";
 import Icons from "~/components/atoms/icons";
 import Spacer from "~/components/atoms/spacer";
 import Error from "../error";
@@ -143,7 +138,7 @@ export const SearchInput = (props: SearchInputProps) => {
       onKeyDown={(e) => {
         if (e.key !== "Escape") return;
         e.currentTarget.value = "";
-        /// @ts-expect-error
+        /// @ts-expect-error istg it's an input
         e.target.value = "";
         props.onChange?.(e as any);
       }}

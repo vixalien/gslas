@@ -1,19 +1,6 @@
 import Popover from ".";
 import Container from "../../atoms/container";
-import Text from "../../atoms/text";
 import Button from "../button";
-
-const SampleText = () => {
-  return (
-    <div>
-      <Text tag="h1">
-        Sample Text
-      </Text>
-
-      <Text>This is some sample text. to show popovers above.</Text>
-    </div>
-  );
-};
 
 const PopoverContent = () => (
   <div

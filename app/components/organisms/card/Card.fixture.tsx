@@ -1,5 +1,6 @@
 import Container from "~/components/atoms/container";
-import { Type, types } from "~/components/atoms/variables";
+import type { Type } from "~/components/atoms/variables";
+import { types } from "~/components/atoms/variables";
 import Button from "~/components/molecules/button";
 import Card from ".";
 
@@ -48,6 +49,7 @@ export default {
       {types.map((type) => {
         return (
           <Card
+            key={type}
             title="The quick brown fox jumps over the lazy dog"
             description="The quick brown fox jumps over the lazy dog"
             status="The quick brown fox jumps over the lazy dog"

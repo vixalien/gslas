@@ -1,5 +1,6 @@
 import cn from "classnames";
-import { createElement, CSSProperties } from "react";
+import type { CSSProperties } from "react";
+import { createElement } from "react";
 
 export type Tag = "h1" | "h2" | "h3" | "h4" | "h5" | "p" | "small" | "span";
 
@@ -38,7 +39,7 @@ const extendedToModifier = (
 
   let result;
 
-  for (let [key, values] of aliases) {
+  for (const [key, values] of aliases) {
     if (values.includes(extended) || key === extended) {
       result = key;
     }

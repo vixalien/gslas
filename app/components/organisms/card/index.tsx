@@ -1,6 +1,6 @@
 import cn from "classnames";
 import Container from "~/components/atoms/container";
-import { Type } from "~/components/atoms/variables";
+import type { Type } from "~/components/atoms/variables";
 
 export interface CardProps {
   children?: any;

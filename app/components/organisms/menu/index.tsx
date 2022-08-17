@@ -1,6 +1,6 @@
-import { Placement } from "@floating-ui/react-dom-interactions";
+import type { Placement } from "@floating-ui/react-dom-interactions";
 import cn from "classnames";
-import { HTMLAttributes } from "react";
+import type { HTMLAttributes } from "react";
 
 export interface MenuProps {
   children: any;

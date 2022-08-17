@@ -1,10 +1,11 @@
-import { HTMLAttributes, useEffect, useRef, useState } from "react";
+import type { HTMLAttributes } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { Placement } from "@floating-ui/react-dom-interactions";
 import {
   arrow,
   autoUpdate,
   flip,
   offset,
-  Placement,
   shift,
   size,
   useClick,
@@ -15,8 +16,8 @@ import {
 } from "@floating-ui/react-dom-interactions";
 import cn from "classnames";
 
-import { Type } from "../../atoms/variables";
-import { ArrowProps } from "~/components/organisms/menu";
+import type { Type } from "../../atoms/variables";
+import type { ArrowProps } from "~/components/organisms/menu";
 
 export interface PopoverProps extends HTMLAttributes<HTMLDivElement> {
   trigger: any;
@@ -80,13 +81,11 @@ const Popover = (
     ],
   });
 
-  const { getReferenceProps, getFloatingProps } = useInteractions(
-    disabled ? [] : [
-      useRole(context),
-      useClick(context),
-      useDismiss(context),
-    ],
-  );
+  const { getReferenceProps, getFloatingProps } = useInteractions([
+    useRole(context),
+    useClick(context),
+    useDismiss(context),
+  ]);
 
   useEffect(() => {
     const { arrow: arrowData } = middlewareData;
@@ -96,14 +95,14 @@ const Popover = (
       placement,
     };
     !visible ? onOpen?.(props) : onClose?.(props);
-  }, [visible]);
+  }, [middlewareData, onClose, onOpen, placement, visible]);
 
   return (
     <div>
       <div
         ref={reference}
         aria-disabled={disabled}
-        {...getReferenceProps()}
+        {...(disabled ? {} : getReferenceProps())}
         {...props}
       >
         {trigger}
@@ -112,7 +111,7 @@ const Popover = (
       <div
         ref={floating}
         onClick={() => {
-          floatingPointerDown ? setVisible(false) : null;
+          if (floatingPointerDown) setVisible(false);
           return true;
         }}
         className={cn(
@@ -125,7 +124,7 @@ const Popover = (
           left: x ?? 0,
         }}
         data-show={visible ? "show" : undefined}
-        {...getFloatingProps()}
+        {...(disabled ? {} : getFloatingProps())}
       >
         {children}
       </div>

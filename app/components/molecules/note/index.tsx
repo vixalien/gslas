@@ -2,7 +2,7 @@ import cn from "classnames";
 import { capitalize } from "written";
 import Container from "~/components/atoms/container";
 import Text from "~/components/atoms/text";
-import { Type } from "~/components/atoms/variables";
+import type { Type } from "~/components/atoms/variables";
 
 export interface NoteProps {
   children: any;

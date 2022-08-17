@@ -1,8 +1,10 @@
 import { useSelect, useValue } from "react-cosmos/fixture";
 
-import Button, { ButtonProps } from ".";
+import type { ButtonProps } from ".";
+import Button from ".";
 import Container from "~/components/atoms/container";
-import { Type, types } from "~/components/atoms/variables";
+import type { Type } from "~/components/atoms/variables";
+import { types } from "~/components/atoms/variables";
 
 const ButtonFixture = () => {
   const [text] = useValue("Text", { defaultValue: "Button" });

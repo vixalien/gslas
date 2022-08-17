@@ -1,4 +1,5 @@
-import Container, { ContainerProps } from ".";
+import type { ContainerProps } from ".";
+import Container from ".";
 
 export const BlueContainer = (
   { style, children, ...props }: Omit<ContainerProps, "children"> & {

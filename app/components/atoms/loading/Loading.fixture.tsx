@@ -1,6 +1,7 @@
 import Loading from ".";
 import Container from "../container";
-import { Type, types } from "../variables";
+import type { Type } from "../variables";
+import { types } from "../variables";
 
 export default {
   Default: <Loading />,

@@ -1,4 +1,3 @@
-import cn from "classnames";
 import Icons from "~/components/atoms/icons";
 import Text from "~/components/atoms/text";
 

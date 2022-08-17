@@ -1,6 +1,6 @@
 import cn from "classnames";
-import { CSSProperties } from "react";
-import { Type } from "~/components/atoms/variables";
+import type { CSSProperties } from "react";
+import type { Type } from "~/components/atoms/variables";
 
 export interface ButtonProps {
   children: any;

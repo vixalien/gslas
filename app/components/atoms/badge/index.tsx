@@ -1,5 +1,5 @@
 import cn from "classnames";
-import { Type } from "../variables";
+import type { Type } from "../variables";
 
 export interface BadgeProps {
   children: any;

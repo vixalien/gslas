@@ -1,11 +1,12 @@
 import cn from "classnames";
-import { TdHTMLAttributes, useEffect, useMemo, useState } from "react";
+import type { TdHTMLAttributes } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Badge from "~/components/atoms/badge";
 import Checkbox from "~/components/atoms/checkbox";
 import Container from "~/components/atoms/container";
 import Icons, { Icon } from "~/components/atoms/icons";
 import Popover from "~/components/molecules/popover";
-import { ArrowProps } from "../menu";
+import type { ArrowProps } from "../menu";
 
 type SortFunction = (a: Row, b: Row, sort: "asc" | "desc") => number;
 
@@ -36,6 +37,8 @@ export type HeaderActions = (
 ) => any;
 export type RowActions = (row: Row, arrowProps: ArrowProps) => any;
 
+export type FilterFunction = (rows: Row[]) => Row[];
+
 export interface TableProps {
   caption?: string;
   columns: Column[];
@@ -51,7 +54,7 @@ export interface TableProps {
   onSelectionChange?: (rows: Row[]) => void;
   headerActions?: HeaderActions;
   rowActions?: RowActions;
-  filters?: ((rows: Row[]) => Row[])[];
+  filters?: FilterFunction[];
   children?: any;
 }
 
@@ -76,7 +79,7 @@ interface RowProps extends TdHTMLAttributes<HTMLTableCellElement> {
   rowActions?: TableProps["rowActions"];
 }
 
-const Row = (
+const TableRow = (
   {
     canExpand,
     columns,
@@ -189,7 +192,6 @@ type MenuPopoverProps = {
 
 const MenuPopover = (props: MenuPopoverProps) => {
   const [arrowProps, setArrowProps] = useState<ArrowProps>({});
-  if (!props.actions) return <></>;
 
   const data = useMemo(
     () => {
@@ -201,7 +203,7 @@ const MenuPopover = (props: MenuPopoverProps) => {
     [arrowProps, props],
   );
 
-  if (!data) return <></>;
+  if (!props.actions || !data) return <></>;
 
   return (
     <Popover
@@ -566,7 +568,7 @@ const Table = (
                                 mRow === row
                               ) >= 0;
                               return (
-                                <Row
+                                <TableRow
                                   key={index + 1}
                                   columns={columns}
                                   row={row}
@@ -587,7 +589,7 @@ const Table = (
                       );
                     } else {
                       return (
-                        <Row
+                        <TableRow
                           key={index}
                           columns={columns}
                           row={row}
@@ -603,8 +605,8 @@ const Table = (
                     }
                   })
                   : placeholder
-                  ? new Array(defaultRows).fill("").map(() => {
-                    return <tr className="placeholder-row" />;
+                  ? new Array(defaultRows).fill("").map((_, index) => {
+                    return <tr key={index} className="placeholder-row" />;
                   })
                   : null}
               </tbody>

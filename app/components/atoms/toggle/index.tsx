@@ -1,5 +1,5 @@
 import cn from "classnames";
-import { InputHTMLAttributes } from "react";
+import type { InputHTMLAttributes } from "react";
 
 export type ToggleProps = Omit<InputHTMLAttributes<HTMLInputElement>, "type">;
 

@@ -1,4 +1,5 @@
-import Icons, { Icon, IconMetas } from ".";
+import type { IconMetas } from ".";
+import Icons, { Icon } from ".";
 import Container from "../container";
 import Text from "../text";
 import AllIcons from "microns/icons.json";

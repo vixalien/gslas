@@ -1,6 +1,6 @@
 import cn from "classnames";
 import ImportedIcons from "microns/icons.json";
-import { HTMLAttributes } from "react";
+import type { HTMLAttributes } from "react";
 
 export type IconMeta = {
   name: string;

@@ -1,5 +1,6 @@
 import Container from "~/components/atoms/container";
-import Switch, { SwitchItem } from ".";
+import type { SwitchItem } from ".";
+import Switch from ".";
 
 const items: SwitchItem[] = [
   {

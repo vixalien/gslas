@@ -1,10 +1,11 @@
-import { ClassAttributes, useRef, useState } from "react";
+import type { ClassAttributes } from "react";
+import { useRef, useState } from "react";
 import cn from "classnames";
+import type { Placement } from "@floating-ui/react-dom-interactions";
 import {
   autoUpdate,
   flip,
   offset,
-  Placement,
   shift,
   size,
   useClick,
@@ -15,7 +16,7 @@ import {
   useRole,
 } from "@floating-ui/react-dom-interactions";
 
-import { Type } from "~/components/atoms/variables";
+import type { Type } from "~/components/atoms/variables";
 import Icons from "~/components/atoms/icons";
 import Spacer from "~/components/atoms/spacer";
 import ErrorComponent from "~/components/molecules/error";
@@ -139,7 +140,7 @@ const Select = (
   const inputRef = useRef<HTMLDivElement | null>(null);
   const selectRef = useRef<HTMLDivElement | null>(null);
 
-  const { x, y, reference, floating, strategy, update, context } = useFloating({
+  const { x, y, reference, floating, strategy, context } = useFloating({
     placement: position,
     strategy: "fixed",
     open: visible,
@@ -173,7 +174,7 @@ const Select = (
     if (!managedGroups) return;
     const tempGroups = [...managedGroups];
     const ismulti = isMultiSelect(multiple, onChange);
-    let selectedValues: string[] = [];
+    const selectedValues: string[] = [];
 
     loopOverOptions(tempGroups, ({ option, optionIndex, groupIndex }) => {
       let updatedSelected: boolean | undefined;

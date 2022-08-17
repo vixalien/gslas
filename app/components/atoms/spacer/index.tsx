@@ -1,5 +1,3 @@
-import cn from "classnames";
-
 export interface SpacerProps {
   y?: boolean | number;
   x?: boolean | number;

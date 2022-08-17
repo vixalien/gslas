@@ -1,5 +1,6 @@
 import cn from "classnames";
-import { createElement, CSSProperties, HTMLAttributes } from "react";
+import type { CSSProperties, HTMLAttributes } from "react";
+import { createElement } from "react";
 
 type Direction = "row" | "column";
 

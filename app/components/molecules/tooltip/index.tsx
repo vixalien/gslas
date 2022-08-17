@@ -1,10 +1,10 @@
 import { useRef, useState } from "react";
+import type { Placement } from "@floating-ui/react-dom-interactions";
 import {
   arrow,
   autoUpdate,
   flip,
   offset,
-  Placement,
   shift,
   size,
   useClick,
@@ -15,7 +15,7 @@ import {
   useRole,
 } from "@floating-ui/react-dom-interactions";
 
-import { Type } from "../../atoms/variables";
+import type { Type } from "../../atoms/variables";
 import cn from "classnames";
 
 export interface TooltipProps {
@@ -26,12 +26,16 @@ export interface TooltipProps {
   disableDelay?: boolean;
 }
 
-const Tooltip = (
+const Tooltip = (props: TooltipProps) => {
+  if (!props.text) return props.children;
+
+  return <PresentTooltip {...props} />;
+};
+
+const PresentTooltip = (
   { text, children, position, type = "surface", disableDelay = false }:
     TooltipProps,
 ) => {
-  if (!text) return children;
-
   const [visible, setVisible] = useState(false);
   const arrowRef = useRef<HTMLDivElement | null>(null);
 

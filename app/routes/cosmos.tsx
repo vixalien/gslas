@@ -1,22 +1,23 @@
 import { useCallback, useState } from "react";
 import { useEffect } from "react";
-import { HeadersFunction, LinksFunction } from "@remix-run/node";
+import type { HeadersFunction } from "@remix-run/node";
+import type { LinksFunction } from "@remix-run/node";
 
 /// @ts-ignore - is generated everytime by cosmos
 import { decorators, fixtures, rendererConfig } from "~/cosmos.userdeps.js";
 
-const shouldLoadCosmos = typeof window !== "undefined" &&
-  process.env.NODE_ENV === "development";
-
 import styles from "~/styles/cosmos.css";
 import micronsStyle from "~/../public/css/microns.css";
 
-export function links() {
+const shouldLoadCosmos = typeof window !== "undefined" &&
+  process.env.NODE_ENV === "development";
+
+export const links: LinksFunction = () => {
   return [
     { rel: "stylesheet", href: styles },
     { rel: "stylesheet", href: micronsStyle },
   ];
-}
+};
 
 export const headers: HeadersFunction = () => {
   return { "Access-Control-Allow-Origin": "*" };
@@ -35,6 +36,6 @@ export default function Cosmos() {
       loadRenderer();
       setCosmosLoaded(true);
     }
-  }, []);
+  }, [loadRenderer, cosmosLoaded]);
   return null;
 }

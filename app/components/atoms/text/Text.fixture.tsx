@@ -1,7 +1,8 @@
 import { createElement } from "react";
-import { useSelect, useValue } from "react-cosmos/fixture";
+import { useSelect } from "react-cosmos/fixture";
 
-import Text, { ExtendedModifier, Tag } from ".";
+import type { ExtendedModifier, Tag } from ".";
+import Text from ".";
 import Container from "../container";
 
 const tags = ["h1", "h2", "h3", "h4", "h5", "p", "small"];

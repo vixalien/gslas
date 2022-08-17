@@ -1,13 +1,163 @@
 import ms from "ms";
 import { useCallback, useMemo, useState } from "react";
+
 import Container from "~/components/atoms/container";
 import Spacer from "~/components/atoms/spacer";
 import Button from "~/components/molecules/button";
 import { SearchInput } from "~/components/molecules/input";
 import Select from "~/components/molecules/select";
 import Switch from "~/components/molecules/switch";
-import Table, { Column, HeaderActions, Row, RowActions } from ".";
+import type { Column, HeaderActions, Row, RowActions } from ".";
+import Table from ".";
 import * as Menu from "../menu";
+
+const CustomFilters = () => {
+  const columns: Column[] = useMemo(
+    () => [
+      {
+        header: "Project",
+        accessor: "project",
+      },
+      {
+        header: "URL",
+        accessor: "url",
+      },
+      {
+        header: "Deployed",
+        accessor: "deployed",
+        format: (value: any) => {
+          return ms(Date.now() - value) + " ago";
+        },
+        numeral: true,
+      },
+    ],
+    [],
+  );
+
+  const data = useMemo(
+    () => [
+      {
+        project: "Blog",
+        url: "website.com/blog",
+        deployed: Date.now() - ms("23 hours"),
+        id: "blog",
+      },
+      {
+        project: "Home",
+        url: "website.com",
+        deployed: Date.now() - ms("1 week"),
+        id: "home",
+      },
+      {
+        project: "Design System",
+        url: "website.com/design",
+        deployed: Date.now() - ms("30 min"),
+        id: "design-system",
+      },
+      {
+        project: "Home",
+        url: "website.com",
+        deployed: Date.now() - ms("2 week"),
+        id: "home-2",
+      },
+    ],
+    [],
+  );
+
+  const [filter, setFilter] = useState("all");
+  const [project, setProject] = useState("all");
+  const [search, setSearch] = useState("");
+
+  const timeFilter = useCallback(
+    (rows: Row[]) => {
+      if (filter === "all") return rows;
+      return rows.filter((r: any) => {
+        const hourAgo = Date.now() - ms("1 day");
+        return r.deployed >= hourAgo;
+      });
+    },
+    [filter],
+  );
+
+  const projectFilter = useCallback(
+    (rows: Row[]) => {
+      if (project === "all") return rows;
+      return rows.filter((r: any) => r.project === project);
+    },
+    [project],
+  );
+
+  const searchFilter = useCallback(
+    (rows: Row[]) => {
+      if (!search) return rows;
+      return rows.filter((r: any) =>
+        r.project.toLowerCase().includes(search.toLocaleLowerCase())
+      );
+    },
+    [search],
+  );
+
+  return (
+    <Table
+      columns={columns}
+      rows={data}
+      // caption="A table with a search filter and selectable rows."
+      defaultRows={3}
+      sortable
+      filters={[timeFilter, projectFilter, searchFilter]}
+    >
+      <Container row align="start" justify="flex-start" gap={0.5}>
+        <Switch
+          size="small"
+          items={[
+            {
+              name: "All",
+              value: "all",
+            },
+            {
+              name: "Recent",
+              value: "recent",
+            },
+          ]}
+          width={70}
+          active={filter}
+          onChange={(f) => setFilter(f)}
+        />
+        <Select
+          width={150}
+          size="small"
+          placeholder="Select Project"
+          defaultValue="all"
+          onChange={(e) => setProject(e ?? "")}
+          options={[
+            { text: "All Projects", value: "all" },
+            ...data.map((row) => ({
+              text: row.project,
+              value: row.project,
+            })).filter((item, index, array) => {
+              return array.findIndex((fItem) => {
+                return fItem.text === item.text &&
+                  fItem.value === item.value;
+              }) === index;
+            }),
+          ]}
+        >
+        </Select>
+        <SearchInput
+          size="small"
+          placeholder="Search Project..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          width={250}
+        />
+        <Button size="small" type="primary" variant="inline">
+          Reset all filters
+        </Button>
+      </Container>
+      <Spacer y={0.25} />
+    </Table>
+  );
+};
 
 const headerActions: HeaderActions = (rows, _allRows, arrowProps) => {
   if (rows.length === 0) return;
@@ -575,151 +725,5 @@ export default {
     </Container>
   ),
 
-  "Custom Filters": () => {
-    const columns: Column[] = useMemo(
-      () => [
-        {
-          header: "Project",
-          accessor: "project",
-        },
-        {
-          header: "URL",
-          accessor: "url",
-        },
-        {
-          header: "Deployed",
-          accessor: "deployed",
-          format: (value: any) => {
-            return ms(Date.now() - value) + " ago";
-          },
-          numeral: true,
-        },
-      ],
-      [],
-    );
-
-    const data = useMemo(
-      () => [
-        {
-          project: "Blog",
-          url: "website.com/blog",
-          deployed: Date.now() - ms("23 hours"),
-          id: "blog",
-        },
-        {
-          project: "Home",
-          url: "website.com",
-          deployed: Date.now() - ms("1 week"),
-          id: "home",
-        },
-        {
-          project: "Design System",
-          url: "website.com/design",
-          deployed: Date.now() - ms("30 min"),
-          id: "design-system",
-        },
-        {
-          project: "Home",
-          url: "website.com",
-          deployed: Date.now() - ms("2 week"),
-          id: "home-2",
-        },
-      ],
-      [],
-    );
-
-    const [filter, setFilter] = useState("all");
-    const [project, setProject] = useState("all");
-    const [search, setSearch] = useState("");
-
-    const timeFilter = useCallback(
-      (rows) => {
-        if (filter === "all") return rows;
-        return rows.filter((r: any) => {
-          const hourAgo = Date.now() - ms("1 day");
-          return r.deployed >= hourAgo;
-        });
-      },
-      [filter],
-    );
-
-    const projectFilter = useCallback(
-      (rows) => {
-        if (project === "all") return rows;
-        return rows.filter((r: any) => r.project === project);
-      },
-      [project],
-    );
-
-    const searchFilter = useCallback(
-      (rows) => {
-        if (!search) return rows;
-        return rows.filter((r: any) =>
-          r.project.toLowerCase().includes(search.toLocaleLowerCase())
-        );
-      },
-      [search],
-    );
-
-    return (
-      <Table
-        columns={columns}
-        rows={data}
-        // caption="A table with a search filter and selectable rows."
-        defaultRows={3}
-        sortable
-        filters={[timeFilter, projectFilter, searchFilter]}
-      >
-        <Container row align="start" justify="flex-start" gap={0.5}>
-          <Switch
-            size="small"
-            items={[
-              {
-                name: "All",
-                value: "all",
-              },
-              {
-                name: "Recent",
-                value: "recent",
-              },
-            ]}
-            width={70}
-            active={filter}
-            onChange={(f) => setFilter(f)}
-          />
-          <Select
-            width={150}
-            size="small"
-            placeholder="Select Project"
-            defaultValue="all"
-            onChange={(e) => setProject(e ?? "")}
-            options={[
-              { text: "All Projects", value: "all" },
-              ...data.map((row) => ({
-                text: row.project,
-                value: row.project,
-              })).filter((item, index, array) => {
-                return array.findIndex((fItem) => {
-                  return fItem.text === item.text &&
-                    fItem.value === item.value;
-                }) === index;
-              }),
-            ]}
-          >
-          </Select>
-          <SearchInput
-            size="small"
-            placeholder="Search Project..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            width={250}
-          />
-          <Button size="small" type="primary" variant="inline">
-            Reset all filters
-          </Button>
-        </Container>
-        <Spacer y={0.25} />
-      </Table>
-    );
-  },
+  "Custom Filters": CustomFilters,
 };

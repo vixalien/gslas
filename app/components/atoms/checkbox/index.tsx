@@ -1,5 +1,6 @@
 import cn from "classnames";
-import { ChangeEvent, InputHTMLAttributes, useEffect, useState } from "react";
+import type { ChangeEvent, InputHTMLAttributes } from "react";
+import { useState } from "react";
 import Container from "../container";
 import Spacer from "../spacer";
 
