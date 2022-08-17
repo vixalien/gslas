@@ -4,10 +4,10 @@ import { Type } from "~/components/atoms/variables";
 
 export interface ButtonProps {
   children: any;
-  size?: "small" | "large" | "default";
+  size?: "small" | "medium" | "large";
   shape?: "square" | "circle";
   type?: Type;
-  variant?: "shadow" | "ghost" | "default";
+  variant?: "shadow" | "ghost" | "default" | "inline";
   loading?: boolean;
   disabled?: boolean;
   width?: number | string;
@@ -39,7 +39,7 @@ const Button = (
         {
           circle: shape === "circle",
         },
-        size === "default" ? undefined : size,
+        size === "medium" ? undefined : size,
         type,
         variant,
       ])}

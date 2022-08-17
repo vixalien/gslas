@@ -10,13 +10,13 @@ const ButtonFixture = () => {
     options: ["square", "circle"],
   });
   const [size] = useSelect("Size", {
-    options: ["default", "small", "large"],
+    options: ["medium", "small", "large"],
   });
   const [type] = useSelect("Type", {
     options: types,
   });
   const [variant] = useSelect("Variant", {
-    options: ["default", "shadow", "ghost"],
+    options: ["default", "shadow", "ghost", "inline"],
   });
   const [loading] = useSelect("Loading", {
     options: ["true", "false"],
@@ -56,7 +56,7 @@ const ButtonSet = (props: ButtonProps) => {
 };
 
 const ButtonType = (props: ButtonProps) => {
-  const variants = ["default", "shadow", "ghost"] as const;
+  const variants = ["default", "shadow", "ghost", "inline"] as const;
   return (
     <Container direction={["column", "row", "row"]}>
       {variants.map((variant) => {
@@ -87,6 +87,7 @@ export default {
   "Variant - Default": <ButtonSet>Button</ButtonSet>,
   "Variant - Shadow": <ButtonSet variant="shadow">Button</ButtonSet>,
   "Variant - Ghost": <ButtonSet variant="ghost">Button</ButtonSet>,
+  "Variant - Inline": <ButtonSet variant="inline">Button</ButtonSet>,
 
   "Disabled": <Button disabled>Button</Button>,
 

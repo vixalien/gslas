@@ -7,11 +7,12 @@
   --shadow-medium: 0 8px 30px rgba(0, 0, 0, 0.12);
   button-text();
   line-height: 1.25em;
-  border-radius: 5px;
+  border-radius: 10px;
   padding: 6px 12px;
   cursor: pointer;
   transition: all 0.15s ease;
   border: none;
+  height: 42px;
 
   // shapes
   &.circle {
@@ -22,11 +23,14 @@
   &.small {
     small();
     padding: 4px 8px;
+    height: 32px;
   }
 
   &.large {
     font-size: 1rem;
     line-height: 1.5rem;
+    height: 48px;
+    padding-inline: 15px;
   }
 
   // variants
@@ -54,7 +58,7 @@
     }
   }
 
-  &.ghost {
+  &.ghost, &.inline {
     color: var(--themed-bg);
     background-image: linear-gradient(to right, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.8));
 
@@ -62,6 +66,10 @@
       color: var(--themed-border);
       background-color: var(--themed-bg);
     }
+  }
+
+  &.inline {
+    border: 2px solid;
   }
 
   &[disabled], &[aria-disabled], [disabled] &, [aria-disabled] & {
