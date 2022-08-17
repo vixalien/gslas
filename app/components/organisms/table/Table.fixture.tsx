@@ -2,6 +2,7 @@ import ms from "ms";
 import { useCallback, useMemo, useState } from "react";
 import Container from "~/components/atoms/container";
 import Spacer from "~/components/atoms/spacer";
+import Button from "~/components/molecules/button";
 import { SearchInput } from "~/components/molecules/input";
 import Select from "~/components/molecules/select";
 import Switch from "~/components/molecules/switch";
@@ -682,11 +683,12 @@ export default {
                 value: "recent",
               },
             ]}
-            width={80}
+            width={70}
             active={filter}
             onChange={(f) => setFilter(f)}
           />
           <Select
+            width={150}
             size="small"
             placeholder="Select Project"
             defaultValue="all"
@@ -710,7 +712,9 @@ export default {
             placeholder="Search Project..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
+            width={250}
           />
+          <Button size="small" type="primary" variant="inline">Reset all filters</Button>
         </Container>
         <Spacer y={0.25} />
       </Table>

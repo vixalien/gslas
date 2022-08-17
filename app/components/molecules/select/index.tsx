@@ -1,4 +1,4 @@
-import { ClassAttributes, useState } from "react";
+import { ClassAttributes, useRef, useState } from "react";
 import cn from "classnames";
 import {
   autoUpdate,
@@ -42,6 +42,7 @@ export interface SelectProps {
   ref?: ClassAttributes<HTMLDivElement>["ref"];
   clearable?: boolean;
   size?: "small" | "large" | "medium";
+  width?: number | string;
 }
 
 export interface MultiSelectProps extends SelectProps {
@@ -74,6 +75,39 @@ const getTextForOption = (value: string | undefined, groups?: GroupProps[]) => {
   }
 };
 
+const loopOverOptions = (
+  groups: GroupProps[],
+  fn: (
+    data: {
+      group: GroupProps;
+      groupIndex: number;
+      option: ListOption;
+      optionIndex: number;
+    },
+  ) => void | "break" | "continue",
+) => {
+  let broken = false;
+  for (const groupIndex in groups) {
+    if (broken) break;
+    const group = groups[groupIndex];
+    for (const optionIndex in group.options) {
+      const option = group.options[optionIndex];
+
+      const result = fn({
+        group,
+        groupIndex: parseInt(groupIndex),
+        option,
+        optionIndex: parseInt(optionIndex),
+      });
+      if (result === "break") {
+        broken = true;
+        break;
+      }
+      if (result === "continue") continue;
+    }
+  }
+};
+
 const Select = (
   {
     label,
@@ -96,11 +130,14 @@ const Select = (
     clearable,
     size: selectSize,
     ref,
+    width,
   }: SingleOrMultiSelectProps,
 ) => {
   const [visible, setVisible] = useState(false);
   const [customDefault, setCustomDefault] = useState(defaultValue);
   const [clearVisible, setClearVisible] = useState(false);
+  const inputRef = useRef<HTMLDivElement | null>(null);
+  const selectRef = useRef<HTMLDivElement | null>(null);
 
   const { x, y, reference, floating, strategy, update, context } = useFloating({
     placement: position,
@@ -138,33 +175,31 @@ const Select = (
     const ismulti = isMultiSelect(multiple, onChange);
     let selectedValues: string[] = [];
 
-    for (const groupIndex in tempGroups) {
-      const group = tempGroups[groupIndex];
-      for (const optionIndex in group.options) {
-        const option = group.options[optionIndex];
-        let updatedSelected: boolean | undefined;
+    loopOverOptions(tempGroups, ({ option, optionIndex, groupIndex }) => {
+      let updatedSelected: boolean | undefined;
 
-        if (isDivider(option)) continue;
-        if (ismulti) {
-          if (value && value === option.value) {
-            updatedSelected = selected;
-            selectedValues.push(option.value);
-          } else if (option.selected === true) {
-            selectedValues.push(option.value!);
-          }
-        } else {
-          if (value && value === option.value) {
-            updatedSelected = true;
-          } else if (option.selected === true) {
-            updatedSelected = false;
-          }
+      if (isDivider(option)) return "continue";
+      if (ismulti) {
+        if (value && value === option.value) {
+          updatedSelected = selected;
+          selectedValues.push(option.value);
+        } else if (option.selected === true) {
+          selectedValues.push(option.value!);
         }
-        if (typeof updatedSelected === "boolean") {
-          (tempGroups[groupIndex].options[optionIndex] as OptionProps)
-            .selected = updatedSelected;
+      } else {
+        if (value && value === option.value) {
+          updatedSelected = true;
+        } else if (option.selected === true) {
+          updatedSelected = false;
         }
       }
-    }
+      if (typeof updatedSelected === "boolean") {
+        (tempGroups[groupIndex].options[optionIndex] as OptionProps)
+          .selected = updatedSelected;
+      }
+    });
+
+    if (inputRef.current) inputRef.current.focus();
 
     if (ismulti) {
       onChange?.(selectedValues);
@@ -200,8 +235,79 @@ const Select = (
     );
   }
 
+  const arrowChange = (down: true | false) => {
+    if (!managedGroups) return;
+    if (multiple) return;
+    let active = 0, count = 0, activeSet = false;
+
+    loopOverOptions(managedGroups, ({ option }) => {
+      if (isDivider(option)) return "continue";
+      if (option.value === customDefault || option.selected === true) {
+        activeSet = true;
+      }
+      if (!activeSet) active++;
+      count++;
+    });
+
+    // now setting
+    let newActive = activeSet
+      ? down ? active + 1 : active - 1
+      : down
+      ? 0
+      : count - 1;
+    // if (newActive >= count) newActive = 0;
+    // if (newActive < 0) newActive = count - 1;
+    // no wrapping
+    if (newActive >= count) return;
+    if (newActive < 0) newActive = 0;
+    count = 0;
+
+    loopOverOptions(managedGroups, ({ option }) => {
+      if (isDivider(option)) return "continue";
+      if (count === newActive) {
+        onOptionToggle(option.value, false);
+        return "break";
+      }
+      count++;
+    });
+  };
+
+  const focusArrowChange = (down: true | false) => {
+    if (!selectRef.current) return;
+    const options = Array.from(
+      selectRef.current.querySelectorAll(".option:not([aria-disabled])"),
+    ) as HTMLDivElement[];
+    let active = -1, activeSet = false, count = 0;
+
+    for (const option of options) {
+      if (document.activeElement === option) {
+        activeSet = true;
+        active = count;
+        break;
+      }
+      count++;
+    }
+
+    const newActive = activeSet
+      ? down ? active + 1 : active - 1
+      : down
+      ? 0
+      : options.length - 1;
+
+    options[newActive].focus();
+  };
+
   return (
-    <div className="select">
+    <div
+      className="select"
+      onKeyDown={(e) => {
+        if (e.code === "ArrowDown" || e.code === "ArrowUp") {
+          e.preventDefault();
+          const fn = visible ? focusArrowChange : arrowChange;
+          fn(e.code === "ArrowDown");
+        }
+      }}
+    >
       {label
         ? (
           <>
@@ -219,12 +325,15 @@ const Select = (
         }, selectSize === "medium" ? undefined : selectSize)}
         tabIndex={0}
         ref={(e) => {
+          inputRef.current = e;
           if (typeof ref === "function") ref(e);
           reference(e);
         }}
         data-show={visible ? true : undefined}
         aria-disabled={disabled}
-        {...(disabled ? {} : getReferenceProps())}
+        {...(disabled ? {} : getReferenceProps({
+          style: { width },
+        }))}
       >
         {prefix
           ? (
@@ -277,7 +386,10 @@ const Select = (
       <Spacer y={.25} />
 
       <div
-        ref={floating}
+        ref={(ref) => {
+          selectRef.current = ref;
+          floating(ref);
+        }}
         className={cn(
           "select-popper",
           type,
