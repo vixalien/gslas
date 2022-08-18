@@ -24,12 +24,21 @@
   }
 
   & > .content {
-    padding: var(--theme-gap);
+    padding: var(--theme-gap) calc(var(--theme-gap) * 1.5);
+
+    h2, h4 {
+      margin-bottom: 5px;
+    }
+
+    p {
+      margin: 0;
+      margin-bottom: 0;
+    }
   }
 
   & > .footer {
     border-block-start: 1px solid var(--themed-border);
-    padding: var(--theme-gap);
+    padding: var(--theme-gap) calc(var(--theme-gap) * 1.5);
     background-color: var(--surface-text-color);
   }
 }

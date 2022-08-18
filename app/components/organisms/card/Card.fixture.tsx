@@ -6,6 +6,26 @@ import Card from ".";
 
 export default {
   Default: (
+    <Container row>
+      <Card
+        title="Savings per day"
+        description="Maybe some data here and there"
+      />
+    </Container>
+  ),
+
+  "Hero Cards": (
+    <Container row>
+      <Card hero="1300$" title="Savings per day" />
+      <Card
+        title="Card"
+        description="The quick brown fox jumps over the lazy dog"
+        hero
+      />
+    </Container>
+  ),
+
+  "With Footer": (
     <Card
       title="The quick brown fox jumps over the lazy dog"
       description="The quick brown fox jumps over the lazy dog"

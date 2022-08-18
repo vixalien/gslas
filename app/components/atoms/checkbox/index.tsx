@@ -1,5 +1,6 @@
 import cn from "classnames";
-import { ChangeEvent, InputHTMLAttributes, useEffect } from "react";
+import { useEffect } from "react";
+import type { ChangeEvent, InputHTMLAttributes } from "react";
 import { useState } from "react";
 import Container from "../container";
 import Spacer from "../spacer";
@@ -55,7 +56,7 @@ const Checkbox = (
 
   useEffect(() => {
     setChecked(getValue(indeterminate, checked, defaultChecked));
-  }, [checked, indeterminate]);
+  }, [checked, indeterminate, defaultChecked]);
 
   return (
     <label className="checkbox-container">
