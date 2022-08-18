@@ -208,7 +208,6 @@ const MenuPopover = (props: MenuPopoverProps) => {
   return (
     <Popover
       onOpen={(e) => {
-        console.log("got arrow props", e);
         setArrowProps(e);
       }}
       trigger={
@@ -384,11 +383,6 @@ const Table = (
   const [filteredRows, setFilteredRows] = useState(sortedRows);
 
   useEffect(() => {
-    console.log(
-      "filtered",
-      filters,
-      filters.reduce((rows, filter) => filter(rows), sortedRows ?? []),
-    );
     setFilteredRows(
       filters.reduce((rows, filter) => filter(rows), sortedRows ?? []),
     );
