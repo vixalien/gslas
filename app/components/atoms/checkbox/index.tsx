@@ -1,5 +1,5 @@
 import cn from "classnames";
-import type { ChangeEvent, InputHTMLAttributes } from "react";
+import { ChangeEvent, InputHTMLAttributes, useEffect } from "react";
 import { useState } from "react";
 import Container from "../container";
 import Spacer from "../spacer";
@@ -52,6 +52,10 @@ const Checkbox = (
     const value = (managedChecked === "indeterminate" ? true : !managedChecked);
     setChecked(value);
   };
+
+  useEffect(() => {
+    setChecked(getValue(indeterminate, checked, defaultChecked));
+  }, [checked, indeterminate]);
 
   return (
     <label className="checkbox-container">

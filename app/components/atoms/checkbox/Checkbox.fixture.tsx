@@ -1,3 +1,4 @@
+import { useState } from "react";
 import Checkbox from ".";
 import Container from "../container";
 
@@ -7,6 +8,16 @@ export default {
       <Checkbox>Option 1</Checkbox>
     </Container>
   ),
+
+  Managed() {
+    const [checked, setChecked] = useState(false);
+
+    return (
+      <Checkbox checked={checked} onChange={() => setChecked(!checked)}>
+        Option 1
+      </Checkbox>
+    );
+  },
 
   Checked: (
     <Container align="flex-start">
