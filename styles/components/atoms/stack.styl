@@ -1,0 +1,44 @@
+get(hash, key) {
+  return pair[1] if (pair[0] == key) for pair in hash;
+}
+
+// / @
+hash = {
+  justify: 'justify-content',
+  align: 'align-items',
+  direction: 'flex-direction',
+  gap: 'gap',
+  flex: 'flex'
+};
+
+.stack {
+  --justify: stretch;
+  --align: flex-start;
+  --flex: initial;
+  --gap: 4px;
+  --direction: column;
+  display: flex;
+  flex: initial;
+
+  for key, value in hash {
+    {value}: unquote(join('', 'var(--' key ')'));
+  }
+
+  @media screen and (max-width: 600px) {
+    for tunable in keys(hash) {
+      \--{tunable}: unquote(join('', 'var(--sm-' tunable ')'));
+    }
+  }
+
+  @media screen and (min-width: 601px) and (max-width: 960px) {
+    for tunable in keys(hash) {
+      \--{tunable}: unquote(join('', 'var(--md-' tunable ')'));
+    }
+  }
+
+  @media screen and (min-width: 961px) {
+    for tunable in keys(hash) {
+      \--{tunable}: unquote(join('', 'var(--lg-' tunable ')'));
+    }
+  }
+}

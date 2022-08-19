@@ -1,0 +1,92 @@
+import cn from "classnames";
+import { createElement, CSSProperties } from "react";
+
+type Breakpoint = "sm" | "md" | "lg" | "default";
+
+type ResponsiveProp<Item> =
+  | Item
+  | Partial<Record<Breakpoint, Item>>;
+
+export interface StackProps {
+  children?: any;
+  as?:
+    | "div"
+    | "span"
+    | "main"
+    | "article"
+    | "section"
+    | "form"
+    | "figure"
+    | "label"
+    | "header"
+    | "li"
+    | "a"
+    | "footer"
+    | "ul";
+  gap?: ResponsiveProp<number>;
+  direction?: ResponsiveProp<CSSProperties["flexDirection"]>;
+  align?: ResponsiveProp<CSSProperties["alignItems"]>;
+  justify?: ResponsiveProp<CSSProperties["justifyContent"]>;
+  flex?: ResponsiveProp<CSSProperties["flex"] | number>;
+  className?: string;
+  style?: CSSProperties;
+  row?: boolean;
+}
+
+const getProp = <T extends string | number>(
+  name: string,
+  prop: ResponsiveProp<T | undefined>,
+) => {
+  const toString = (val: T | undefined): string | undefined => {
+    if (typeof val === "number") return `${val}px`;
+    else return val;
+  };
+  if (!prop) return undefined;
+  if (typeof prop === "string" || typeof prop === "number") {
+    return Object.fromEntries([
+      [`--${name}`, toString(prop)],
+    ]);
+  }
+  if (typeof prop === "object") {
+    return Object.fromEntries([
+      [`--sm-${name}`, toString(prop["sm"])],
+      [`--md-${name}`, toString(prop["md"])],
+      [`--lg-${name}`, toString(prop["lg"])],
+      [`--${name}`, toString(prop["default"])],
+    ]);
+  }
+};
+
+const Stack = (
+  {
+    children,
+    className,
+    align,
+    justify,
+    as = "div",
+    direction,
+    flex,
+    gap = 4,
+    style,
+    row = false,
+  }: StackProps,
+) => {
+  return createElement(
+    as,
+    {
+      className: cn("stack", className),
+      style: {
+        display: "flex",
+        "--flex": flex,
+        ...getProp("justify", justify),
+        ...getProp("align", align),
+        ...getProp("direction", row ? "row" : direction),
+        ...getProp("gap", gap),
+        ...style,
+      },
+    },
+    children,
+  );
+};
+
+export default Stack;

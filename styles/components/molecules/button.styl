@@ -39,7 +39,7 @@
     background-color: var(--themed-bg);
     border: 2px solid var(--themed-bg);
 
-    &:hover {
+    &:hover, &:focus {
       color: var(--themed-border);
       background-color: var(--themed-fg);
       border-color: var(--themed-bg);
@@ -52,7 +52,7 @@
     border: 2px solid var(--themed-bg);
     box-shadow: var(--shadow-small);
 
-    &:hover {
+    &:hover, &:focus {
       transform: translateY(-2px);
       box-shadow: var(--shadow-medium);
     }
@@ -62,7 +62,7 @@
     color: var(--themed-bg);
     background-image: linear-gradient(to right, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.8));
 
-    &:hover {
+    &:hover, &:focus {
       color: var(--themed-border);
       background-color: var(--themed-bg);
     }
@@ -73,7 +73,7 @@
   }
 
   &[disabled], &[aria-disabled], [disabled] &, [aria-disabled] & {
-    &, &:hover {
+    &, &:hover, &:focus {
       color: var(--secondary-color);
       cursor: not-allowed;
       background-color: var(--surface-color-light);
