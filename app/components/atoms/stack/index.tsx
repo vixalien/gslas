@@ -1,7 +1,7 @@
 import cn from "classnames";
 import { createElement, type CSSProperties } from "react";
 
-type Breakpoint = "sm" | "md" | "lg" | "default";
+type Breakpoint = "sm" | "md" | "lg" | "xl" | "default";
 
 type ResponsiveProp<Item> =
   | Item
@@ -31,6 +31,7 @@ export interface StackProps {
   className?: string;
   style?: CSSProperties;
   row?: boolean;
+  column?: boolean;
 }
 
 const getProp = <T extends string | number>(
@@ -52,6 +53,7 @@ const getProp = <T extends string | number>(
       [`--sm-${name}`, toString(prop["sm"])],
       [`--md-${name}`, toString(prop["md"])],
       [`--lg-${name}`, toString(prop["lg"])],
+      [`--xl-${name}`, toString(prop["xl"])],
       [`--${name}`, toString(prop["default"])],
     ]);
   }
@@ -69,6 +71,7 @@ const Stack = (
     gap = 4,
     style,
     row = false,
+    column = false,
   }: StackProps,
 ) => {
   return createElement(
@@ -80,8 +83,8 @@ const Stack = (
         "--flex": flex,
         ...getProp("justify", justify),
         ...getProp("align", align),
-        ...getProp("direction", row ? "row" : direction),
-        ...getProp("gap", gap),
+        ...getProp("direction", row ? "row" : column ? "column" : direction),
+        ...getProp("card-gap", gap),
         ...style,
       },
     },

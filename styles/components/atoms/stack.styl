@@ -7,21 +7,22 @@ hash = {
   justify: 'justify-content',
   align: 'align-items',
   direction: 'flex-direction',
-  gap: 'gap',
+  card-gap: 'gap',
   flex: 'flex'
+};
+defaults = {
+  justify: stretch,
+  align: flex-start,
+  direction: column,
+  card-gap: 4px,
+  flex: initial
 };
 
 .stack {
-  --justify: stretch;
-  --align: flex-start;
-  --flex: initial;
-  --gap: 4px;
-  --direction: column;
   display: flex;
-  flex: initial;
 
   for key, value in hash {
-    {value}: unquote(join('', 'var(--' key ')'));
+    {value}: unquote(join('', 'var(--' key ', ' defaults[key] ')'));
   }
 
   @media screen and (max-width: 600px) {
@@ -39,6 +40,12 @@ hash = {
   @media screen and (min-width: 961px) {
     for tunable in keys(hash) {
       \--{tunable}: unquote(join('', 'var(--lg-' tunable ')'));
+    }
+  }
+
+  @media screen and (min-width: 1200px) {
+    for tunable in keys(hash) {
+      \--{tunable}: unquote(join('', 'var(--xl-' tunable ', var(--lg-' tunable '))'));
     }
   }
 }
