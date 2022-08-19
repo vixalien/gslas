@@ -1,5 +1,7 @@
+import { Link, LinkProps } from "@remix-run/react";
 import cn from "classnames";
-import type { CSSProperties } from "react";
+import { createElement, CSSProperties } from "react";
+
 import type { Type } from "~/components/atoms/variables";
 
 export interface ButtonProps {
@@ -12,6 +14,7 @@ export interface ButtonProps {
   disabled?: boolean;
   width?: number | string;
   style?: CSSProperties;
+  to?: LinkProps["to"];
 }
 
 const Button = (
@@ -24,6 +27,7 @@ const Button = (
     variant = "default",
     disabled,
     style,
+    to,
   }: ButtonProps,
 ) => {
   const fixedWidthStyles: CSSProperties = {
@@ -33,25 +37,25 @@ const Button = (
     width,
   };
 
-  return (
-    <button
-      className={cn("button", [
-        {
-          circle: shape === "circle",
-        },
-        size === "medium" ? undefined : size,
-        type,
-        variant,
-      ])}
-      style={{
-        ...(width ? fixedWidthStyles : {}),
-        ...style,
-      }}
-      disabled={disabled}
-    >
-      {children}
-    </button>
-  );
+  const component = to ? Link : "button";
+
+  return createElement(component, {
+    to: to!,
+    className: cn("button", [
+      {
+        circle: shape === "circle",
+      },
+      size === "medium" ? undefined : size,
+      type,
+      variant,
+    ]),
+    style: {
+      ...(width ? fixedWidthStyles : {}),
+      ...style,
+    },
+    /// @ts-expect-error disabled is not a valid property of type LinkProps
+    "disabled": disabled,
+  }, children);
 };
 
 export default Button;
