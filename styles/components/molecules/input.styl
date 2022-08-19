@@ -88,6 +88,15 @@
     padding-inline: 15px;
   }
 
+  &.blend {
+    background-color: transparent;
+    --themed-border: currentColor;
+
+    &:focus, &:focus-within  {
+      background-color: var(--background-color);
+    }
+  }
+
   input {
     flex: 1;
     width: 100%;

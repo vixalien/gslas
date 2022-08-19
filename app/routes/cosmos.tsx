@@ -23,12 +23,19 @@ export const headers: HeadersFunction = () => {
   return { "Access-Control-Allow-Origin": "*" };
 };
 
-export default function Cosmos() {
+function Cosmos() {
   const [cosmosLoaded, setCosmosLoaded] = useState(false);
   const loadRenderer = useCallback(async () => {
     /// @ts-ignore - works
     const { mountDomRenderer } = (await import("react-cosmos/dom")).default;
-    mountDomRenderer({ decorators, fixtures, rendererConfig } as any);
+    mountDomRenderer({
+      decorators,
+      fixtures,
+      rendererConfig: {
+        ...rendererConfig,
+        containerQuerySelector: ".cosmos-container",
+      },
+    } as any);
   }, []);
 
   useEffect(() => {
@@ -37,5 +44,8 @@ export default function Cosmos() {
       setCosmosLoaded(true);
     }
   }, [loadRenderer, cosmosLoaded]);
-  return null;
+
+  return <div className="cosmos-container" />;
 }
+
+export default Cosmos;

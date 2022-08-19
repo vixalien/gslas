@@ -1,5 +1,6 @@
 import styles from "~/styles/cosmos.css";
 import micronsStyle from "~/../public/css/microns.css";
+import { NavLink } from "react-router-dom";
 
 export function links() {
   return [
@@ -21,6 +22,9 @@ export default function Index() {
           >
             15m Quickstart Blog Tutorial
           </a>
+          <NavLink to="/cosmos">
+            Hello
+          </NavLink>
         </li>
         <li>
           <a

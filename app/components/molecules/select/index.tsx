@@ -384,8 +384,6 @@ const Select = (
         )
         : null}
 
-      <Spacer y={.25} />
-
       <div
         ref={(ref) => {
           selectRef.current = ref;

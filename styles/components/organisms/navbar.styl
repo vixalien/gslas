@@ -1,0 +1,70 @@
+.navbar-item {
+  display: flex;
+  gap: 10px;
+  padding: 2px 8px;
+  border-radius: 5px;
+  height: 32px;
+  align-items: center;
+  color: var(--surface-color-light);
+  cursor: pointer;
+  background-color: transparent;
+  transition: 0.3s background-color, 0.3s background-image, 0.3s color;
+  justify-content: space-between;
+
+  &:hover, &:focus {
+    background-color: rgba(255, 255, 255, 0.075);
+    color: var(--surface-text-color);
+  }
+
+  &.selected {
+    background-color: rgba(255, 255, 255, 0.15);
+    color: var(--surface-text-color);
+  }
+}
+
+.navbar {
+  background-color: var(--surface-background-color);
+  padding: 10px;
+  height: 100%;
+  max-width: 400px;
+  color: var(--surface-color-light);
+
+  .menu-icon, .menu-spacer {
+    display: none;
+  }
+
+  @media screen and (max-width: 600px) {
+    text-align: center;
+    width: 100%;
+    max-width: unset;
+    position: fixed;
+    height: auto;
+
+    .menu-icon, .menu-spacer {
+      display: block;
+      font-size: 24px;
+      display: flex;
+      justify-content: center;
+      width: 44px;
+      cursor: pointer;
+
+      span {
+        height: 10px;
+        margin: auto;
+        line-height: 10px;
+      }
+    }
+
+    .content {
+      display: none;
+    }
+
+    &.open {
+      height: 100vh;
+
+      .content {
+        display: block;
+      }
+    }
+  }
+}

@@ -1,5 +1,5 @@
 import cn from "classnames";
-import { createElement, CSSProperties } from "react";
+import { createElement, type CSSProperties } from "react";
 
 type Breakpoint = "sm" | "md" | "lg" | "default";
 

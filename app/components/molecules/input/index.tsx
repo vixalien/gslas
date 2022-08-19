@@ -17,6 +17,7 @@ export interface InputProps
   disabled?: boolean;
   size?: "small" | "large" | "medium";
   width?: number | string;
+  blend?: boolean;
 }
 
 const Input = (
@@ -33,6 +34,7 @@ const Input = (
     disabled,
     size,
     width,
+    blend,
     ...props
   }: InputProps,
 ) => {
@@ -63,6 +65,7 @@ const Input = (
           valid,
           error,
           disabled,
+          blend,
         }, size === "medium" ? undefined : size)}
         style={{ width }}
       >
@@ -125,7 +128,6 @@ const Input = (
           </>
         )
         : null}
-      <Spacer y={.25} />
     </label>
   );
 };
