@@ -1,0 +1,11 @@
+.grid {
+  --gap: 4px;
+  --max-width: 1200px;
+  --card-size: 300px;
+  --card-width: minmax(var(--card-size), 1fr);
+  max-width: var(--max-width);
+  margin: 0;
+  display: grid;
+  gap: var(--gap);
+  grid-template-columns: repeat(auto-fit, var(--card-width));
+}
