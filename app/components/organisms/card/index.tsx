@@ -1,6 +1,12 @@
+import { LinkProps } from "@remix-run/react";
 import cn from "classnames";
+import { CSSProperties } from "react";
+
 import Container from "~/components/atoms/container";
+import Icons from "~/components/atoms/icons";
 import type { Type } from "~/components/atoms/variables";
+import Button from "~/components/molecules/button";
+import Grid from "~/components/molecules/grid";
 
 export interface CardProps {
   children?: any;
@@ -11,6 +17,8 @@ export interface CardProps {
   actions?: any;
   hero?: any;
   type?: Type;
+  style?: CSSProperties;
+  inline?: boolean;
 }
 
 const Card = (
@@ -23,6 +31,8 @@ const Card = (
     actions,
     type = "surface",
     hero,
+    style,
+    inline,
   }: CardProps,
 ) => {
   return (
@@ -30,7 +40,9 @@ const Card = (
       className={cn(
         "card",
         type,
+        { inline },
       )}
+      style={style}
     >
       <div
         className="content"
@@ -52,7 +64,6 @@ const Card = (
               : undefined}
             justify="space-between"
             direction={["column", "row", "row"]}
-            align="center"
           >
             {status ? <div className="status">{status}</div> : null}
             {actions ? actions : null}
@@ -64,3 +75,39 @@ const Card = (
 };
 
 export default Card;
+
+interface StatusCard {
+  title?: any;
+  subtitle?: any;
+  actions?: any;
+  link?: any;
+  to?: LinkProps["to"];
+}
+
+interface StatusCardProps {
+  cards: StatusCard[];
+  gap?: string;
+}
+
+export const StatusCards = ({ cards, gap = "12px" }: StatusCardProps) => {
+  return (
+    <Grid gap={gap} maxWidth="100%" cardSize="300px">
+      {cards.map((card, index) => {
+        return (
+          <Card
+            key={card.title || index}
+            inline
+            hero={card.title}
+            status={card.subtitle}
+            style={{ flex: 1 }}
+            actions={
+              <Button size="small" to={card.to} variant="inline">
+                {card.link} <Icons.RightArrow />
+              </Button>
+            }
+          />
+        );
+      })}
+    </Grid>
+  );
+};
