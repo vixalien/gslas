@@ -2,8 +2,8 @@ export interface SpacerProps {
   y?: boolean | number;
   x?: boolean | number;
   multiply?: boolean | number;
-  block?: boolean;
-  inline?: boolean;
+  block?: boolean | number;
+  inline?: boolean | number;
 }
 
 const doMaths = (
@@ -18,16 +18,15 @@ const doMaths = (
 };
 
 const Spacer = ({ x, y, multiply, block, inline }: SpacerProps) => {
-  if (block && !x) x = block;
-  if (inline && !y) y = block;
+  const spacingInline = y ?? inline ?? false;
 
   return (
     <div
       className="spacer"
       aria-hidden
       style={{
-        marginTop: doMaths(y, multiply),
-        marginLeft: doMaths(x, multiply),
+        marginTop: doMaths(x ?? block ?? !spacingInline, multiply),
+        marginLeft: doMaths(spacingInline, multiply),
       }}
     />
   );
