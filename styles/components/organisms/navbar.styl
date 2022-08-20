@@ -3,13 +3,14 @@
   gap: 10px;
   padding: 2px 8px;
   border-radius: 5px;
-  height: 32px;
+  height: 38px;
   align-items: center;
   color: var(--surface-color-light);
   cursor: pointer;
   background-color: transparent;
   transition: 0.3s background-color, 0.3s background-image, 0.3s color;
   justify-content: space-between;
+  font-size: 1.2em;
 
   &:hover, &:focus {
     background-color: rgba(255, 255, 255, 0.075);
@@ -37,8 +38,10 @@
     text-align: center;
     width: 100%;
     max-width: unset;
-    position: fixed;
-    height: auto;
+    position: sticky;
+    top: 0;
+    height: 65px;
+    flex: 0;
 
     .menu-icon, .menu-spacer {
       display: block;
@@ -47,6 +50,7 @@
       justify-content: center;
       width: 44px;
       cursor: pointer;
+      height: 100%;
 
       span {
         height: 10px;
@@ -66,5 +70,19 @@
         display: block;
       }
     }
+
+    h2 {
+      font-size: 24px;
+    }
+  }
+
+  @media screen and (min-width: 600px) {
+    min-width: 300px;
+  }
+}
+
+@media screen and (max-width: 600px) {
+  .app-container {
+    display: block;
   }
 }

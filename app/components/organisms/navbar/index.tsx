@@ -1,4 +1,4 @@
-import { NavLink, NavLinkProps } from "@remix-run/react";
+import { Link, NavLink, NavLinkProps } from "@remix-run/react";
 import cn from "classnames";
 import { useState } from "react";
 
@@ -17,33 +17,49 @@ export interface NavbarProps {
 export const Navbar = (
   { children, title, subtitle, aux, to = "/" }: NavbarProps,
 ) => {
-  const [visible, setVisible] = useState(true);
+  const [visible, setVisible] = useState(false);
 
   return (
     <Stack
       className={cn("navbar", { open: visible })}
       direction="column"
       gap={4}
+      align="stretch"
     >
       {(title || subtitle)
         ? (
-          <Stack direction="row">
+          <Stack
+            direction="row"
+            align="stretch"
+            style={{
+              minHeight: "45px",
+            }}
+          >
             <div className="menu-spacer" />
-            <Stack direction="column" flex={1}>
-              <NavLink to={to}>
+            <Stack
+              direction="column"
+              flex={1}
+              align={{
+                sm: "center",
+                md: "flex-start",
+                lg: "flex-start",
+              }}
+              justify="center"
+            >
+              <Link to={to}>
                 <div style={{ padding: "0 5px" }}>
                   {title
                     ? (
-                      <h3
+                      <h2
                         style={{ margin: 0, lineHeight: 1, color: "inherit" }}
                       >
                         {title}
-                      </h3>
+                      </h2>
                     )
                     : null}
                   {subtitle ? <h5 style={{ margin: 0 }}>{subtitle}</h5> : null}
                 </div>
-              </NavLink>
+              </Link>
             </Stack>
             <div className="menu-icon" onClick={() => setVisible(!visible)}>
               <Icons.Menu />
@@ -72,7 +88,12 @@ export interface NavbarGroupProps {
 
 export const NavbarGroup = ({ children }: NavbarGroupProps) => {
   return (
-    <Stack className={cn("navbar-group")} direction="column" gap={6}>
+    <Stack
+      className={cn("navbar-group")}
+      direction="column"
+      gap={6}
+      align="stretch"
+    >
       {children}
     </Stack>
   );
@@ -93,9 +114,10 @@ export const NavbarItem = (
   return (
     <NavLink
       to={to}
-      className={cn("navbar-item", {
-        selected,
-      })}
+      className={({ isActive }) =>
+        cn("navbar-item", {
+          selected: selected || isActive,
+        })}
       tabIndex={selected ? -1 : 0}
     >
       {icon ? <span className="navbar-icon">{icon}</span> : null}
@@ -112,3 +134,50 @@ export const NavbarItem = (
 };
 
 export default Navbar;
+
+export interface SidebarProps extends Omit<NavbarProps, "children"> {
+  links: (Omit<NavbarItemProps, "children"> & {
+    text: any;
+  })[];
+  content: any;
+}
+
+export const Sidebar = ({ links, content, ...props }: SidebarProps) => {
+  return (
+    <Stack
+      gap="0"
+      direction={{
+        sm: "column",
+        md: "row",
+        lg: "row",
+      }}
+      style={{
+        height: "100%",
+      }}
+      align="stretch"
+      className="app-container"
+    >
+      <Navbar
+        {...props}
+      >
+        <NavbarGroup>
+          {links.map(
+            ({ text, ...props }: SidebarProps["links"][number], id) => {
+              return (
+                <NavbarItem
+                  key={typeof props.to === "string" ? props.to : id}
+                  {...props}
+                >
+                  {text}
+                </NavbarItem>
+              );
+            },
+          )}
+        </NavbarGroup>
+      </Navbar>
+      <main style={{ flex: 1, padding: 10 }}>
+        {content}
+      </main>
+    </Stack>
+  );
+};
