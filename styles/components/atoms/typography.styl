@@ -28,7 +28,7 @@ subtitle() {
 body() {
   font-size: 16px;
   color: var(--text-color);
-  line-height: 2rem;
+  line-height: 1.5rem;
 }
 
 bold() {
@@ -96,8 +96,10 @@ small {
   small();
 }
 
-a[href] {
-  link-text();
+a {
+  text-decoration: none;
+  display: block;
+  color: inherit;
 }
 
 .text {
@@ -176,6 +178,10 @@ a[href] {
     &.align-{alignment} {
       text-align: alignment;
     }
+  }
+
+  a[href] {
+    link-text();
   }
 }
 
