@@ -35,7 +35,7 @@ const ButtonFixture = () => {
   return (
     <Button
       shape={shape}
-      type={type as Type}
+      color={type as Type}
       variant={variant}
       loading={loading === "true"}
       disabled={disabled === "true"}
@@ -51,7 +51,7 @@ const ButtonSet = (props: ButtonProps) => {
   return (
     <Container direction={["column", "row", "row"]}>
       {types.map((type) => {
-        return <Button key={type} type={type as Type} {...props} />;
+        return <Button key={type} color={type as Type} {...props} />;
       })}
     </Container>
   );
@@ -79,12 +79,12 @@ export default {
     </Container>
   ),
 
-  "Type - Default": <ButtonType type="surface">Button</ButtonType>,
-  "Type - Primary": <ButtonType type="primary">Button</ButtonType>,
-  "Type - Secondary": <ButtonType type="secondary">Button</ButtonType>,
-  "Type - Success": <ButtonType type="success">Button</ButtonType>,
-  "Type - Warning": <ButtonType type="warning">Button</ButtonType>,
-  "Type - Error": <ButtonType type="error">Button</ButtonType>,
+  "Type - Default": <ButtonType color="surface">Button</ButtonType>,
+  "Type - Primary": <ButtonType color="primary">Button</ButtonType>,
+  "Type - Secondary": <ButtonType color="secondary">Button</ButtonType>,
+  "Type - Success": <ButtonType color="success">Button</ButtonType>,
+  "Type - Warning": <ButtonType color="warning">Button</ButtonType>,
+  "Type - Error": <ButtonType color="error">Button</ButtonType>,
 
   "Variant - Default": <ButtonSet>Button</ButtonSet>,
   "Variant - Shadow": <ButtonSet variant="shadow">Button</ButtonSet>,

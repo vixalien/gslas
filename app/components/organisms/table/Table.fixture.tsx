@@ -150,7 +150,7 @@ const CustomFilters = () => {
           onChange={(e) => setSearch(e.target.value)}
           width={250}
         />
-        <Button size="small" type="primary" variant="inline">
+        <Button size="small" color="primary" variant="inline">
           Reset all filters
         </Button>
       </Container>

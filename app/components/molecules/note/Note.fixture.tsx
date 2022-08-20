@@ -30,7 +30,7 @@ export default {
       <Note action={<Button size="small">Reset Password</Button>}>
         Forgot your password?
       </Note>
-      <Note action={<Button size="small" type="secondary">Hello</Button>}>
+      <Note action={<Button size="small" color="secondary">Hello</Button>}>
         This note details a large amount information that could potentially wrap
         into two or more lines, forcing the height of the Note to be larger.
       </Note>

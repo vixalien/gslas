@@ -1,14 +1,14 @@
 import { Link, LinkProps } from "@remix-run/react";
 import cn from "classnames";
-import { createElement, CSSProperties } from "react";
+import { createElement, CSSProperties, HTMLAttributes } from "react";
 
 import type { Type } from "~/components/atoms/variables";
 
-export interface ButtonProps {
+interface RawButtonProps {
   children: any;
   size?: "small" | "medium" | "large";
   shape?: "square" | "circle";
-  type?: Type;
+  color?: Type;
   variant?: "shadow" | "ghost" | "default" | "inline";
   loading?: boolean;
   disabled?: boolean;
@@ -17,17 +17,28 @@ export interface ButtonProps {
   to?: LinkProps["to"];
 }
 
+interface LinkButtonProps extends LinkProps {
+  to: LinkProps["to"];
+}
+
+interface HTMLButtonProps extends HTMLAttributes<HTMLButtonElement> {
+  to?: undefined;
+}
+
+export type ButtonProps = RawButtonProps & (LinkButtonProps | HTMLButtonProps);
+
 const Button = (
   {
     children,
     size,
     shape,
     width,
-    type = "surface",
+    color: type = "surface",
     variant = "default",
     disabled,
     style,
     to,
+    ...props
   }: ButtonProps,
 ) => {
   const fixedWidthStyles: CSSProperties = {
@@ -55,6 +66,7 @@ const Button = (
     },
     /// @ts-expect-error disabled is not a valid property of type LinkProps
     "disabled": disabled,
+    ...props
   }, children);
 };
 
