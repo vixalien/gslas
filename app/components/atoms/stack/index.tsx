@@ -23,7 +23,7 @@ export interface StackProps {
     | "a"
     | "footer"
     | "ul";
-  gap?: ResponsiveProp<number>;
+  gap?: ResponsiveProp<number | string>;
   direction?: ResponsiveProp<CSSProperties["flexDirection"]>;
   align?: ResponsiveProp<CSSProperties["alignItems"]>;
   justify?: ResponsiveProp<CSSProperties["justifyContent"]>;
@@ -79,7 +79,6 @@ const Stack = (
     {
       className: cn("stack", className),
       style: {
-        display: "flex",
         "--flex": flex,
         ...getProp("justify", justify),
         ...getProp("align", align),
