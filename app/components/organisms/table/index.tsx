@@ -6,6 +6,7 @@ import Checkbox from "~/components/atoms/checkbox";
 import Container from "~/components/atoms/container";
 import Icons, { Icon } from "~/components/atoms/icons";
 import Popover from "~/components/molecules/popover";
+import { clone } from "~/lib/clone";
 import type { ArrowProps } from "../menu";
 
 type SortFunction = (a: Row, b: Row, sort: "asc" | "desc") => number;
@@ -170,9 +171,9 @@ const getSortedRows = (
     return ret;
   };
 
-  return sort === null ? rows : structuredClone(rows).sort(
+  return sort === null ? rows : clone(rows).sort(
     typeof column.sort === "function"
-      ? (a, b) => (column.sort as SortFunction)(a, b, sort!)
+      ? (a: Row, b: Row) => (column.sort as SortFunction)(a, b, sort!)
       : sortFn,
   );
 };

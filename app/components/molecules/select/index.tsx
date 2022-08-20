@@ -21,6 +21,7 @@ import Icons from "~/components/atoms/icons";
 import Spacer from "~/components/atoms/spacer";
 import ErrorComponent from "~/components/molecules/error";
 import * as Menu from "~/components/organisms/menu";
+import { clone } from "~/lib/clone";
 
 export type ToggleFunction = (value?: string, selected?: boolean) => void;
 export type MultiChangeFunction = (value?: string[]) => void;
@@ -44,6 +45,7 @@ export interface SelectProps {
   clearable?: boolean;
   size?: "small" | "large" | "medium";
   width?: number | string;
+  name?: string;
 }
 
 export interface MultiSelectProps extends SelectProps {
@@ -132,6 +134,7 @@ const Select = (
     size: selectSize,
     ref,
     width,
+    name,
   }: SingleOrMultiSelectProps,
 ) => {
   const [visible, setVisible] = useState(false);
@@ -309,6 +312,7 @@ const Select = (
         }
       }}
     >
+      <input type="hidden" name={name} value={customDefault} />
       {label
         ? (
           <>
@@ -453,10 +457,10 @@ export const getGroups = (
     & Pick<SelectProps, "options" | "groups">
     & { onToggle: ToggleFunction; defaultValue?: string },
 ): GroupProps[] | undefined => {
-  if (groups) return structuredClone(groups);
+  if (groups) return clone(groups);
   if (options) {
     return [{
-      options: structuredClone(options),
+      options: clone(options),
       defaultValue,
       onToggle,
     }];
