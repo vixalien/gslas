@@ -4,11 +4,11 @@ import Tooltip from "../tooltip";
 
 export interface DescriptionProps {
   title: string;
-  content: string;
+  children: any;
   tooltip?: string;
 }
 
-const Description = ({ title, content, tooltip }: DescriptionProps) => {
+const Description = ({ title, children, tooltip }: DescriptionProps) => {
   return (
     <div className={cn("description")}>
       <dl>
@@ -21,7 +21,7 @@ const Description = ({ title, content, tooltip }: DescriptionProps) => {
             )
             : null}
         </dt>
-        <dd>{content}</dd>
+        <dd>{children}</dd>
       </dl>
     </div>
   );
