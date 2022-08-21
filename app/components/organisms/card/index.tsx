@@ -87,15 +87,18 @@ interface StatusCard {
 interface StatusCardProps {
   cards: StatusCard[];
   gap?: string;
+  keyProp?: keyof StatusCard;
 }
 
-export const StatusCards = ({ cards, gap = "12px" }: StatusCardProps) => {
+export const StatusCards = (
+  { cards, keyProp, gap = "12px" }: StatusCardProps,
+) => {
   return (
     <Grid gap={gap} maxWidth="100%" cardSize="300px">
       {cards.map((card, index) => {
         return (
           <Card
-            key={card.title || index}
+            key={keyProp ? card[keyProp] : card.title || index}
             inline
             hero={card.title}
             status={card.subtitle}
