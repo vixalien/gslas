@@ -22,7 +22,8 @@ export interface StackProps {
     | "li"
     | "a"
     | "footer"
-    | "ul";
+    | "ul"
+    | "fieldset";
   gap?: ResponsiveProp<number | string>;
   direction?: ResponsiveProp<CSSProperties["flexDirection"]>;
   align?: ResponsiveProp<CSSProperties["alignItems"]>;
