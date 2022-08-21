@@ -7,9 +7,11 @@ import {
   Scripts,
   ScrollRestoration,
 } from "@remix-run/react";
+import { z } from "zod";
 
 import styles from "~/styles/app.css";
 import micronsStyle from "~/../public/css/microns.css";
+import { customErrorMap } from "./lib/zod";
 
 export function links() {
   return [
@@ -23,6 +25,8 @@ export const meta: MetaFunction = () => ({
   title: "New Remix App",
   viewport: "width=device-width,initial-scale=1",
 });
+
+z.setErrorMap(customErrorMap);
 
 export default function App() {
   return (
