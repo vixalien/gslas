@@ -101,11 +101,15 @@ export const customErrorMap: ZodErrorMap = (
           issue.inclusive ? `at least` : `more than`
         } ${issue.minimum} element(s)`;
       } else if (issue.type === "string") {
-        message = `String must contain ${
-          issue.inclusive ? `at least` : `over`
-        } ${issue.minimum} character(s)`;
+        if (issue.minimum === 1 && issue.inclusive) {
+          message = `is required`;
+        } else {
+          message = `must contain ${
+            issue.inclusive ? `at least` : `over`
+          } ${issue.minimum} character(s) long`;
+        }
       } else if (issue.type === "number") {
-        message = `Number must be greater than ${
+        message = `must be greater than ${
           issue.inclusive ? `or equal to ` : ``
         }${issue.minimum}`;
       } else if (issue.type === "date") {
