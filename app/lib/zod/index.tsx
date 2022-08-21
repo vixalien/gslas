@@ -101,7 +101,7 @@ export const customErrorMap: ZodErrorMap = (
         } else {
           message = `must contain ${
             issue.inclusive ? `at least` : `over`
-          } ${issue.minimum} character(s) long`;
+          } ${issue.minimum} character(s)`;
         }
       } else if (issue.type === "number") {
         message = `must be greater than ${
