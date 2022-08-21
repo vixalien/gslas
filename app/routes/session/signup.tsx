@@ -1,13 +1,10 @@
-import { ActionFunction, json } from "@remix-run/node";
-import { Form, useActionData } from "@remix-run/react";
-import { z } from "zod";
+import { Form } from "@remix-run/react";
 
 import Spacer from "~/components/atoms/spacer";
 import Stack from "~/components/atoms/stack";
 import Button from "~/components/molecules/button";
 import Description from "~/components/molecules/description";
 import Input from "~/components/molecules/input";
-import Note from "~/components/molecules/note";
 import Select from "~/components/molecules/select";
 
 export default function Login() {

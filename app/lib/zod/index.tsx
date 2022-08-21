@@ -3,13 +3,8 @@
 // import { Primitive } from "./helpers/typeAliases.ts";
 // import { util, ZodParsedType } from "./helpers/util.ts";
 
-import {
-  jsonStringifyReplacer,
-  objectUtil,
-  ZodErrorMap,
-  ZodIssueCode,
-  ZodParsedType,
-} from "zod";
+import type { ZodErrorMap } from "zod";
+import { jsonStringifyReplacer, ZodIssueCode, ZodParsedType } from "zod";
 
 const util = {
   joinValues<T extends any[]>(

@@ -1,7 +1,9 @@
 import type { Placement } from "@floating-ui/react-dom-interactions";
-import { Link, LinkProps } from "@remix-run/react";
+import type { LinkProps } from "@remix-run/react";
+import { Link } from "@remix-run/react";
 import cn from "classnames";
-import { createElement, HTMLAttributes } from "react";
+import type { HTMLAttributes } from "react";
+import { createElement } from "react";
 
 export interface MenuProps {
   children: any;
@@ -44,7 +46,7 @@ interface DivItemProps extends HTMLAttributes<HTMLDivElement> {
   to?: undefined;
 }
 
-// @ts-expect-error
+// @ts-expect-error weird types
 interface LinkItemProps extends Omit<LinkProps, "prefix"> {
   to?: LinkProps["to"];
 }

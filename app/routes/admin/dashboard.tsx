@@ -1,4 +1,4 @@
-import { LoaderFunction } from "@remix-run/node";
+import type { LoaderFunction } from "@remix-run/node";
 import { useLoaderData } from "@remix-run/react";
 
 import Text from "~/components/atoms/text";
@@ -55,13 +55,13 @@ const count = async (table: string) => {
   return data.length;
 };
 
-const select = async (table: string, statement: string) => {
-  const { data, error } = await supabase
-    .from(table)
-    .select(statement);
-  if (error) throw error;
-  return data;
-};
+// const select = async (table: string, statement: string) => {
+//   const { data, error } = await supabase
+//     .from(table)
+//     .select(statement);
+//   if (error) throw error;
+//   return data;
+// };
 
 interface LoaderData {
   count: {

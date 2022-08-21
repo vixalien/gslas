@@ -1,5 +1,6 @@
 import { useActionData, useLoaderData } from "@remix-run/react";
-import { ZodError, ZodIssue } from "zod";
+import type { ZodIssue } from "zod";
+import { ZodError } from "zod";
 
 export interface ValidationError<T extends string | number | symbol = string> {
   type: "validation";
@@ -27,7 +28,7 @@ export const normalizeErrors = <T extends string = string>(errors: unknown) => {
 export const getFormData = async (
   data: FormData | Request | Promise<FormData>,
 ) => {
-  let formData = await ((data instanceof Request) ? data.formData() : data);
+  const formData = await ((data instanceof Request) ? data.formData() : data);
 
   return formData;
 };
@@ -89,14 +90,6 @@ export type ParsedData<Data extends {}> =
 export const parseData = <Data extends {}>(
   data: ResponseData<Data>,
 ) => {
-  const errors =
-    (data?.errors?.type == "validation"
-      ? data?.errors?.errors
-      : data?.errors?.errors) as Record<
-        keyof Data,
-        ZodIssue | undefined
-      >;
-
   return {
     errors: data?.errors?.errors,
     values: data?.values || {} as Partial<Data>,

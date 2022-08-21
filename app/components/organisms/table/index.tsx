@@ -7,7 +7,6 @@ import Container from "~/components/atoms/container";
 import Icons, { Icon } from "~/components/atoms/icons";
 import Popover from "~/components/molecules/popover";
 import { clone } from "~/lib/clone";
-import type { ArrowProps } from "../menu";
 
 type SortFunction = (a: Row, b: Row, sort: "asc" | "desc") => number;
 

@@ -1,5 +1,4 @@
 import { Outlet } from "@remix-run/react";
-import Badge from "~/components/atoms/badge";
 import { Sidebar } from "~/components/organisms/navbar";
 
 export default function Admin() {

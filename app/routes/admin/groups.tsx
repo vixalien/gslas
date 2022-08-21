@@ -1,9 +1,10 @@
-import { LoaderFunction } from "@remix-run/node";
+import type { LoaderFunction } from "@remix-run/node";
 import { useLoaderData } from "@remix-run/react";
 import { useCallback, useMemo, useState } from "react";
 import { capitalize, uniq } from "lodash";
 
-import { supabase, Tables } from "~/lib/supabase";
+import type { Tables } from "~/lib/supabase";
+import { supabase } from "~/lib/supabase";
 
 import Stack from "~/components/atoms/stack";
 import Table from "~/components/organisms/table";
@@ -15,10 +16,10 @@ const Groups = () => {
   const data = useLoaderData<LoaderData>();
   const [district, setDistrict] = useState("all");
 
-  const rows = useMemo(() => data.groups, []);
+  const rows = useMemo(() => data.groups, [data.groups]);
   const districts = useMemo(
     () => uniq(data.groups.map((group) => group.district)),
-    [],
+    [data.groups],
   );
 
   const districtFilter = useCallback((groups: Group[]) => {

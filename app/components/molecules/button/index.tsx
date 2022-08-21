@@ -1,6 +1,8 @@
-import { Link, LinkProps } from "@remix-run/react";
+import type { LinkProps } from "@remix-run/react";
+import { Link } from "@remix-run/react";
 import cn from "classnames";
-import { createElement, CSSProperties, HTMLAttributes } from "react";
+import type { CSSProperties, HTMLAttributes } from "react";
+import { createElement } from "react";
 
 import type { Type } from "~/components/atoms/variables";
 

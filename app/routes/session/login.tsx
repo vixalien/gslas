@@ -1,12 +1,11 @@
-import { ActionFunction, json } from "@remix-run/node";
-import { Form, useTransition } from "@remix-run/react";
+import type { ActionFunction } from "@remix-run/node";
+import { json } from "@remix-run/node";
 import { z } from "zod";
 import Icons from "~/components/atoms/icons";
 
 import Spacer from "~/components/atoms/spacer";
 import Stack from "~/components/atoms/stack";
 import Button from "~/components/molecules/button";
-import Input from "~/components/molecules/input";
 import Note from "~/components/molecules/note";
 import CustomForm from "~/components/organisms/form";
 
@@ -16,15 +15,14 @@ import {
   useParsedActionData,
 } from "~/lib/data";
 
-interface Login {
+interface ILogin {
   username: string;
   password: string;
 }
 
 export default function Login() {
-  const transition = useTransition();
-  const parsedData = useParsedActionData<Login>();
-  const { values, errors, hasErrors, errorType } = parsedData;
+  const parsedData = useParsedActionData<ILogin>();
+  const { errors, hasErrors, errorType } = parsedData;
 
   return (
     <div style={{ maxWidth: 600 }}>
@@ -99,8 +97,9 @@ export const action: ActionFunction = async ({ request }) => {
 
   try {
     const data = memberSchema.parse(values);
+    console.log("data", data);
     return json({ values });
   } catch (errors) {
-    return json({ errors: normalizeErrors<keyof Login>(errors), values });
+    return json({ errors: normalizeErrors<keyof ILogin>(errors), values });
   }
 };

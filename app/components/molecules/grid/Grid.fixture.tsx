@@ -1,5 +1,5 @@
-import Grid from "."
+import Grid from ".";
 
 export default {
-  Default: <Grid>Grid</Grid>
-}
+  Default: <Grid>Grid</Grid>,
+};

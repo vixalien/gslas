@@ -1,29 +1,24 @@
-import cn from "classnames";
 import _ from "lodash";
-import { ChangeEvent, Fragment } from "react";
-import {
-  Form as RemixForm,
-  FormProps as RemixFormProps,
-  useTransition,
-} from "@remix-run/react";
+import { Fragment } from "react";
+import type { FormProps as RemixFormProps } from "@remix-run/react";
+import { Form as RemixForm, useTransition } from "@remix-run/react";
 
-import Checkbox, { CheckboxProps } from "~/components/atoms/checkbox";
-import RadioItem, {
-  RadioGroup,
-  RadioGroupProps,
-  RadioItemProps,
-} from "~/components/atoms/radio";
-import Stack, { StackProps } from "~/components/atoms/stack";
-import Input, { InputProps } from "~/components/molecules/input";
-import Select, {
-  GroupProps,
-  OptionProps,
-  SelectProps,
-} from "~/components/molecules/select";
-import Switch, { SwitchItem, SwitchProps } from "~/components/molecules/switch";
-import Button, { ButtonProps } from "~/components/molecules/button";
-import { ParsedData, ValidationError } from "~/lib/data";
-import { ZodIssue } from "zod";
+import type { CheckboxProps } from "~/components/atoms/checkbox";
+import Checkbox from "~/components/atoms/checkbox";
+import type { RadioGroupProps, RadioItemProps } from "~/components/atoms/radio";
+import RadioItem, { RadioGroup } from "~/components/atoms/radio";
+import type { StackProps } from "~/components/atoms/stack";
+import Stack from "~/components/atoms/stack";
+import type { InputProps } from "~/components/molecules/input";
+import Input from "~/components/molecules/input";
+import type { SelectProps } from "~/components/molecules/select";
+import Select from "~/components/molecules/select";
+import type { SwitchProps } from "~/components/molecules/switch";
+import Switch from "~/components/molecules/switch";
+import type { ButtonProps } from "~/components/molecules/button";
+import Button from "~/components/molecules/button";
+import type { ParsedData, ValidationError } from "~/lib/data";
+import type { ZodIssue } from "zod";
 
 export interface BaseSchemaItem {
   name: string;
@@ -89,10 +84,9 @@ const RenderItem = <Data extends {}>(
 
   let error: ZodIssue | undefined = undefined;
   if (data?.hasErrors && data?.errorType && (data.errorType = "validation")) {
-    error =
-      (data.errors as ValidationError<keyof Data>["errors"])[
-        props.name as keyof Data
-      ];
+    error = (data.errors as ValidationError<keyof Data>["errors"])[
+      props.name as keyof Data
+    ];
   }
 
   const getProps = <
@@ -138,12 +132,11 @@ const RenderItem = <Data extends {}>(
     case "switch":
       return <Switch {...getProps(props)} />;
     case "button":
-      const { submitting, children } = props;
       return (
         <Button {...getProps(props, ["children", "submitting"])}>
-          {transition.state === "submitting" && submitting
-            ? submitting
-            : children}
+          {transition.state === "submitting" && props.submitting
+            ? props.submitting
+            : props.children}
         </Button>
       );
     case "schema":

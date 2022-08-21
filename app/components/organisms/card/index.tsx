@@ -1,6 +1,6 @@
-import { LinkProps } from "@remix-run/react";
+import type { LinkProps } from "@remix-run/react";
 import cn from "classnames";
-import { CSSProperties } from "react";
+import type { CSSProperties } from "react";
 
 import Container from "~/components/atoms/container";
 import Icons from "~/components/atoms/icons";

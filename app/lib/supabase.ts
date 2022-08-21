@@ -1,5 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
-import { Database } from "~/types/supabase";
+import type { Database } from "~/types/supabase";
 
 export const supabase = createClient(
   process.env.SUPABASE_URL!,
