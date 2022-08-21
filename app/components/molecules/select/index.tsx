@@ -1,4 +1,4 @@
-import type { ClassAttributes } from "react";
+import { ClassAttributes, useEffect } from "react";
 import { useRef, useState } from "react";
 import cn from "classnames";
 import type { Placement } from "@floating-ui/react-dom-interactions";
@@ -233,6 +233,13 @@ const Select = (
     getTextForOption(defaultValue, managedGroups),
   );
 
+  useEffect(() => {
+    const groups = getInitialGroups();
+    setGroups(groups);
+    setSelectedValue(getTextForOption(defaultValue, groups));
+    onChange?.(undefined);
+  }, [options?.toString(), groups?.toString()]);
+
   if (!managedGroups && !children) {
     throw new Error(
       "You must provide either groups, options or children to Select",
@@ -316,7 +323,7 @@ const Select = (
       {label
         ? (
           <>
-            <h5>{label}</h5>
+            <span className="text pre-title">{label}</span>
             <Spacer y={0.25} />
           </>
         )
