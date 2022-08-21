@@ -48,7 +48,7 @@ const Input = (
   }, [value]);
 
   return (
-    <label className="input-area">
+    <label className="input-area" style={{ width }}>
       {label
         ? (
           <>
@@ -67,7 +67,6 @@ const Input = (
           disabled,
           blend,
         }, size === "medium" ? undefined : size)}
-        style={{ width }}
       >
         {prefix
           ? (

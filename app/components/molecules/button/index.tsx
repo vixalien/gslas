@@ -3,6 +3,7 @@ import { Link } from "@remix-run/react";
 import cn from "classnames";
 import type { CSSProperties, HTMLAttributes } from "react";
 import { createElement } from "react";
+import Spacer from "~/components/atoms/spacer";
 
 import type { Type } from "~/components/atoms/variables";
 
@@ -18,9 +19,11 @@ interface RawButtonProps {
   style?: CSSProperties;
   to?: LinkProps["to"];
   flex?: CSSProperties["flex"] | boolean;
+  prefix?: any;
+  suffix?: any;
 }
 
-interface LinkButtonProps extends LinkProps {
+interface LinkButtonProps extends Omit<LinkProps, "prefix"> {
   to: LinkProps["to"];
 }
 
@@ -42,6 +45,8 @@ const Button = (
     style,
     to,
     flex,
+    prefix,
+    suffix,
     ...props
   }: ButtonProps,
 ) => {
@@ -54,25 +59,47 @@ const Button = (
 
   const component = to ? Link : "button";
 
-  return createElement(component, {
-    to: to!,
-    className: cn("button", [
-      {
-        circle: shape === "circle",
+  return createElement(
+    component,
+    {
+      to: to!,
+      className: cn("button", [
+        {
+          circle: shape === "circle",
+        },
+        size === "medium" ? undefined : size,
+        type,
+        variant,
+      ]),
+      style: {
+        flex: (flex === true ? 1 : flex) || undefined,
+        ...(width ? fixedWidthStyles : {}),
+        ...style,
       },
-      size === "medium" ? undefined : size,
-      type,
-      variant,
-    ]),
-    style: {
-      flex: (flex === true ? 1 : flex) || undefined,
-      ...(width ? fixedWidthStyles : {}),
-      ...style,
+      /// @ts-expect-error disabled is not a valid property of type LinkProps
+      "disabled": disabled,
+      ...props,
     },
-    /// @ts-expect-error disabled is not a valid property of type LinkProps
-    "disabled": disabled,
-    ...props,
-  }, children);
+    <>
+      {prefix
+        ? (
+          <span className="prefix">
+            {prefix}
+          </span>
+        )
+        : null}
+      <span className="button-text">
+        {children}
+      </span>
+      {suffix
+        ? (
+          <span className="suffix">
+            {suffix}
+          </span>
+        )
+        : null}
+    </>,
+  );
 };
 
 export default Button;

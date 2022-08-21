@@ -1,5 +1,19 @@
 @import '../atoms/typography.styl';
 
+inline-icons() {
+  transition: color 0.3s;
+  line-height: 30%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 24px;
+  justify-content: center;
+
+  .mu {
+    font-size: 24px;
+  }
+}
+
 .input {
   --themed-bg: var(--primary-color);
   --themed-border: var(--surface-color-light);
@@ -43,15 +57,7 @@
   }
 
   .suffix, .prefix {
-    transition: color 0.3s;
-    line-height: 30%;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-
-    .mu {
-      font-size: 1.5em;
-    }
+    inline-icons();
 
     .clear-button {
       cursor: pointer;
@@ -92,7 +98,7 @@
     background-color: transparent;
     --themed-border: currentColor;
 
-    &:focus, &:focus-within  {
+    &:focus, &:focus-within {
       background-color: var(--background-color);
     }
   }
