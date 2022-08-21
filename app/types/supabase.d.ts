@@ -61,7 +61,6 @@ export interface Database {
           id: number;
           name: string;
           country: string;
-          district: string;
           sector: string;
           cell: string;
           village: string;
@@ -69,12 +68,13 @@ export interface Database {
           phone: string | null;
           created_at: string;
           updated_at: string;
+          district: string;
+          province: string;
         };
         Insert: {
           id?: number;
           name: string;
-          country?: string;
-          district?: string;
+          country: string;
           sector: string;
           cell: string;
           village: string;
@@ -82,12 +82,13 @@ export interface Database {
           phone?: string | null;
           created_at?: string;
           updated_at?: string;
+          district: string;
+          province: string;
         };
         Update: {
           id?: number;
           name?: string;
           country?: string;
-          district?: string;
           sector?: string;
           cell?: string;
           village?: string;
@@ -95,6 +96,8 @@ export interface Database {
           phone?: string | null;
           created_at?: string;
           updated_at?: string;
+          district?: string;
+          province?: string;
         };
       };
       member: {
