@@ -31,19 +31,20 @@ export interface Row extends Record<string, any> {
   subRows?: (Record<string, any> & { disableSelection?: boolean })[];
 }
 
-export type HeaderActions = (
-  rows: Row[],
-  allRows: Row[],
-  arrowProps: ArrowProps,
+export type HeaderActions<T extends Row = Row> = (
+  rows: T[],
+  allRows: T[],
 ) => any;
-export type RowActions = (row: Row, arrowProps: ArrowProps) => any;
+export type RowActions<T extends Row = Row> = (
+  row: T,
+) => any;
 
-export type FilterFunction = (rows: Row[]) => Row[];
+export type FilterFunction<T extends Row> = (rows: T[]) => T[];
 
-export interface TableProps {
+export interface TableProps<T extends Row = Row> {
   caption?: string;
   columns: Column[];
-  rows?: Row[];
+  rows?: T[];
   placeholder?: boolean;
   empty?: any;
   fixed?: boolean;
@@ -52,10 +53,10 @@ export interface TableProps {
   header?: boolean;
   overflow?: boolean | number;
   selectable?: boolean;
-  onSelectionChange?: (rows: Row[]) => void;
-  headerActions?: HeaderActions;
-  rowActions?: RowActions;
-  filters?: FilterFunction[];
+  onSelectionChange?: (rows: T[]) => void;
+  headerActions?: HeaderActions<T>;
+  rowActions?: RowActions<T>;
+  filters?: FilterFunction<T>[];
   children?: any;
 }
 
@@ -67,7 +68,8 @@ const getValue = (column: Column, row: Row) => {
     : null;
 };
 
-interface RowProps extends TdHTMLAttributes<HTMLTableCellElement> {
+interface RowProps<T extends Row = Row>
+  extends TdHTMLAttributes<HTMLTableCellElement> {
   canExpand?: boolean;
   columns: Column[];
   row: Row;
@@ -76,11 +78,11 @@ interface RowProps extends TdHTMLAttributes<HTMLTableCellElement> {
   selected?: boolean;
   selectDisabled?: boolean;
   onToggleSelect?: () => void;
-  headerActions?: TableProps["headerActions"];
-  rowActions?: TableProps["rowActions"];
+  headerActions?: HeaderActions<T>;
+  rowActions?: RowActions<T>;
 }
 
-const TableRow = (
+const TableRow = <T extends Row = Row>(
   {
     canExpand,
     columns,
@@ -95,7 +97,7 @@ const TableRow = (
     rowActions,
     headerActions,
     ...props
-  }: RowProps,
+  }: RowProps<T>,
 ) => {
   return (
     <tr
@@ -178,39 +180,34 @@ const getSortedRows = (
   );
 };
 
-type MenuPopoverProps = {
+type MenuPopoverProps<T extends Row = Row> = {
   header: true;
   actions:
-    | ((rows: Row[], allRows: Row[], arrowProps: ArrowProps) => any)
+    | HeaderActions<T>
     | undefined;
-  data: Row[];
-  rows: Row[];
+  data: T[];
+  rows: T[];
 } | {
   header: false;
-  actions: ((row: Row, arrowProps: ArrowProps) => any) | undefined;
-  data: Row;
+  actions: RowActions<T> | undefined;
+  data: T;
 };
 
-const MenuPopover = (props: MenuPopoverProps) => {
-  const [arrowProps, setArrowProps] = useState<ArrowProps>({});
-
+const MenuPopover = <T extends Row = Row>(props: MenuPopoverProps<T>) => {
   const data = useMemo(
     () => {
       if (!props.actions) return;
       return props.header
-        ? props.actions(props.data, props.rows, arrowProps)
-        : props.actions(props.data, arrowProps);
+        ? props.actions(props.data, props.rows)
+        : props.actions(props.data);
     },
-    [arrowProps, props],
+    [props],
   );
 
   if (!props.actions || !data) return <></>;
 
   return (
     <Popover
-      onOpen={(e) => {
-        setArrowProps(e);
-      }}
       trigger={
         <Container align="center" className="row-popover-trigger">
           {props.header && props.data.length
@@ -227,7 +224,7 @@ const MenuPopover = (props: MenuPopoverProps) => {
   );
 };
 
-const Table = (
+const Table = <T extends Row>(
   {
     caption,
     columns,
@@ -245,7 +242,7 @@ const Table = (
     rowActions,
     filters = [],
     children,
-  }: TableProps,
+  }: TableProps<T>,
 ) => {
   const [sortedRows, setSortedRows] = useState(rows);
   const [sortState, setSortState] = useState<{
@@ -338,12 +335,12 @@ const Table = (
     setExpandedRows(newExpandedRows);
   };
 
-  const [selectedRows, setSelectedRows] = useState<Row[]>([]);
+  const [selectedRows, setSelectedRows] = useState<T[]>([]);
 
-  const toggleSelect = (row: Row) => {
+  const toggleSelect = (row: T) => {
     const isSelected =
       selectedRows.findIndex((matchedRow) => matchedRow === row) >= 0;
-    let newRows: Row[] = [...selectedRows];
+    let newRows: T[] = [...selectedRows];
     if (isSelected) {
       newRows = selectedRows.filter((matchedRow) => matchedRow !== row);
     } else {
@@ -371,7 +368,7 @@ const Table = (
       toSelectAll = true;
     }
     const allRows = sortedRows?.map((row) => row.subRows ? row.subRows : row)
-      .flat() as Row[] ?? [];
+      .flat() as T[] ?? [];
     setSelectedRows(toSelectAll ? allRows : []);
     setAllSelected(toSelectAll);
     onSelectionChange?.(toSelectAll ? allRows : []);
@@ -514,7 +511,7 @@ const Table = (
                       const { expandedIndex, column } = props;
                       const isExpanded = expandedIndex >= 0;
                       const value = getValue(column, row);
-                      let sortedRows: Row[] | null;
+                      let sortedRows: T[] | null;
                       if (isExpanded && row.subRows && row.subRows.length > 0) {
                         sortedRows = getSortedRows(
                           sortState.sort,
