@@ -18,10 +18,12 @@ export interface InputProps
   size?: "small" | "large" | "medium";
   width?: number | string;
   blend?: boolean;
+  datalist?: string[];
 }
 
 const Input = (
   {
+    name,
     placeholder,
     valid,
     error,
@@ -35,6 +37,7 @@ const Input = (
     size,
     width,
     blend,
+    datalist,
     ...props
   }: InputProps,
 ) => {
@@ -49,6 +52,14 @@ const Input = (
 
   return (
     <label className="input-area" style={{ width }}>
+      {datalist
+        ? (
+          <datalist id={name}>
+            {datalist.map((value) => <option key={value} value={value} />)}
+          </datalist>
+        )
+        : null}
+
       {label
         ? (
           <>
@@ -77,6 +88,8 @@ const Input = (
           : null}
 
         <input
+          name={name}
+          list={datalist ? name : undefined}
           ref={(e) => {
             inputRef.current = e;
             if (typeof ref === "function") ref(e);
