@@ -33,6 +33,7 @@ export interface StackProps {
   style?: CSSProperties;
   row?: boolean;
   column?: boolean;
+  wrap?: boolean | CSSProperties["flexWrap"];
 }
 
 const getProp = <T extends string | number>(
@@ -73,6 +74,7 @@ const Stack = (
     style,
     row = false,
     column = false,
+    wrap,
   }: StackProps,
 ) => {
   return createElement(
@@ -81,6 +83,7 @@ const Stack = (
       className: cn("stack", className),
       style: {
         "--flex": flex,
+        "--wrap": (wrap === true ? "wrap" : wrap) || undefined,
         ...getProp("justify", justify),
         ...getProp("align", align),
         ...getProp("direction", row ? "row" : column ? "column" : direction),

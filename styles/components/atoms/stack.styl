@@ -20,6 +20,7 @@ defaults = {
 
 .stack {
   display: flex;
+  flex-wrap: var(--wrap);
 
   for key, value in hash {
     {value}: unquote(join('', 'var(--' key ', ' defaults[key] ')'));
