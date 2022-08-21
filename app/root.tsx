@@ -8,7 +8,7 @@ import {
   ScrollRestoration,
 } from "@remix-run/react";
 
-import styles from "~/styles/cosmos.css";
+import styles from "~/styles/app.css";
 import micronsStyle from "~/../public/css/microns.css";
 
 export function links() {
