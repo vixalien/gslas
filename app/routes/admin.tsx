@@ -11,7 +11,7 @@ export default function Admin() {
         links={[
           {
             text: "Dashboard",
-            to: "/admin",
+            to: "/admin/dashboard",
           },
           {
             text: "Groups",
