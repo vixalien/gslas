@@ -15,6 +15,7 @@ interface RawButtonProps {
   width?: number | string;
   style?: CSSProperties;
   to?: LinkProps["to"];
+  flex?: CSSProperties["flex"] | boolean;
 }
 
 interface LinkButtonProps extends LinkProps {
@@ -38,6 +39,7 @@ const Button = (
     disabled,
     style,
     to,
+    flex,
     ...props
   }: ButtonProps,
 ) => {
@@ -61,12 +63,13 @@ const Button = (
       variant,
     ]),
     style: {
+      flex: (flex === true ? 1 : flex) || undefined,
       ...(width ? fixedWidthStyles : {}),
       ...style,
     },
     /// @ts-expect-error disabled is not a valid property of type LinkProps
     "disabled": disabled,
-    ...props
+    ...props,
   }, children);
 };
 
