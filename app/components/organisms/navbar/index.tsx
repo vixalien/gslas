@@ -1,7 +1,7 @@
-import type { NavLinkProps } from "@remix-run/react";
+import { NavLinkProps, useLocation } from "@remix-run/react";
 import { Link, NavLink } from "@remix-run/react";
 import cn from "classnames";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import Icons from "~/components/atoms/icons";
 import Spacer from "~/components/atoms/spacer";
@@ -19,6 +19,11 @@ export const Navbar = (
   { children, title, subtitle, aux, to = "/" }: NavbarProps,
 ) => {
   const [visible, setVisible] = useState(false);
+  const location = useLocation();
+
+  useEffect(() => {
+    setVisible(false);
+  }, [location]);
 
   return (
     <Stack
@@ -42,7 +47,7 @@ export const Navbar = (
               flex={1}
               align={{
                 sm: "center",
-                md: "flex-start",
+                md: "center",
                 lg: "flex-start",
               }}
               justify="center"
@@ -149,7 +154,7 @@ export const Sidebar = ({ links, content, ...props }: SidebarProps) => {
       gap="0"
       direction={{
         sm: "column",
-        md: "row",
+        md: "column",
         lg: "row",
       }}
       style={{
