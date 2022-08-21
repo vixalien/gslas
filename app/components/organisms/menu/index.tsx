@@ -1,6 +1,7 @@
 import type { Placement } from "@floating-ui/react-dom-interactions";
+import { Link, LinkProps } from "@remix-run/react";
 import cn from "classnames";
-import type { HTMLAttributes } from "react";
+import { createElement, HTMLAttributes } from "react";
 
 export interface MenuProps {
   children: any;
@@ -31,7 +32,7 @@ export const Menu = (
   );
 };
 
-export interface ItemProps extends HTMLAttributes<HTMLDivElement> {
+export interface BaseItemProps {
   prefix?: any;
   reservePrefix?: any;
   children?: any;
@@ -39,12 +40,20 @@ export interface ItemProps extends HTMLAttributes<HTMLDivElement> {
   disabled?: any;
 }
 
-export interface DividerProps {
-  divider?: boolean;
+interface DivItemProps extends HTMLAttributes<HTMLDivElement> {
+  to?: undefined;
 }
+
+// @ts-expect-error
+interface LinkItemProps extends Omit<LinkProps, "prefix"> {
+  to?: LinkProps["to"];
+}
+
+type ItemProps = BaseItemProps & (DivItemProps | LinkItemProps);
 
 export const Item = (
   {
+    to,
     prefix,
     suffix,
     children,
@@ -55,23 +64,30 @@ export const Item = (
     ...props
   }: ItemProps,
 ) => {
-  return (
-    <div
-      className={cn("menu-item", className)}
-      tabIndex={disabled ? -1 : 0}
-      aria-disabled={disabled}
-      onClick={(e) => !disabled && onClick?.(e)}
-      {...props}
-    >
+  const element = to ? Link : "div";
+
+  return createElement(
+    element,
+    {
+      to: to as any,
+      className: cn("menu-item", className),
+      tabIndex: disabled ? -1 : 0,
+      "aria-disabled": disabled,
+      onClick: (e: any) => !disabled && onClick?.(e),
+      ...props,
+    } as any,
+    <>
       {(reservePrefix && !prefix) ? <span className="reserved-prefix" /> : null}
       {prefix ? <span className="prefix">{prefix}</span> : null}
       <span className="content">{children}</span>
       {suffix ? <span className="suffix">{suffix}</span> : null}
-    </div>
+    </>,
   );
 };
 
-export default Menu;
+export interface DividerProps {
+  divider?: boolean;
+}
 
 export const Divider = () => {
   return <hr className="menu-divider" />;
