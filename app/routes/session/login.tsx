@@ -1,6 +1,7 @@
 import { ActionFunction, json } from "@remix-run/node";
 import { Form, useTransition } from "@remix-run/react";
 import { z } from "zod";
+import Icons from "~/components/atoms/icons";
 
 import Spacer from "~/components/atoms/spacer";
 import Stack from "~/components/atoms/stack";
@@ -52,6 +53,7 @@ export default function Login() {
             label: "E-mail",
             required: true,
             type: "email",
+            prefix: <Icons.User />,
           },
           {
             component: "input",
@@ -59,6 +61,7 @@ export default function Login() {
             name: "password",
             label: "Password",
             required: true,
+            prefix: <Icons.Lock />,
           },
           {
             component: "button",
