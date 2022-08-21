@@ -2,6 +2,7 @@ import type { LoaderFunction } from "@remix-run/node";
 import { useLoaderData } from "@remix-run/react";
 import { useCallback, useMemo, useState } from "react";
 import { capitalize, uniq } from "lodash";
+import { matchSorter } from "match-sorter";
 
 import type { Tables } from "~/lib/supabase";
 import { supabase } from "~/lib/supabase";
@@ -11,10 +12,15 @@ import Table from "~/components/organisms/table";
 import Select from "~/components/molecules/select";
 import Spacer from "~/components/atoms/spacer";
 import * as Menu from "~/components/organisms/menu";
+import Button from "~/components/molecules/button";
+import Input, { SearchInput } from "~/components/molecules/input";
+import Icons from "~/components/atoms/icons";
+import Description from "~/components/molecules/description";
 
 const Groups = () => {
   const data = useLoaderData<LoaderData>();
   const [district, setDistrict] = useState("all");
+  const [search, setSearch] = useState("");
 
   const rows = useMemo(() => data.groups, [data.groups]);
   const districts = useMemo(
@@ -26,10 +32,33 @@ const Groups = () => {
     if (district === "all") return groups;
     return groups.filter((group) => group.district === district);
   }, [district]);
+  const searchFilter = useCallback((groups: Group[]) => {
+    if (!search) return groups;
+    return matchSorter(groups, search, { keys: ["name"] });
+  }, [search]);
 
   return (
-    <Stack column align="stretch">
-      <h1>Groups</h1>
+    <Stack column align="stretch" style={{ maxWidth: 1300 }}>
+      <Stack
+        justify="space-between"
+        align="start"
+        direction="column"
+        wrap
+      >
+        <h1>Groups</h1>
+        <Button
+          to="/admin/groups/new"
+          prefix={<Icons.PlusInline />}
+          size="small"
+        >
+          New Group
+        </Button>
+      </Stack>
+      <Spacer />
+      <Description title="All groups">
+        Page 1 of 1. Viewing {rows.length.toString()} of{" "}
+        {rows.length.toString()}.
+      </Description>
       <Table
         columns={[
           {
@@ -38,8 +67,16 @@ const Groups = () => {
             numeral: true,
           },
           {
-            header: "Name",
+            header: "Group name",
             accessor: "name",
+          },
+          {
+            header: "Phone",
+            accessor: "phone",
+          },
+          {
+            header: "Email",
+            accessor: "email",
           },
           {
             header: "District",
@@ -62,20 +99,16 @@ const Groups = () => {
             accessor: "province",
           },
           {
-            header: "Phone",
-            accessor: "phone",
-          },
-          {
-            header: "Created At",
+            header: "Registered At",
             accessor: "created_at",
             format: (data) => {
-              return new Date(data as string).toLocaleDateString();
+              return new Date(data as string).toLocaleDateString("en-US");
             },
             numeral: true,
           },
         ]}
         rows={rows}
-        filters={[districtFilter]}
+        filters={[districtFilter, searchFilter]}
         rowActions={(group) => {
           return (
             <Menu.Menu>
@@ -85,8 +118,19 @@ const Groups = () => {
             </Menu.Menu>
           );
         }}
+        empty={search ? "Your search didn't match any groups" : "No groups"}
       >
-        <Stack row align="start" justify="flex-start">
+        <Stack row align="start" justify="flex-start" gap={12} wrap>
+          <SearchInput
+            width={200}
+            placeholder="Search"
+            size="small"
+            value={search}
+            onChange={(e) => {
+              console.log("value", e.target.value);
+              setSearch(e.target.value);
+            }}
+          />
           <Select
             placeholder="District"
             size="small"
@@ -103,6 +147,18 @@ const Groups = () => {
             defaultValue={district}
             onChange={(e) => setDistrict(e!)}
           />
+          <Button
+            size="small"
+            color="secondary"
+            variant="inline"
+            disabled={district === "all" && !search}
+            onClick={() => {
+              setSearch("");
+              setDistrict("all");
+            }}
+          >
+            Reset filters
+          </Button>
         </Stack>
         <Spacer block={0.5} />
       </Table>
@@ -125,6 +181,7 @@ const fields = [
   "village",
   "province",
   "phone",
+  "email",
   "created_at",
 ] as const;
 
