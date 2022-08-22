@@ -237,8 +237,7 @@ const Select = (
     const groups = getInitialGroups();
     setGroups(groups);
     setSelectedValue(getTextForOption(defaultValue, groups));
-    onChange?.(undefined);
-  }, [options?.toString(), groups?.toString()]);
+  }, [options?.toString(), groups?.toString(), defaultValue]);
 
   if (!managedGroups && !children) {
     throw new Error(
