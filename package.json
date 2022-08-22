@@ -2,7 +2,6 @@
   "private": true,
   "sideEffects": false,
   "scripts": {
-    "prepare": "yarn build:microns && yarn build:css",
     "build:microns": "mkdir public/microns -p && cp node_modules/microns/fonts/* public/microns",
     "build:css": "yarn clean:css && stylus styles/app.styl styles/cosmos.styl -o app/styles -c",
     "build:remix": "remix build",
