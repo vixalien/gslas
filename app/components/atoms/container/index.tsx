@@ -46,7 +46,7 @@ const Container = (
       "lg-row": direction?.[2] ? direction[2] === "row" : row,
     }, className),
     style: {
-      flex: flex || 1,
+      flex: flex ?? 1,
       /// @ts-ignore custom prop
       "--align": alignMap.get(align) || align,
       /// @ts-ignore custom prop

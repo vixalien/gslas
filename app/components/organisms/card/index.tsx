@@ -49,6 +49,7 @@ const Card = (
         aria-disabled={disabled === true || disabled === "content"
           ? true
           : undefined}
+        style={{ flex: 1 }}
       >
         {hero ? <h2>{hero}</h2> : null}
         {title ? <h4>{title}</h4> : null}
@@ -62,6 +63,7 @@ const Card = (
             aria-disabled={disabled === true || disabled === "footer"
               ? true
               : undefined}
+            flex={0}
             justify="space-between"
             direction={["column", "row", "row"]}
           >
