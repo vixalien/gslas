@@ -1,4 +1,4 @@
-import { json } from "@remix-run/node";
+import { json, redirect } from "@remix-run/node";
 import type { ActionFunction } from "@remix-run/node";
 import { ChangeEvent, useEffect, useState } from "react";
 import { capitalize, count } from "written";
@@ -69,7 +69,6 @@ export default function Login() {
   }, [country]);
 
   useEffect(() => {
-    console.log("province changed to", province);
     setDistricts(getDistricts(province) ?? undefined);
   }, [province]);
 
@@ -95,8 +94,8 @@ export default function Login() {
               {errorType === "validation"
                 ? "The data you provided is invalid. Please double check and try again."
                 : `An unexpected error occured: ${
-                  (errors as any)?.name?.toString()
-                }`}
+                  (errors as any)?.message?.toString()
+                } (Code: ${(errors as any)?.code})`}
             </Note>
             <Spacer />
           </>
@@ -136,7 +135,6 @@ export default function Login() {
             required: true,
             datalist: ["Rwanda"],
             onChange: set((value) => {
-              console.log("country changed", value);
               setCountry(value);
             }),
           },
@@ -199,6 +197,7 @@ const groupSchema = z.object({
   phone: z.string().min(9),
   email: z.string().min(1).email(),
   country: z.string().trim().min(1).transform(capitalize),
+  province: z.string().trim().min(1).transform(capitalize),
   district: z.string().trim().min(1).transform(capitalize),
   sector: z.string().trim().min(1).transform(capitalize),
   cell: z.string().trim().min(1).transform(capitalize),
@@ -209,9 +208,12 @@ export const action: ActionFunction = async ({ request }) => {
   const values = await getFormObject(request);
 
   try {
-    const data = groupSchema.parse(values);
-    console.log("data", data);
-    return json({ values });
+    const group = groupSchema.parse(values);
+    const { data, error } = await supabase
+      .from<Group>("group")
+      .insert([group]);
+    if (error) throw error;
+    return redirect(`/admin/groups/${data[0].id!}`);
   } catch (errors) {
     return json({ errors: normalizeErrors<keyof Group>(errors), values });
   }
