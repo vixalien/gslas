@@ -16,6 +16,7 @@ import Button from "~/components/molecules/button";
 import Input, { SearchInput } from "~/components/molecules/input";
 import Icons from "~/components/atoms/icons";
 import Description from "~/components/molecules/description";
+import { groupColumns, groupFields } from "~/structured/groups";
 
 const Groups = () => {
   const data = useLoaderData<LoaderData>();
@@ -60,53 +61,7 @@ const Groups = () => {
         {rows.length.toString()}.
       </Description>
       <Table
-        columns={[
-          {
-            header: "ID",
-            accessor: "id",
-            numeral: true,
-          },
-          {
-            header: "Group name",
-            accessor: "name",
-          },
-          {
-            header: "Phone",
-            accessor: "phone",
-          },
-          {
-            header: "Email",
-            accessor: "email",
-          },
-          {
-            header: "District",
-            accessor: "district",
-          },
-          {
-            header: "Sector",
-            accessor: "sector",
-          },
-          {
-            header: "Cell",
-            accessor: "cell",
-          },
-          {
-            header: "Village",
-            accessor: "village",
-          },
-          {
-            header: "Province",
-            accessor: "province",
-          },
-          {
-            header: "Registered At",
-            accessor: "created_at",
-            format: (data) => {
-              return new Date(data as string).toLocaleDateString("en-US");
-            },
-            numeral: true,
-          },
-        ]}
+        columns={groupColumns}
         rows={rows}
         filters={[districtFilter, searchFilter]}
         rowActions={(group) => {
@@ -127,7 +82,6 @@ const Groups = () => {
             size="small"
             value={search}
             onChange={(e) => {
-              console.log("value", e.target.value);
               setSearch(e.target.value);
             }}
           />
@@ -166,29 +120,16 @@ const Groups = () => {
   );
 };
 
-type Group = Pick<Tables["group"]["Row"], typeof fields[number]>;
+type Group = Pick<Tables["group"]["Row"], typeof groupFields[number]>;
 
 interface LoaderData {
   groups: Group[];
 }
 
-const fields = [
-  "id",
-  "name",
-  "district",
-  "sector",
-  "cell",
-  "village",
-  "province",
-  "phone",
-  "email",
-  "created_at",
-] as const;
-
 export const loader: LoaderFunction = async () => {
   const { data, error } = await supabase
     .from("group")
-    .select(fields.join(","));
+    .select(groupFields.join(","));
   if (error) throw error;
   return {
     groups: data,
