@@ -61,6 +61,8 @@ const Groups = () => {
         {rows.length.toString()}.
       </Description>
       <Table
+        sortable
+        keyColumn="id"
         columns={groupColumns}
         rows={rows}
         filters={[districtFilter, searchFilter]}
@@ -105,7 +107,7 @@ const Groups = () => {
             size="small"
             color="secondary"
             variant="inline"
-            disabled={district === "all" && !search}
+            disabled={(district === "all" && !search) ?? undefined}
             onClick={() => {
               setSearch("");
               setDistrict("all");

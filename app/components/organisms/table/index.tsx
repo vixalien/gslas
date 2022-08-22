@@ -57,7 +57,18 @@ export interface TableProps<T extends Row = Row> {
   rowActions?: RowActions<T>;
   filters?: FilterFunction<T>[];
   children?: any;
+  keyColumn?: KeyColumn<T>;
 }
+
+export type KeyColumn<T extends Row> = string | ((data: T) => string | number);
+
+export const getKey = <T extends Row>(keyColumn?: KeyColumn<T>, row?: T) => {
+  if (!keyColumn || !row) return null;
+  if (typeof keyColumn === "function") {
+    return keyColumn(row);
+  }
+  return row[keyColumn];
+};
 
 export const getValue = (column: Column, row: Row) => {
   return column.getValue
@@ -125,7 +136,7 @@ const TableRow = <T extends Row = Row>(
               className={cn(className, column.columnClassName, {
                 ellipsis: column.ellipsis,
               })}
-              key={column.key ? column.key : index}
+              key={column.key ?? column.header ?? index}
               style={{
                 /// @ts-expect-error css property
                 "--align": column.align ??
@@ -241,6 +252,7 @@ const Table = <T extends Row>(
     rowActions,
     filters = [],
     children,
+    keyColumn,
   }: TableProps<T>,
 ) => {
   const [sortedRows, setSortedRows] = useState(rows);
@@ -427,13 +439,13 @@ const Table = <T extends Row>(
                       </th>
                     )
                     : null}
-                  {columns.map((column) => {
+                  {columns.map((column, index) => {
                     const canSort = sortable === true && column.sort !== false;
                     const align = column.align ??
                       (column.numeral ? "right" : undefined);
                     return (
                       <th
-                        key={column.key ?? column.header}
+                        key={column.key ?? column.header ?? index}
                         className={cn(column.columnClassName)}
                         style={{
                           /// @ts-expect-error css property
@@ -532,7 +544,7 @@ const Table = <T extends Row>(
                                 ellipsis: column.ellipsis,
                                 expanded: isExpanded,
                               })}
-                              key={column.key ? column.key : index}
+                              key={column.key ?? column.header ?? index}
                               style={{
                                 /// @ts-expect-error css property
                                 "--align": column.align ??
@@ -560,7 +572,7 @@ const Table = <T extends Row>(
                               ) >= 0;
                               return (
                                 <TableRow
-                                  key={index + 1}
+                                  key={getKey(keyColumn, row) ?? index}
                                   columns={columns}
                                   row={row}
                                   canExpand={false}
@@ -581,7 +593,7 @@ const Table = <T extends Row>(
                     } else {
                       return (
                         <TableRow
-                          key={index}
+                          key={getKey(keyColumn, row) ?? index}
                           columns={columns}
                           row={row}
                           canExpand={false}
