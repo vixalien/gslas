@@ -32,7 +32,7 @@ z.setErrorMap(customErrorMap);
 export const CustomApp = ({ children }: { children: any }) => {
   return (
     <>
-      <Toaster />
+      <Toaster position="bottom-right" />
       {children}
       <ScrollRestoration />
       <Scripts />
