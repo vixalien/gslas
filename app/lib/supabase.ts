@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import "dotenv/config";
 import type { Database } from "~/types/supabase";
 
 export const supabase = createClient(

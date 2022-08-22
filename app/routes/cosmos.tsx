@@ -9,8 +9,7 @@ import { decorators, fixtures, rendererConfig } from "~/cosmos.userdeps.js";
 import styles from "~/styles/cosmos.css";
 import micronsStyle from "~/../public/css/microns.css";
 
-const shouldLoadCosmos = typeof window !== "undefined" &&
-  process.env.NODE_ENV === "development";
+const shouldLoadCosmos = typeof window !== "undefined";
 
 export const links: LinksFunction = () => {
   return [
