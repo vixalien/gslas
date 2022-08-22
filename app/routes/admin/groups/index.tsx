@@ -66,6 +66,7 @@ const Groups = () => {
         columns={groupColumns}
         rows={rows}
         filters={[districtFilter, searchFilter]}
+        defaultRows={5}
         rowActions={(group) => {
           return (
             <Menu.Menu>

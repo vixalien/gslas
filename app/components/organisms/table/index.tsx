@@ -405,7 +405,7 @@ const Table = <T extends Row>(
         className="table"
         style={{
           /// @ts-expect-error css property
-          "--rows": rows ? rows?.length : defaultRows,
+          "--rows": (rows?.length ? rows?.length : defaultRows) || 1,
         }}
       >
         <table
