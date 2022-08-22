@@ -12,7 +12,10 @@ import { z } from "zod";
 
 import styles from "~/styles/app.css";
 import micronsStyle from "~/../public/css/microns.css";
+
 import { customErrorMap } from "./lib/zod";
+
+import { name } from "~/constants/app.json"
 
 export function links() {
   return [
@@ -23,7 +26,7 @@ export function links() {
 
 export const meta: MetaFunction = () => ({
   charset: "utf-8",
-  title: "GSLOs",
+  title: name,
   viewport: "width=device-width,initial-scale=1",
 });
 

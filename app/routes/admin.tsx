@@ -2,11 +2,13 @@ import { Outlet } from "@remix-run/react";
 import Badge from "~/components/atoms/badge";
 import { Sidebar } from "~/components/organisms/navbar";
 
+import { name } from "~/constants/app.json"
+
 export default function Admin() {
   return (
     <>
       <Sidebar
-        title="GSLOs"
+        title={name}
         subtitle="Admin"
         links={[
           {
