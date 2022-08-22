@@ -7,6 +7,7 @@ import {
   Scripts,
   ScrollRestoration,
 } from "@remix-run/react";
+import { Toaster } from "react-hot-toast";
 import { z } from "zod";
 
 import styles from "~/styles/app.css";
@@ -22,11 +23,23 @@ export function links() {
 
 export const meta: MetaFunction = () => ({
   charset: "utf-8",
-  title: "New Remix App",
+  title: "GSLOs",
   viewport: "width=device-width,initial-scale=1",
 });
 
 z.setErrorMap(customErrorMap);
+
+export const CustomApp = ({ children }: { children: any }) => {
+  return (
+    <>
+      <Toaster />
+      {children}
+      <ScrollRestoration />
+      <Scripts />
+      <LiveReload />
+    </>
+  );
+};
 
 export default function App() {
   return (
@@ -36,10 +49,9 @@ export default function App() {
         <Links />
       </head>
       <body>
-        <Outlet />
-        <ScrollRestoration />
-        <Scripts />
-        <LiveReload />
+        <CustomApp>
+          <Outlet />
+        </CustomApp>
       </body>
     </html>
   );

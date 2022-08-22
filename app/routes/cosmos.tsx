@@ -33,7 +33,7 @@ function Cosmos() {
       fixtures,
       rendererConfig: {
         ...rendererConfig,
-        containerQuerySelector: ".cosmos-container",
+        containerQuerySelector: "body",
       },
     } as any);
   }, []);
