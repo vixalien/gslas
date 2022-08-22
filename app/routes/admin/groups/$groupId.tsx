@@ -12,18 +12,6 @@ import { supabase, Tables } from "~/lib/supabase";
 
 import { groupColumns, groupFields } from "~/structured/groups";
 
-const fields = [
-  "id",
-  "name",
-  "district",
-  "sector",
-  "cell",
-  "village",
-  "province",
-  "phone",
-  "email",
-  "created_at",
-] as const;
 
 type Group = Tables["group"]["Row"];
 
