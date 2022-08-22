@@ -25,6 +25,8 @@ import {
   getVillages,
 } from "~/lib/rwanda";
 import { supabase, Tables } from "~/lib/supabase";
+import { useTransition } from "@remix-run/react";
+import { GroupPage } from "./$groupId";
 
 type Group = Tables["group"]["Insert"];
 
@@ -48,6 +50,8 @@ const set =
 
 export default function Login() {
   const parsedData = useParsedActionData<Group>();
+  const transition = useTransition();
+
   const { errors, hasErrors, errorType } = parsedData;
 
   const [country, setCountry] = useState<string | undefined>(undefined);
@@ -83,6 +87,12 @@ export default function Login() {
   useEffect(() => {
     setVillages(getVillages(province, district, sector, cell) ?? undefined);
   }, [cell]);
+
+  if (transition.submission) {
+    return (
+      <GroupPage group={Object.fromEntries(transition.submission.formData)} />
+    );
+  }
 
   return (
     <Stack column style={{ maxWidth: 600 }} align="stretch">
