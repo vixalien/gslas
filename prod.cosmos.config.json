@@ -1,0 +1,9 @@
+{
+  "$schema": "http://json.schemastore.org/cosmos-config",
+  "staticPath": "public",
+  "watchDirs": [
+    "app"
+  ],
+  "userDepsFilePath": "app/cosmos.userdeps.js",
+  "experimentalRendererUrl": "http://gslas.vercel.app/cosmos"
+}
