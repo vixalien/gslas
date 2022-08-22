@@ -319,7 +319,7 @@ const Select = (
         }
       }}
     >
-      <input type="hidden" name={name} value={customDefault} />
+      <input type="hidden" name={name} defaultValue={selectedValue} />
       {label
         ? (
           <>
