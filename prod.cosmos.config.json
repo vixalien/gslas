@@ -5,5 +5,5 @@
     "app"
   ],
   "userDepsFilePath": "app/cosmos.userdeps.js",
-  "experimentalRendererUrl": "http://gslas.vercel.app/cosmos"
+  "experimentalRendererUrl": "https://gslas.vercel.app/cosmos"
 }
