@@ -59,7 +59,7 @@ export interface TableProps<T extends Row = Row> {
   children?: any;
 }
 
-const getValue = (column: Column, row: Row) => {
+export const getValue = (column: Column, row: Row) => {
   return column.getValue
     ? column.getValue(row)
     : column.accessor
