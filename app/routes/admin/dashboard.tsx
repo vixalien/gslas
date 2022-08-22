@@ -10,7 +10,7 @@ const Admin = () => {
   const { count } = useLoaderData<LoaderData>();
 
   return (
-    <>
+    <div style={{ maxWidth: 1300 }}>
       <Text tag="h2">Admin Dashboard</Text>
       <StatusCards
         keyProp="subtitle"
@@ -41,7 +41,7 @@ const Admin = () => {
           },
         ]}
       />
-    </>
+    </div>
   );
 };
 

@@ -2,6 +2,7 @@ import _ from "lodash";
 import { Fragment } from "react";
 import type { FormProps as RemixFormProps } from "@remix-run/react";
 import { Form as RemixForm, useTransition } from "@remix-run/react";
+import type { ZodIssue } from "zod";
 
 import type { CheckboxProps } from "~/components/atoms/checkbox";
 import Checkbox from "~/components/atoms/checkbox";
@@ -18,7 +19,6 @@ import Switch from "~/components/molecules/switch";
 import type { ButtonProps } from "~/components/molecules/button";
 import Button from "~/components/molecules/button";
 import type { ParsedData, ValidationError } from "~/lib/data";
-import type { ZodIssue } from "zod";
 
 export interface BaseSchemaItem {
   name: string;
@@ -82,6 +82,11 @@ const RenderItem = <Data extends {}>(
 ) => {
   const transition = useTransition();
 
+  const value =
+    (!!data?.hasValues ? data.values?.[props.name as keyof Data] : undefined) as
+      | string
+      | undefined;
+
   let error: ZodIssue | undefined = undefined;
   if (data?.hasErrors && data?.errorType && (data.errorType = "validation")) {
     error = (data.errors as ValidationError<keyof Data>["errors"])[
@@ -110,12 +115,18 @@ const RenderItem = <Data extends {}>(
 
   switch (props.component) {
     case "checkbox":
-      return <Checkbox {...getProps(props)} />;
+      return <Checkbox defaultChecked={!!value} {...getProps(props)} />;
     case "input":
-      return <Input error={error?.message} {...getProps<InputProps>(props)} />;
+      return (
+        <Input
+          error={error?.message}
+          defaultValue={value}
+          {...getProps<InputProps>(props)}
+        />
+      );
     case "radio-group":
       return (
-        <RadioGroup {...getProps(props, ["radios"])}>
+        <RadioGroup value={value} {...getProps(props, ["radios"])}>
           <Stack>
             {props.radios.map((radio) => {
               return (
@@ -128,12 +139,13 @@ const RenderItem = <Data extends {}>(
         </RadioGroup>
       );
     case "select":
-      return <Select error={error?.message} {...getProps(props)} />;
+      /// @ts-expect-error typings
+      return <Select defaultValue={value} error={error?.message} {...getProps(props)} />;
     case "switch":
-      return <Switch {...getProps(props)} />;
+      return <Switch active={value} {...getProps(props)} />;
     case "button":
       return (
-        <Button {...getProps(props, ["children", "submitting"])}>
+        <Button  defaultValue={value} {...getProps(props, ["children", "submitting"])}>
           {transition.state === "submitting" && props.submitting
             ? props.submitting
             : props.children}
