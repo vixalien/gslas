@@ -23,6 +23,7 @@ export interface Column {
   ellipsis?: boolean;
   expandable?: boolean;
   format?: (value: any) => any;
+  details?: boolean;
 }
 
 export interface Row extends Record<string, any> {
