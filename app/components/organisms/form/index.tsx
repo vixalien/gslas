@@ -19,6 +19,7 @@ import Switch from "~/components/molecules/switch";
 import type { ButtonProps } from "~/components/molecules/button";
 import Button from "~/components/molecules/button";
 import type { ParsedData, ValidationError } from "~/lib/data";
+import Spacer, { SpacerProps } from "~/components/atoms/spacer";
 
 export interface BaseSchemaItem {
   name: string;
@@ -57,9 +58,13 @@ export type ButtonSchemaItem =
     submitting?: any;
   };
 
+export type SpacerSchemaItem = Pick<BaseSchemaItem, "name"> & SpacerProps & {
+  component: "spacer";
+};
+
 export type SchemaSchemaItem =
   & Omit<BaseSchemaItem, "label" | "required" | "disabled">
-  & StackProps
+  & Omit<StackProps, "children">
   & {
     component: "schema";
     schema: FormSchemaItem[];
@@ -67,13 +72,14 @@ export type SchemaSchemaItem =
   };
 
 export type FormSchemaItem =
+  | SchemaSchemaItem
   | InputSchemaItem
   | SelectSchemaItem
   | CheckboxSchemaItem
   | RadioGroupSchemaItem
   | SwitchSchemaItem
-  | SchemaSchemaItem
-  | ButtonSchemaItem;
+  | ButtonSchemaItem
+  | SpacerSchemaItem;
 
 const RenderItem = <Data extends {}>(
   { data, ...props }: FormSchemaItem & {
@@ -139,18 +145,29 @@ const RenderItem = <Data extends {}>(
         </RadioGroup>
       );
     case "select":
-      /// @ts-expect-error typings
-      return <Select defaultValue={value} error={error?.message} {...getProps(props)} />;
+      return (
+        /// @ts-expect-error typings
+        <Select
+          defaultValue={value}
+          error={error?.message}
+          {...getProps(props)}
+        />
+      );
     case "switch":
       return <Switch active={value} {...getProps(props)} />;
     case "button":
       return (
-        <Button  defaultValue={value} {...getProps(props, ["children", "submitting"])}>
+        <Button
+          defaultValue={value}
+          {...getProps(props, ["children", "submitting"])}
+        >
           {transition.state === "submitting" && props.submitting
             ? props.submitting
             : props.children}
         </Button>
       );
+    case "spacer":
+      return <Spacer {...getProps(props)} />;
     case "schema":
       return <SchemaItem data={data} {...getProps(props)} />;
   }
