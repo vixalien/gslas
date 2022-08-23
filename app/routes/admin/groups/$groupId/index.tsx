@@ -6,13 +6,6 @@ import Spacer from "~/components/atoms/spacer";
 import Stack from "~/components/atoms/stack";
 import Button from "~/components/molecules/button";
 import { Keyset } from "~/components/molecules/description";
-import {
-  Column,
-  getKey,
-  getValue,
-  KeyColumn,
-  Row,
-} from "~/components/organisms/table";
 
 import { supabase, Tables } from "~/lib/supabase";
 
@@ -28,7 +21,6 @@ export const GroupPage = ({ group }: { group: Group }) => {
       <Keyset
         columns={groupColumns}
         row={group}
-        keyColumn={(data) => data.id?.toString() ?? data.name}
       />
       <Spacer />
       <Stack row gap={12}>

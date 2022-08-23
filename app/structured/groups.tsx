@@ -18,6 +18,7 @@ import {
 } from "~/lib/rwanda";
 import { capitalize } from "written";
 import Note from "~/components/molecules/note";
+import { Link } from "@remix-run/react";
 
 export const groupColumns: Column[] = [
   {
@@ -28,6 +29,16 @@ export const groupColumns: Column[] = [
   {
     header: "Group name",
     accessor: "name",
+    format: (name, group) => {
+      return (
+        <Link
+          className="text text-link"
+          to={`/admin/groups/${group.id}`}
+        >
+          {name}
+        </Link>
+      );
+    },
   },
   {
     header: "Phone",
@@ -65,37 +76,6 @@ export const groupColumns: Column[] = [
     },
     numeral: true,
   },
-  {
-    header: "Links",
-    key: "links",
-    details: false,
-    getValue(group) {
-      const link = `/admin/groups/${group.id}`;
-
-      return (
-        <Stack row>
-          <Button prefix={<Icons.Show />} size="small" to={link}>View</Button>
-          <Button
-            prefix={<Icons.Edit />}
-            size="small"
-            variant="inline"
-            to={`${link}/edit`}
-          >
-            Edit
-          </Button>
-          <Button
-            prefix={<Icons.Delete />}
-            size="small"
-            color="error"
-            variant="inline"
-            to={`${link}/delete`}
-          >
-            Delete
-          </Button>
-        </Stack>
-      );
-    },
-  },
 ];
 
 export const groupFields = [
@@ -109,6 +89,7 @@ export const groupFields = [
   "phone",
   "email",
   "created_at",
+  "country"
 ] as const;
 
 const getOptions = (data?: string[]): ListOption[] | undefined => {
@@ -215,7 +196,7 @@ export const EditGroup = <Data extends {}>(
           },
           {
             component: "spacer",
-            name: "button-spacer",
+            name: "address-spacer",
             block: 0.5,
           },
           {

@@ -530,14 +530,17 @@ export const Group = (
   return (
     <div>
       {title ? <Menu.Title>{title}</Menu.Title> : null}
-      {options.map((option, index) => (
-        <OptionOrDivider
-          key={index}
-          option={option}
-          defaultValue={defaultValue}
-          onToggle={onToggle}
-        />
-      ))}
+      {options.map((option, index) => {
+        const isdivider = isDivider(option);
+        return (
+          <OptionOrDivider
+            key={isdivider ? index : option.value ?? index}
+            option={option}
+            defaultValue={defaultValue}
+            onToggle={onToggle}
+          />
+        );
+      })}
     </div>
   );
 };
