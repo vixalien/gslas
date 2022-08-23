@@ -497,6 +497,11 @@ const Option = ({ value, text, selected, disabled, onToggle }: OptionProps) => {
       role="option"
       disabled={disabled}
       onClick={() => onToggle?.(value, !selected)}
+      onKeyDown={(e: any) => {
+        if (e.code === "Enter" || e.key === " ") {
+          onToggle?.(value, !selected);
+        }
+      }}
       prefix={selected ? <Icons.TickInline /> : null}
     >
       {text}
