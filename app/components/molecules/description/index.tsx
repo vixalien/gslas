@@ -1,7 +1,7 @@
 import cn from "classnames";
 import Icons from "~/components/atoms/icons";
 import Stack from "~/components/atoms/stack";
-import { Row, Column, KeyColumn, getKey, getValue } from "~/components/organisms/table";
+import { Row, Column, getValue } from "~/components/organisms/table";
 import Tooltip from "../tooltip";
 
 export interface DescriptionProps {
@@ -32,10 +32,9 @@ const Description = ({ title, children, tooltip }: DescriptionProps) => {
 export default Description;
 
 export const Keyset = <T extends Row>(
-  { columns, row, keyColumn }: {
+  { columns, row }: {
     columns: Column[];
     row: T;
-    keyColumn?: KeyColumn<T>;
   },
 ) => {
   return (
@@ -45,7 +44,7 @@ export const Keyset = <T extends Row>(
         .map((column, index) => {
           return (
             <Description
-              key={getKey(keyColumn, row) ?? index}
+              key={column.key ?? column.header ?? index}
               title={column.header || "Data"}
             >
               {getValue(column, row)}
