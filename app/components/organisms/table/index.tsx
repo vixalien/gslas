@@ -10,7 +10,7 @@ import { clone } from "~/lib/clone";
 
 type SortFunction = (a: Row, b: Row, sort: "asc" | "desc") => number;
 
-export interface Column {
+export interface Column<T extends Row = Row> {
   accessor?: string;
   key?: string;
   header?: string;
@@ -18,11 +18,11 @@ export interface Column {
   align?: "center" | "left" | "right";
   columnClassName?: string;
   fixedWidth?: number;
-  getValue?: (row: any) => any;
+  getValue?: (row: T) => any;
   sort?: boolean | SortFunction;
   ellipsis?: boolean;
   expandable?: boolean;
-  format?: (value: any) => any;
+  format?: (value: any, row: T) => any;
   details?: boolean;
 }
 
@@ -43,7 +43,7 @@ export type FilterFunction<T extends Row> = (rows: T[]) => T[];
 
 export interface TableProps<T extends Row = Row> {
   caption?: string;
-  columns: Column[];
+  columns: Column<T>[];
   rows?: T[];
   placeholder?: boolean;
   empty?: any;
@@ -71,7 +71,7 @@ export const getKey = <T extends Row>(keyColumn?: KeyColumn<T>, row?: T) => {
   return row[keyColumn];
 };
 
-export const getValue = (column: Column, row: Row) => {
+export const getValue = <T extends Row>(column: Column<T>, row: T) => {
   return column.getValue
     ? column.getValue(row)
     : column.accessor
@@ -82,8 +82,8 @@ export const getValue = (column: Column, row: Row) => {
 interface RowProps<T extends Row = Row>
   extends TdHTMLAttributes<HTMLTableCellElement> {
   canExpand?: boolean;
-  columns: Column[];
-  row: Row;
+  columns: Column<T>[];
+  row: T;
   trClassName?: string;
   selectable?: boolean;
   selected?: boolean;
@@ -93,7 +93,7 @@ interface RowProps<T extends Row = Row>
   rowActions?: RowActions<T>;
 }
 
-const TableRow = <T extends Row = Row>(
+const TableRow = <T extends Row>(
   {
     canExpand,
     columns,
@@ -118,7 +118,7 @@ const TableRow = <T extends Row = Row>(
     >
       {selectable
         ? (
-          <td className="box-cell">
+          <td className="box-cell" key="select-column">
             <Container align="center">
               {!selectDisabled
                 ? <Checkbox checked={selected} onChange={onToggleSelect} />
@@ -129,7 +129,7 @@ const TableRow = <T extends Row = Row>(
         : null}
       {columns.map((column, index) => {
         let value = getValue(column, row);
-        value = column.format ? column.format(value) : value;
+        value = column.format ? column.format(value, row) : value;
 
         return (
           <>
@@ -169,14 +169,14 @@ const TableRow = <T extends Row = Row>(
   );
 };
 
-const getSortedRows = (
+const getSortedRows = <T extends Row>(
   sort: "asc" | "desc" | null,
-  rows: Row[],
-  column: Column | null,
+  rows: T[],
+  column: Column<T> | null,
 ) => {
   if (!column) return rows;
 
-  const sortFn = (aRow: Row, bRow: Row) => {
+  const sortFn = (aRow: T, bRow: T) => {
     const a = getValue(column, aRow), b = getValue(column, bRow);
     if (!a || !b) return 0;
     let ret = a > b ? 1 : -1;
@@ -186,7 +186,7 @@ const getSortedRows = (
 
   return sort === null ? rows : clone(rows).sort(
     typeof column.sort === "function"
-      ? (a: Row, b: Row) => (column.sort as SortFunction)(a, b, sort!)
+      ? (a: T, b: T) => (column.sort as SortFunction)(a, b, sort!)
       : sortFn,
   );
 };
@@ -258,14 +258,14 @@ const Table = <T extends Row>(
 ) => {
   const [sortedRows, setSortedRows] = useState(rows);
   const [sortState, setSortState] = useState<{
-    column: Column | null;
+    column: Column<T> | null;
     sort: "asc" | "desc" | null;
   }>({
     column: null,
     sort: null,
   });
 
-  const sort = (column: Column) => {
+  const sort = (column: Column<T>) => {
     if (!rows) return;
     let newSort: "asc" | "desc" | null;
     if (column === sortState.column) {
@@ -296,15 +296,15 @@ const Table = <T extends Row>(
   }[]>([]);
 
   const getRowData = (
-    columns: Column[],
-    row: Row,
+    columns: Column<T>[],
+    row: T,
   ): [false] | [
     true,
     {
       expandedIndex: number;
       expandedRow: { prop: string | undefined; value: any };
       index: number;
-      column: Column;
+      column: Column<T>;
     },
   ] => {
     const column = columns.find((column) => column.expandable === true);
@@ -332,7 +332,7 @@ const Table = <T extends Row>(
     }];
   };
 
-  const toggleExpandRow = (columns: Column[], row: Row) => {
+  const toggleExpandRow = (columns: Column<T>[], row: T) => {
     const [canExpand, props] = getRowData(columns, row);
     if (!canExpand) return;
     const { expandedIndex, expandedRow } = props;
@@ -527,7 +527,7 @@ const Table = <T extends Row>(
                       if (isExpanded && row.subRows && row.subRows.length > 0) {
                         sortedRows = getSortedRows(
                           sortState.sort,
-                          row.subRows,
+                          row.subRows as T[],
                           sortState.column,
                         );
                       } else {
