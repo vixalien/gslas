@@ -1,4 +1,4 @@
-import { ChangeEvent, useEffect, useState } from "react";
+import { ChangeEvent, useEffect, useMemo, useState } from "react";
 
 import Icons from "~/components/atoms/icons";
 import Spacer from "~/components/atoms/spacer";
@@ -19,6 +19,9 @@ import {
 import { capitalize } from "written";
 import Note from "~/components/molecules/note";
 import { Link } from "@remix-run/react";
+
+import { Tables } from "~/lib/supabase";
+import { flushSync } from "react-dom";
 
 export const groupColumns: Column[] = [
   {
@@ -89,7 +92,7 @@ export const groupFields = [
   "phone",
   "email",
   "created_at",
-  "country"
+  "country",
 ] as const;
 
 const getOptions = (data?: string[]): ListOption[] | undefined => {
@@ -102,54 +105,55 @@ const getOptions = (data?: string[]): ListOption[] | undefined => {
   });
 };
 
-const set =
-  (fn: (val: string | undefined) => void) =>
-  (e: ChangeEvent<HTMLInputElement> | string | undefined) => {
-    if (typeof e === "undefined") return fn(undefined);
-    if (typeof e === "string") return fn(e);
-    if (typeof e === "object") return fn(e.currentTarget.value);
+const getAllData = (
+  data2: {
+    country?: string;
+    province?: string;
+    district?: string;
+    sector?: string;
+    cell?: string;
+  },
+) => {
+  const { country, province, district, sector, cell } = data2;
+  return {
+    provinces: country?.trim().toLowerCase() === "rwanda"
+      ? getProvinces()
+      : undefined,
+    districts: getDistricts(province) ?? undefined,
+    sectors: getSectors(province, district) ?? undefined,
+    cells: getCells(province, district, sector) ?? undefined,
+    villages: getVillages(province, district, sector, cell) ?? undefined,
   };
+};
 
-export const EditGroup = <Data extends {}>(
+export const EditGroup = (
   { data, button = "Create Group", submitting = "Creating Group..." }: {
-    data: ParsedData<Data>;
+    data: ParsedData<Tables["group"]["Row"]>;
     button?: string;
     submitting?: string;
   },
 ) => {
-  const [country, setCountry] = useState<string | undefined>(undefined);
-  const [province, setProvince] = useState<string | undefined>(undefined);
-  const [district, setDistrict] = useState<string | undefined>(undefined);
-  const [sector, setSector] = useState<string | undefined>(undefined);
-  const [cell, setCell] = useState<string | undefined>(undefined);
+  const [values, setValues] = useState(data.values);
+  const [options, setOptions] = useState(getAllData(data.values));
 
-  const [provinces, setProvinces] = useState<string[] | undefined>(undefined);
-  const [districts, setDistricts] = useState<string[] | undefined>(undefined);
-  const [sectors, setSectors] = useState<string[] | undefined>(undefined);
-  const [cells, setCells] = useState<string[] | undefined>(undefined);
-  const [villages, setVillages] = useState<string[] | undefined>(undefined);
-
-  useEffect(() => {
-    setProvinces(
-      country?.trim().toLowerCase() === "rwanda" ? getProvinces() : undefined,
-    );
-  }, [country]);
-
-  useEffect(() => {
-    setDistricts(getDistricts(province) ?? undefined);
-  }, [province]);
-
-  useEffect(() => {
-    setSectors(getSectors(province, district) ?? undefined);
-  }, [district]);
-
-  useEffect(() => {
-    setCells(getCells(province, district, sector) ?? undefined);
-  }, [sector]);
-
-  useEffect(() => {
-    setVillages(getVillages(province, district, sector, cell) ?? undefined);
-  }, [cell]);
+  const update =
+    (prop: "country" | "province" | "district" | "sector" | "cell") =>
+    (e: ChangeEvent<HTMLInputElement> | string | undefined) => {
+      const value = typeof e === "string"
+        ? e
+        : typeof e === "object"
+        ? e.currentTarget.value
+        : undefined;
+      const newValues = {
+        ...values,
+        [prop]: value,
+      };
+      const options = getAllData(newValues);
+      flushSync(() => {
+        setValues(newValues);
+        setOptions(options);
+      });
+    };
 
   return (
     <>
@@ -214,17 +218,16 @@ export const EditGroup = <Data extends {}>(
                 label: "Country",
                 required: true,
                 datalist: ["Rwanda"],
-                onChange: set((value) => {
-                  setCountry(value);
-                }),
+
+                onChange: update("country"),
               },
               {
-                component: provinces ? "select" : "input",
+                component: options.provinces ? "select" : "input",
                 name: "province",
                 label: "Province",
                 required: true,
-                options: getOptions(provinces),
-                onChange: set(setProvince),
+                options: getOptions(options.provinces),
+                onChange: update("province"),
               },
             ],
           },
@@ -238,20 +241,20 @@ export const EditGroup = <Data extends {}>(
             },
             schema: [
               {
-                component: districts ? "select" : "input",
+                component: options.districts ? "select" : "input",
                 name: "district",
                 label: "District",
                 required: true,
-                options: getOptions(districts),
-                onChange: set(setDistrict),
+                options: getOptions(options.districts),
+                onChange: update("district"),
               },
               {
-                component: sectors ? "select" : "input",
+                component: options.sectors ? "select" : "input",
                 name: "sector",
                 label: "Sector",
                 required: true,
-                options: getOptions(sectors),
-                onChange: set(setSector),
+                options: getOptions(options.sectors),
+                onChange: update("sector"),
               },
             ],
           },
@@ -265,19 +268,19 @@ export const EditGroup = <Data extends {}>(
             },
             schema: [
               {
-                component: cells ? "select" : "input",
+                component: options.cells ? "select" : "input",
                 name: "cell",
                 label: "Cell",
                 required: true,
-                options: getOptions(cells),
-                onChange: set(setCell),
+                options: getOptions(options.cells),
+                onChange: update("cell"),
               },
               {
-                component: villages ? "select" : "input",
+                component: options.villages ? "select" : "input",
                 name: "village",
                 label: "Village",
                 required: true,
-                options: getOptions(villages),
+                options: getOptions(options.villages),
               },
             ],
           },
