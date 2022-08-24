@@ -15,7 +15,10 @@ import micronsStyle from "~/../public/css/microns.css";
 
 import { customErrorMap } from "./lib/zod";
 
-import { name } from "~/constants/app.json"
+import { name } from "~/constants/app.json";
+import Description from "./components/molecules/description";
+import Note from "./components/molecules/note";
+import Spacer from "./components/atoms/spacer";
 
 export function links() {
   return [
@@ -55,6 +58,59 @@ export default function App() {
         <CustomApp>
           <Outlet />
         </CustomApp>
+      </body>
+    </html>
+  );
+}
+
+export function ErrorBoundary({ error, ...data }: any) {
+  console.error(error);
+  return (
+    <html>
+      <head>
+        <title>Oh no!</title>
+        <Meta />
+        <Links />
+      </head>
+      <body
+        style={{
+          maxWidth: 600,
+          margin: "30px auto",
+          wordWrap: "break-word",
+        }}
+      >
+        <h1>Application Error!</h1>
+        <Spacer />
+        <Note variant="contrast" type="success">
+          The error has been reported and will be fixed as soon as possible.
+        </Note>
+        <Spacer />
+        {error instanceof Error
+          ? (
+            <>
+              <Description title="Error name">
+                {error.name}
+              </Description>
+              <Description title="Error message">
+                {error.message}
+              </Description>
+              {error.stack
+                ? (
+                  <Description title="Error stack">
+                    {error.stack}
+                  </Description>
+                )
+                : null}
+            </>
+          )
+          : (
+            <>
+              <Description title="Error message">
+                {error}
+              </Description>
+            </>
+          )}
+        <Scripts />
       </body>
     </html>
   );
