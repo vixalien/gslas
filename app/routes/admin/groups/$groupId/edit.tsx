@@ -24,6 +24,7 @@ type Group = Tables["group"]["Update"];
 
 const GroupView = () => {
   const loaderData = useParsedLoaderData<Group>();
+  const actionData = useParsedActionData<Group>();
 
   const transition = useTransition();
 
@@ -42,7 +43,7 @@ const GroupView = () => {
     <Stack column style={{ maxWidth: 600 }} align="stretch">
       <h1>Edit Group</h1>
       <EditGroup
-        data={loaderData}
+        data={actionData.hasErrors ? actionData : loaderData}
         button="Update Group"
         submitting="Updating Group..."
       />
