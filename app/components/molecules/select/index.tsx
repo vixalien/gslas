@@ -326,6 +326,8 @@ const Select = (
       style={{ width }}
     >
       <input
+        type="hidden"
+        onLoad={(e) => e.currentTarget.type = "text"}
         name={name}
         defaultValue={selectedValue}
         required={required ?? undefined}
@@ -342,8 +344,37 @@ const Select = (
         )
         : null}
 
+      <noscript>
+        {children
+          ? children
+          : managedGroups
+          ? (
+            <select className="select select-input input">
+              {managedGroups?.map((group) => {
+                return (
+                  <optgroup label={group.title}>
+                    {(group.options
+                      .filter((option) => !isDivider(option)) as OptionProps[])
+                      .map((option) => {
+                        return (
+                          <option
+                            value={option.value}
+                            selected={option.value === selectedValue}
+                          >
+                            {option.text}
+                          </option>
+                        );
+                      })}
+                  </optgroup>
+                );
+              })}
+            </select>
+          )
+          : null}
+      </noscript>
+
       <div
-        className={cn("input select-input", {
+        className={cn("input select-input iff-javascript-enabled", {
           disabled,
           valid,
           error: customError,

@@ -53,6 +53,9 @@ export default function App() {
       <head>
         <Meta />
         <Links />
+        <noscript>
+          <style>{`.iff-javascript-enabled{display:none;}`}</style>
+        </noscript>
       </head>
       <body>
         <CustomApp>
