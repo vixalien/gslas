@@ -6,7 +6,7 @@ import {
 } from "@remix-run/node";
 import { useTransition } from "@remix-run/react";
 import { z } from "zod";
-import { capitalize } from "written";
+import { capitalize, parseNumber } from "written";
 
 import {
   getFormObject,
@@ -24,25 +24,28 @@ type Group = Tables["group"]["Update"];
 
 const GroupView = () => {
   const loaderData = useParsedLoaderData<Group>();
-  const actionData = useParsedActionData<Group>();
 
   const transition = useTransition();
 
   if (transition.submission) {
     return (
       <GroupPage
-        group={Object.fromEntries(transition.submission.formData) as any}
+        group={{
+          ...loaderData.values,
+          ...Object.fromEntries(transition.submission.formData) as any,
+        }}
       />
     );
   }
 
-  console.log("loaderData", loaderData);
-  console.log("actionData", actionData);
-
   return (
     <Stack column style={{ maxWidth: 600 }} align="stretch">
       <h1>Edit Group</h1>
-      <EditGroup data={actionData.hasValues ? actionData : loaderData} />
+      <EditGroup
+        data={loaderData}
+        button="Update Group"
+        submitting="Updating Group..."
+      />
     </Stack>
   );
 };
@@ -51,18 +54,23 @@ export default GroupView;
 
 export const loader: LoaderFunction = async ({ params }) => {
   const id = params.groupId;
-  const { data, error } = await supabase
-    .from("group")
-    .select(groupFields.join(","))
-    .eq("id", id);
-  if (error) throw error;
-  const group = data[0];
-  if (!group) {
-    throw new Response("Not Found", {
-      status: 404,
-    });
+  try {
+    const { data, error } = await supabase
+      .from("group")
+      .select(groupFields.join(","))
+      .eq("id", id);
+
+    if (error) throw error;
+    const group = data[0];
+    if (!group) {
+      throw new Response("Not Found", {
+        status: 404,
+      });
+    }
+    return { values: group };
+  } catch (error) {
+    throw error;
   }
-  return { values: group };
 };
 
 const groupSchema = z.object({
@@ -77,14 +85,19 @@ const groupSchema = z.object({
   village: z.string().trim().min(1).transform(capitalize),
 });
 
-export const action: ActionFunction = async ({ request }) => {
+export const action: ActionFunction = async ({ request, params }) => {
+  if (!params.groupId) throw new Response("Not Found", { status: 404 });
+
+  const id = parseNumber(params.groupId);
   const values = await getFormObject(request);
 
   try {
     const group = groupSchema.parse(values);
     const { data, error } = await supabase
       .from<Group>("group")
-      .insert([group]);
+      .update(group)
+      .match({ id });
+
     if (error) throw error;
     return redirect(`/admin/groups/${data[0].id!}`);
   } catch (errors) {
