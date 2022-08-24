@@ -70,8 +70,23 @@ const Groups = () => {
         rowActions={(group) => {
           return (
             <Menu.Menu>
-              <Menu.Item to={`/admin/groups/${group.id}`}>
+              <Menu.Item
+                to={`/admin/groups/${group.id}`}
+                prefix={<Icons.Show />}
+              >
                 View
+              </Menu.Item>
+              <Menu.Item
+                to={`/admin/groups/${group.id}/edit`}
+                prefix={<Icons.Edit />}
+              >
+                Edit
+              </Menu.Item>
+              <Menu.Item
+                to={`/admin/groups/${group.id}/delete`}
+                prefix={<Icons.Delete />}
+              >
+                Delete
               </Menu.Item>
             </Menu.Menu>
           );
