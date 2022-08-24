@@ -46,6 +46,7 @@ export interface SelectProps {
   size?: "small" | "large" | "medium";
   width?: number | string;
   name?: string;
+  required?: boolean;
 }
 
 export interface MultiSelectProps extends SelectProps {
@@ -135,11 +136,16 @@ const Select = (
     ref,
     width,
     name,
+    required,
   }: SingleOrMultiSelectProps,
 ) => {
   const [visible, setVisible] = useState(false);
   const [customDefault, setCustomDefault] = useState(defaultValue);
   const [clearVisible, setClearVisible] = useState(false);
+  const [customError, setError] = useState(error);
+
+  useEffect(() => setError(error), [error]);
+
   const inputRef = useRef<HTMLDivElement | null>(null);
   const selectRef = useRef<HTMLDivElement | null>(null);
 
@@ -317,8 +323,16 @@ const Select = (
           fn(e.code === "ArrowDown");
         }
       }}
+      style={{ width }}
     >
-      <input type="hidden" name={name} defaultValue={selectedValue} />
+      <input
+        name={name}
+        defaultValue={selectedValue}
+        required={required ?? undefined}
+        style={{ display: "none" }}
+        onInvalid={(e) => setError(e.currentTarget.validationMessage)}
+      />
+
       {label
         ? (
           <>
@@ -332,7 +346,7 @@ const Select = (
         className={cn("input select-input", {
           disabled,
           valid,
-          error,
+          error: customError,
         }, selectSize === "medium" ? undefined : selectSize)}
         tabIndex={0}
         ref={(e) => {
@@ -342,9 +356,7 @@ const Select = (
         }}
         data-show={visible ? true : undefined}
         aria-disabled={disabled}
-        {...(disabled ? {} : getReferenceProps({
-          style: { width },
-        }))}
+        {...(disabled ? {} : getReferenceProps())}
       >
         {prefix
           ? (
@@ -363,7 +375,7 @@ const Select = (
         </div>
 
         <div className="suffix">
-          {error ? <Icons.Warn /> : null}
+          {customError ? <Icons.Warn /> : null}
           {valid ? <Icons.Pass /> : null}
           {clearable
             ? (
@@ -385,11 +397,11 @@ const Select = (
         </div>
       </div>
 
-      {typeof error === "string"
+      {typeof customError === "string"
         ? (
           <>
             <Spacer y={.25} />
-            <ErrorComponent>{error}</ErrorComponent>
+            <ErrorComponent>{customError}</ErrorComponent>
           </>
         )
         : null}
