@@ -44,6 +44,14 @@ export const groupColumns: Column[] = [
     },
   },
   {
+    header: "Country",
+    accessor: "country",
+  },
+  {
+    header: "Province",
+    accessor: "province",
+  },
+  {
     header: "Phone",
     accessor: "phone",
   },
@@ -134,7 +142,14 @@ export const EditGroup = (
   },
 ) => {
   const [values, setValues] = useState(data.values);
-  const [options, setOptions] = useState(getAllData(data.values));
+  const [options, setOptions] = useState<ReturnType<typeof getAllData>>(
+    {} as any,
+  );
+
+  // only run this when JavaScript is enabled
+  useEffect(() => {
+    setOptions(getAllData(data.values));
+  }, []);
 
   const update =
     (prop: "country" | "province" | "district" | "sector" | "cell") =>
