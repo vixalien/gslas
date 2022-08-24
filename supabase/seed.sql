@@ -15,11 +15,11 @@ VALUES (
     'Dukore Kigeme',
     'kigeme@gmail.com',
     '0788666655',
-    'Kigali',
+    'South',
     'Rwanda',
     'Nyamagabe',
     'Kitabi',
-    'Mukungi',
+    'Mukungu',
     'Uwicurangiro',
     '2022-08-22 16:01:17.118745 +00',
     '2022-08-22 16:01:17.118745 +00'
