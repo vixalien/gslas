@@ -213,13 +213,14 @@ const Select = (
 
     if (ismulti) {
       onChange?.(selectedValues);
+      setCustomDefault(undefined);
     } else {
+      setCustomDefault(value);
       onChange?.(value, selected);
       !disableAutoClose && setVisible(false);
     }
 
     setGroups(tempGroups);
-    setCustomDefault(undefined);
 
     if (!ismulti && value) {
       setClearVisible(true);
@@ -244,7 +245,7 @@ const Select = (
     const groups = getInitialGroups();
     setGroups(groups);
     setSelectedValue(getTextForOption(defaultValue, groups));
-  }, [JSON.stringify(options), JSON.stringify(groups), defaultValue],);
+  }, [JSON.stringify(options), JSON.stringify(groups), defaultValue]);
 
   if (!managedGroups && !children) {
     throw new Error(
@@ -346,11 +347,12 @@ const Select = (
         : null}
 
       <noscript>
-        {children
-          ? children
-          : managedGroups
+        {children ? children : managedGroups
           ? (
-            <select className="select select-input input">
+            <select
+              className="select select-input input"
+              defaultValue={selectedValue}
+            >
               {managedGroups?.map((group) => {
                 return (
                   <optgroup label={group.title}>
@@ -360,7 +362,6 @@ const Select = (
                         return (
                           <option
                             value={option.value}
-                            selected={option.value === selectedValue}
                           >
                             {option.text}
                           </option>
