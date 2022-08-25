@@ -97,7 +97,6 @@ export const action: ActionFunction = async ({ request }) => {
 
   try {
     const data = memberSchema.parse(values);
-    console.log("data", data);
     return json({ values });
   } catch (errors) {
     return json({ errors: normalizeErrors<keyof ILogin>(errors), values });

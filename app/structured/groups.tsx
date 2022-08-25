@@ -171,8 +171,6 @@ export const EditGroup = (
         setValues(newValues);
         setOptions(options);
       });
-      console.log("values", newValues);
-      console.log("options", options);
     };
 
   const editingSchema: FormSchemaItem[] = [
