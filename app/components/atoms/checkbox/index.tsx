@@ -76,7 +76,7 @@ const Checkbox = (
         className="checkbox-box"
         align="center"
         gap={0.25}
-        aria-disabled={disabled ?? undefined}
+        aria-disabled={disabled || undefined}
       >
         <input
           className={cn("checkbox mu", className, {
@@ -84,7 +84,7 @@ const Checkbox = (
             checked: managedChecked,
           })}
           type="checkbox"
-          disabled={disabled}
+          disabled={disabled || undefined}
           checked={managedChecked === "indeterminate" ? false : managedChecked}
           onChange={onChange || (() => {
             toggle();
