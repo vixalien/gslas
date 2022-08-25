@@ -29,10 +29,14 @@ const GroupView = () => {
   const transition = useTransition();
 
   if (transition.submission) {
+    console.table({
+      ...(actionData.hasValues ? actionData.values : loaderData.values),
+      ...Object.fromEntries(transition.submission.formData) as any,
+    });
     return (
       <GroupPage
         group={{
-          ...loaderData.values,
+          ...(actionData.hasValues ? actionData.values : loaderData.values),
           ...Object.fromEntries(transition.submission.formData) as any,
         }}
       />
@@ -46,6 +50,7 @@ const GroupView = () => {
         data={actionData.hasErrors ? actionData : loaderData}
         button="Update Group"
         submitting="Updating Group..."
+        editing={true}
       />
     </Stack>
   );
@@ -58,7 +63,9 @@ export const loader: LoaderFunction = async ({ params }) => {
   try {
     const { data, error } = await supabase
       .from("group")
-      .select(groupFields.join(","))
+      .select(
+        "id,name,phone,email,country,province,district,sector,cell,village,terminated",
+      )
       .eq("id", id);
 
     if (error) throw error;
@@ -84,6 +91,7 @@ const groupSchema = z.object({
   sector: z.string().trim().min(1).transform(capitalize),
   cell: z.string().trim().min(1).transform(capitalize),
   village: z.string().trim().min(1).transform(capitalize),
+  terminated: z.preprocess((val) => !!val, z.boolean()).default(false),
 });
 
 export const action: ActionFunction = async ({ request, params }) => {
