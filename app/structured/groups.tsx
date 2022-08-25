@@ -6,7 +6,7 @@ import Stack from "~/components/atoms/stack";
 import Button from "~/components/molecules/button";
 import { ListOption } from "~/components/molecules/select";
 import { Column } from "~/components/organisms/table";
-import Form from "~/components/organisms/form";
+import Form, { FormSchemaItem } from "~/components/organisms/form";
 
 import { ParsedData } from "~/lib/data";
 import {
@@ -44,20 +44,20 @@ export const groupColumns: Column[] = [
     },
   },
   {
-    header: "Country",
-    accessor: "country",
-  },
-  {
-    header: "Province",
-    accessor: "province",
-  },
-  {
     header: "Phone",
     accessor: "phone",
   },
   {
     header: "Email",
     accessor: "email",
+  },
+  {
+    header: "Province",
+    accessor: "province",
+  },
+  {
+    header: "Country",
+    accessor: "country",
   },
   {
     header: "District",
@@ -101,6 +101,7 @@ export const groupFields = [
   "email",
   "created_at",
   "country",
+  "terminated",
 ] as const;
 
 const getOptions = (data?: string[]): ListOption[] | undefined => {
@@ -135,11 +136,13 @@ const getAllData = (
 };
 
 export const EditGroup = (
-  { data, button = "Create Group", submitting = "Creating Group..." }: {
-    data: ParsedData<Tables["group"]["Row"]>;
-    button?: string;
-    submitting?: string;
-  },
+  { data, button = "Create Group", submitting = "Creating Group...", editing }:
+    {
+      data: ParsedData<Tables["group"]["Row"]>;
+      button?: string;
+      submitting?: string;
+      editing?: boolean;
+    },
 ) => {
   const [values, setValues] = useState(data.values);
   const [options, setOptions] = useState<ReturnType<typeof getAllData>>(
@@ -168,13 +171,24 @@ export const EditGroup = (
         setValues(newValues);
         setOptions(options);
       });
+      console.log("values", newValues);
+      console.log("options", options);
     };
+
+  const editingSchema: FormSchemaItem[] = [
+    {
+      component: "toggle",
+      label: "Deactivated",
+      name: "terminated",
+    },
+  ];
 
   return (
     <>
       {data.hasErrors
         ? (
           <>
+            {console.log("invalid data", data.errors)}
             <Note type="error">
               {data.errorType === "validation"
                 ? "The data you provided is invalid. Please double check and try again."
@@ -299,6 +313,7 @@ export const EditGroup = (
               },
             ],
           },
+          ...(editing ? editingSchema : []),
           {
             component: "spacer",
             name: "button-spacer",
