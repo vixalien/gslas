@@ -235,6 +235,7 @@ const Select = (
     getGroups({ options, groups, defaultValue, onToggle: onOptionToggle });
 
   const [managedGroups, setGroups] = useState(getInitialGroups());
+
   const [selectedValue, setSelectedValue] = useState(
     getTextForOption(defaultValue, managedGroups),
   );
@@ -243,7 +244,7 @@ const Select = (
     const groups = getInitialGroups();
     setGroups(groups);
     setSelectedValue(getTextForOption(defaultValue, groups));
-  }, [options?.toString(), groups?.toString(), defaultValue]);
+  }, [JSON.stringify(options), JSON.stringify(groups), defaultValue],);
 
   if (!managedGroups && !children) {
     throw new Error(
