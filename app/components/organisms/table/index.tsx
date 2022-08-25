@@ -22,8 +22,9 @@ export interface Column<T extends Row = Row> {
   sort?: boolean | SortFunction;
   ellipsis?: boolean;
   expandable?: boolean;
-  format?: (value: any, row: T) => any;
+  format?: (value: any, row: T, details: boolean) => any;
   details?: boolean;
+  table?: boolean;
 }
 
 export interface Row extends Record<string, any> {
@@ -127,31 +128,33 @@ const TableRow = <T extends Row>(
           </td>
         )
         : null}
-      {columns.map((column, index) => {
-        let value = getValue(column, row);
-        value = column.format ? column.format(value, row) : value;
+      {columns
+        .filter((col) => col.table !== false)
+        .map((column, index) => {
+          let value = getValue(column, row);
+          value = column.format ? column.format(value, row, false) : value;
 
-        return (
-          <>
-            <td
-              className={cn(className, column.columnClassName, {
-                ellipsis: column.ellipsis,
-              })}
-              key={column.key ?? column.header ?? index}
-              style={{
-                /// @ts-expect-error css property
-                "--align": column.align ??
-                  (column.numeral ? "right" : undefined),
-                width: column.fixedWidth,
-                ...style,
-              }}
-              {...props}
-            >
-              {value}
-            </td>
-          </>
-        );
-      })}
+          return (
+            <>
+              <td
+                className={cn(className, column.columnClassName, {
+                  ellipsis: column.ellipsis,
+                })}
+                key={column.key ?? column.header ?? index}
+                style={{
+                  /// @ts-expect-error css property
+                  "--align": column.align ??
+                    (column.numeral ? "right" : undefined),
+                  width: column.fixedWidth,
+                  ...style,
+                }}
+                {...props}
+              >
+                {value}
+              </td>
+            </>
+          );
+        })}
       {rowActions
         ? (
           <td>
@@ -440,52 +443,55 @@ const Table = <T extends Row>(
                       </th>
                     )
                     : null}
-                  {columns.map((column, index) => {
-                    const canSort = sortable === true && column.sort !== false;
-                    const align = column.align ??
-                      (column.numeral ? "right" : undefined);
-                    return (
-                      <th
-                        key={column.key ?? column.header ?? index}
-                        className={cn(column.columnClassName)}
-                        style={{
-                          /// @ts-expect-error css property
-                          "--align": align,
-                          width: column.fixedWidth,
-                        }}
-                        onClick={(e) => {
-                          if (!canSort) return;
-                          sort(column);
-                        }}
-                      >
-                        <span
-                          className={cn("sortable-header", {
-                            sortable: canSort,
-                          })}
+                  {columns
+                    .filter((col) => col.table !== false)
+                    .map((column, index) => {
+                      const canSort = sortable === true &&
+                        column.sort !== false;
+                      const align = column.align ??
+                        (column.numeral ? "right" : undefined);
+                      return (
+                        <th
+                          key={column.key ?? column.header ?? index}
+                          className={cn(column.columnClassName)}
                           style={{
-                            flexDirection: align === "right"
-                              ? "row-reverse"
-                              : undefined,
+                            /// @ts-expect-error css property
+                            "--align": align,
+                            width: column.fixedWidth,
+                          }}
+                          onClick={(e) => {
+                            if (!canSort) return;
+                            sort(column);
                           }}
                         >
-                          <span>{column.header}</span>
-                          {canSort
-                            ? (
-                              <span
-                                className={cn("sort-arrow", {
-                                  inverted: sortState.sort === "desc",
-                                })}
-                              >
-                                {sortState.column === column
-                                  ? <Icons.DownArrow />
-                                  : null}
-                              </span>
-                            )
-                            : null}
-                        </span>
-                      </th>
-                    );
-                  })}
+                          <span
+                            className={cn("sortable-header", {
+                              sortable: canSort,
+                            })}
+                            style={{
+                              flexDirection: align === "right"
+                                ? "row-reverse"
+                                : undefined,
+                            }}
+                          >
+                            <span>{column.header}</span>
+                            {canSort
+                              ? (
+                                <span
+                                  className={cn("sort-arrow", {
+                                    inverted: sortState.sort === "desc",
+                                  })}
+                                >
+                                  {sortState.column === column
+                                    ? <Icons.DownArrow />
+                                    : null}
+                                </span>
+                              )
+                              : null}
+                          </span>
+                        </th>
+                      );
+                    })}
                   {headerActions
                     ? (
                       <th className="box-cell">

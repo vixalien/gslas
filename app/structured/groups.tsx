@@ -22,6 +22,7 @@ import { Link } from "@remix-run/react";
 
 import { Tables } from "~/lib/supabase";
 import { flushSync } from "react-dom";
+import { prettyDate } from "~/lib/date";
 
 export const groupColumns: Column[] = [
   {
@@ -32,7 +33,8 @@ export const groupColumns: Column[] = [
   {
     header: "Group name",
     accessor: "name",
-    format: (name, group) => {
+    format: (name, group, details) => {
+      if (details) return name;
       return (
         <Link
           className="text text-link"
@@ -76,15 +78,11 @@ export const groupColumns: Column[] = [
     accessor: "village",
   },
   {
-    header: "Province",
-    accessor: "province",
-  },
-  {
     header: "Registered At",
     accessor: "created_at",
-    format: (date) => {
-      return new Date(date as string).toLocaleDateString("en-US");
-    },
+    table: false,
+    format: (d, _, details) =>
+      prettyDate(new Date(d), { msLong: true, ms: details }),
     numeral: true,
   },
 ];
