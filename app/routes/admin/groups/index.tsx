@@ -20,19 +20,43 @@ import { groupColumns, groupFields } from "~/structured/groups";
 
 const Groups = () => {
   const data = useLoaderData<LoaderData>();
+  const [province, setProvince] = useState("all");
   const [district, setDistrict] = useState("all");
   const [search, setSearch] = useState("");
+  const [deactivated, setDeactivated] = useState<"all" | true | false>("all");
 
   const rows = useMemo(() => data.groups, [data.groups]);
+
+  const provinces = useMemo(() => {
+    return uniq(data.groups.map((group) => group.province));
+  }, [data.groups, province]);
+
   const districts = useMemo(
-    () => uniq(data.groups.map((group) => group.district)),
-    [data.groups],
+    () => {
+      const districts = uniq(
+        data.groups
+          .filter((group) => {
+            if (province === "all") return true;
+            return group.province === province;
+          })
+          .map((group) => group.district),
+      );
+      if (!districts.includes(district)) setDistrict("all");
+      return districts;
+    },
+    [data.groups, province],
   );
+
+  const provinceFilter = useCallback((groups: Group[]) => {
+    if (province === "all") return groups;
+    return groups.filter((group) => group.province === province);
+  }, [province]);
 
   const districtFilter = useCallback((groups: Group[]) => {
     if (district === "all") return groups;
     return groups.filter((group) => group.district === district);
   }, [district]);
+
   const searchFilter = useCallback((groups: Group[]) => {
     if (!search) return groups;
     return matchSorter(groups, search, { keys: ["name"] });
@@ -65,7 +89,7 @@ const Groups = () => {
         keyColumn="id"
         columns={groupColumns}
         rows={rows}
-        filters={[districtFilter, searchFilter]}
+        filters={[districtFilter, searchFilter, provinceFilter]}
         defaultRows={5}
         rowActions={(group) => {
           return (
@@ -104,6 +128,22 @@ const Groups = () => {
             }}
           />
           <Select
+            placeholder="Provinces"
+            size="small"
+            width={200}
+            options={[
+              { text: "All Provinces", value: "all" },
+              ...(provinces.map((province) => {
+                return {
+                  text: capitalize(province),
+                  value: province,
+                };
+              })),
+            ]}
+            defaultValue={province}
+            onChange={(e) => e && setProvince(e)}
+          />
+          <Select
             placeholder="District"
             size="small"
             width={200}
@@ -117,16 +157,18 @@ const Groups = () => {
               })),
             ]}
             defaultValue={district}
-            onChange={(e) => setDistrict(e!)}
+            onChange={(e) => e && setDistrict(e!)}
           />
           <Button
             size="small"
             color="secondary"
             variant="inline"
-            disabled={(district === "all" && !search) ?? undefined}
+            disabled={(province === "all" && district === "all" && !search) ??
+              undefined}
             onClick={() => {
               setSearch("");
               setDistrict("all");
+              setProvince("all");
             }}
           >
             Reset filters
