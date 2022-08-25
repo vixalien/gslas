@@ -20,6 +20,7 @@ import type { ButtonProps } from "~/components/molecules/button";
 import Button from "~/components/molecules/button";
 import type { ParsedData, ValidationError } from "~/lib/data";
 import Spacer, { SpacerProps } from "~/components/atoms/spacer";
+import Toggle, { ToggleProps } from "~/components/atoms/toggle";
 
 export interface BaseSchemaItem {
   name: string;
@@ -48,6 +49,10 @@ export type RadioGroupSchemaItem = BaseSchemaItem & RadioGroupProps & {
 
 export type SwitchSchemaItem = BaseSchemaItem & SwitchProps & {
   component: "switch";
+};
+
+export type ToggleSchemaItem = BaseSchemaItem & ToggleProps & {
+  component: "toggle";
 };
 
 export type ButtonSchemaItem =
@@ -79,7 +84,8 @@ export type FormSchemaItem =
   | RadioGroupSchemaItem
   | SwitchSchemaItem
   | ButtonSchemaItem
-  | SpacerSchemaItem;
+  | SpacerSchemaItem
+  | ToggleSchemaItem;
 
 const RenderItem = <Data extends {}>(
   { data, ...props }: FormSchemaItem & {
@@ -121,7 +127,13 @@ const RenderItem = <Data extends {}>(
 
   switch (props.component) {
     case "checkbox":
-      return <Checkbox defaultChecked={!!value} {...getProps(props)} />;
+      return (
+        <Checkbox
+          defaultChecked={!!value}
+          {...getProps(props, ["label"])}
+          children={props.label}
+        />
+      );
     case "input":
       return (
         <Input
@@ -168,6 +180,8 @@ const RenderItem = <Data extends {}>(
       );
     case "spacer":
       return <Spacer {...getProps(props)} />;
+    case "toggle":
+      return <Toggle error={error?.message} {...getProps(props)} />;
     case "schema":
       return <SchemaItem data={data} {...getProps(props)} />;
   }
