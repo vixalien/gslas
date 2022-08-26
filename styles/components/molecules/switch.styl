@@ -12,17 +12,18 @@
     height: 42px;
     transition: border-color 0.3s, color 0.3s, background-color 0.3s;
     outline: none;
+    margin-right: -2px;
 
     .switch-inner-item {
       place-items: center;
       display: grid;
       height: 100%;
+      padding: 0 10px;
     }
 
-    &:not(:last-child) {
-      border-right: none;
-    }
-
+    // &:not(:last-child) {
+    // border-right: none;
+    // }
     &:first-child {
       border-start-start-radius: var(--radius);
       border-end-start-radius: var(--radius);
@@ -37,12 +38,8 @@
       background-color: var(--primary-color-light);
       color: var(--text-color);
       border-color: var(--secondary-color-dark);
-      border-right: 2px solid var(--secondary-color-dark);
       font-weight: bold;
-    }
-
-    &.active + * {
-      border-left: none;
+      z-index: 3;
     }
 
     &:not(.active) {
@@ -53,10 +50,8 @@
 
       &:hover, &:focus {
         --color: var(--text-color);
-
-        & + * {
-          border-left: 2px solid var(--text-color);
-        }
+        border: 2px solid var(--color);
+        z-index: 2;
       }
     }
 
