@@ -23,4 +23,22 @@ VALUES (
     'Uwicurangiro',
     '2022-08-22 16:01:17.118745 +00',
     '2022-08-22 16:01:17.118745 +00'
+  );
+INSERT INTO "public"."member" (
+    NAMES,
+    EMAIL,
+    PHONE,
+    IDCARD,
+    GENDER,
+    ACTIVE,
+    "group"
   )
+VALUES (
+    'Test Member',
+    'test@gmail.com',
+    '0788666655',
+    '1999980000000000',
+    'M',
+    true,
+    1
+  );

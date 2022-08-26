@@ -20,7 +20,7 @@ create table "public"."member" (
     "email" character varying,
     "phone" character varying,
     "gender" character varying not null default ''::character varying,
-    "idcard" numeric,
+    "idcard" numeric(16),
     "group" bigint,
     "active" boolean not null default false,
     "activated_at" timestamp with time zone,
