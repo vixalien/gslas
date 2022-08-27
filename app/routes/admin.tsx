@@ -2,7 +2,7 @@ import { Outlet } from "@remix-run/react";
 import Badge from "~/components/atoms/badge";
 import { Sidebar } from "~/components/organisms/navbar";
 
-import { name } from "~/constants/app.json"
+import { name } from "~/constants/app.json";
 
 export default function Admin() {
   return (
@@ -20,6 +20,10 @@ export default function Admin() {
             to: "/admin/groups",
           },
           {
+            text: "Members",
+            to: "/admin/members",
+          },
+          {
             text: "Transactions",
             to: "/transactions",
           },
@@ -27,10 +31,6 @@ export default function Admin() {
             text: "Notifications",
             to: "/notifications",
             badge: <Badge type="secondary" variant="outline">30</Badge>,
-          },
-          {
-            text: "Members",
-            to: "/members",
           },
           {
             text: "Account",
