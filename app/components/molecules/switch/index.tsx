@@ -1,5 +1,5 @@
 import cn from "classnames";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import Spacer from "~/components/atoms/spacer";
 import ErrorComponent from "~/components/molecules/error";
@@ -43,6 +43,7 @@ const Switch = (
   const [currentActive, setActive] = useState(
     active ? active : items?.[0].value,
   );
+  const inputRef = useRef<HTMLInputElement>(null);
 
   const changeActive = (item: SwitchItem) => {
     if (onChange) return onChange(item.value);
@@ -53,13 +54,17 @@ const Switch = (
     if (active) setActive(active);
   }, [active]);
 
+  useEffect(() => {
+    if (!inputRef.current || !name) return;
+    inputRef.current.name = name;
+  }, [inputRef, name]);
+
   return (
     <div className="switch-group">
       <input
+        ref={inputRef}
         type="hidden"
-        onLoad={(e) => e.currentTarget.type = "text"}
         style={{ display: "none" }}
-        name={name}
         defaultValue={currentActive}
         required={required || undefined}
         onInvalid={(e) => setError(e.currentTarget.validationMessage)}
@@ -76,32 +81,37 @@ const Switch = (
         )
         : null}
 
+      <noscript>
+        {items
+          ? (
+            <select
+              className="select select-input input"
+              defaultValue={active}
+              name={name}
+            >
+              {items?.map((item) => {
+                return (
+                  <option
+                    value={item.value}
+                    disabled={disabled || item.disabled || undefined}
+                  >
+                    {item.name}
+                  </option>
+                );
+              })}
+            </select>
+          )
+          : null}
+      </noscript>
+
       <div
-        className={cn("switch", size === "medium" ? undefined : size)}
+        className={cn(
+          "switch",
+          "iff-javascript-enabled",
+          size === "medium" ? undefined : size,
+        )}
         aria-disabled={disabled || undefined}
       >
-        <noscript>
-          {items
-            ? (
-              <select
-                className="select select-input input"
-                defaultValue={active}
-              >
-                {items?.map((item) => {
-                  return (
-                    <option
-                      value={item.value}
-                      disabled={disabled || item.disabled || undefined}
-                    >
-                      {item.name}
-                    </option>
-                  );
-                })}
-              </select>
-            )
-            : null}
-        </noscript>
-
         {items?.map((item) => {
           const active = item.value === currentActive;
           const itemDisabled = disabled || item.disabled || undefined;
