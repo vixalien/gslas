@@ -1,0 +1,126 @@
+import {
+  ActionFunction,
+  json,
+  LoaderFunction,
+  redirect,
+} from "@remix-run/node";
+import { useLoaderData, useTransition } from "@remix-run/react";
+import { z } from "zod";
+import { capitalize, parseNumber } from "written";
+
+import Stack from "~/components/atoms/stack";
+
+import {
+  getFormObject,
+  normalizeErrors,
+  useParsedActionData,
+  useParsedLoaderData,
+} from "~/lib/data";
+import { supabase, Tables } from "~/lib/supabase";
+
+import { EditMember, Group, Member, memberSelect } from "~/structured/members";
+import { MemberPage } from ".";
+import { groupFields } from "~/structured/groups";
+
+type WithGroups = { groups: Pick<Group, "id" | "name">[] };
+
+const MemberView = () => {
+  const loaderData = useParsedLoaderData<Member, WithGroups>();
+  const actionData = useParsedActionData<Member, WithGroups>();
+
+  const transition = useTransition();
+
+  if (transition.submission) {
+    return (
+      <MemberPage
+        member={{
+          ...(actionData.hasValues ? actionData.values : loaderData.values),
+          ...Object.fromEntries(transition.submission.formData) as any,
+        }}
+      />
+    );
+  }
+
+  return (
+    <Stack column style={{ maxWidth: 600 }} align="stretch">
+      <h1>Edit Member</h1>
+      <EditMember
+        data={actionData.hasErrors ? actionData : loaderData}
+        button="Update Member"
+        submitting="Updating Member..."
+        groups={actionData.raw?.groups || loaderData.raw?.groups || []}
+      />
+    </Stack>
+  );
+};
+
+export default MemberView;
+
+export const loader: LoaderFunction = async ({ params }) => {
+  const id = params.memberId;
+
+  const { data, error } = await supabase
+    .from("member")
+    .select(memberSelect)
+    .eq("id", id);
+  const { data: groups, error: groupErrors } = await supabase
+    .from("group")
+    .select("id,name");
+
+  if (error || groupErrors) throw error || groupErrors;
+  const member = data[0];
+  if (!member) {
+    throw new Response("Not Found", {
+      status: 404,
+    });
+  }
+  return json({ values: member, groups });
+};
+
+const memberSchema = z.object({
+  names: z.string().min(4).max(100),
+  phone: z.string().min(9),
+  email: z.string().min(1).email(),
+  gender: z.enum(["male", "female", "other"], {
+    errorMap: () => {
+      return { message: "is not in the list of valid options" };
+    },
+  }),
+  idcard: z.string().length(16, "must be 16 digits").transform(Number),
+  group_id: z.string().transform(Number),
+  active: z.preprocess((val) => !!val, z.boolean()).default(false),
+  terminated: z.preprocess((val) => !!val, z.boolean()).default(false),
+});
+
+export const action: ActionFunction = async ({ request, params }) => {
+  if (!params.memberId) throw new Response("Not Found", { status: 404 });
+
+  const id = parseNumber(params.memberId);
+  const values = await getFormObject(request);
+
+  const { data: groups, error: groupErrors } = await supabase
+    .from("group")
+    .select("id,name");
+
+  try {
+    const member = memberSchema.parse(values);
+    const { data, error } = await supabase
+      .from<Member>("member")
+      .update(member)
+      .match({ id });
+
+    if (error || groupErrors) throw error || groupErrors;
+    return redirect(`/admin/members/${data[0].id!}`);
+  } catch (errors) {
+    return json({
+      errors: normalizeErrors<keyof Member>(errors),
+      values: {
+        ...values,
+        // types aren't equal
+        group: groups?.find(({ id }) => id == values.group_id),
+        hello: "hola",
+      },
+      groups,
+    });
+  }
+};
