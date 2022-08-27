@@ -3,7 +3,6 @@ import { Link } from "@remix-run/react";
 import cn from "classnames";
 import type { CSSProperties, HTMLAttributes } from "react";
 import { createElement } from "react";
-import Spacer from "~/components/atoms/spacer";
 
 import type { Type } from "~/components/atoms/variables";
 
@@ -23,15 +22,19 @@ interface RawButtonProps {
   suffix?: any;
 }
 
-interface LinkButtonProps extends Omit<LinkProps, "prefix"> {
+type LinkButtonProps = Omit<LinkProps, "prefix"> & {
   to: LinkProps["to"];
-}
+} & RawButtonProps & {
+  prefix?: any;
+};
 
-interface HTMLButtonProps extends HTMLAttributes<HTMLButtonElement> {
+type HTMLButtonProps = HTMLAttributes<HTMLButtonElement> & {
   to?: undefined;
-}
+} & RawButtonProps;
 
-export type ButtonProps = RawButtonProps & (LinkButtonProps | HTMLButtonProps);
+type o =LinkButtonProps["prefix"];
+
+export type ButtonProps = LinkButtonProps | HTMLButtonProps;
 
 const Button = (
   {
