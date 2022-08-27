@@ -31,14 +31,14 @@ INSERT INTO "public"."member" (
     IDCARD,
     GENDER,
     ACTIVE,
-    "group"
+    GROUP_ID
   )
 VALUES (
     'Test Member',
     'test@gmail.com',
     '0788666655',
     '1999980000000000',
-    'M',
+    'male',
     true,
     1
   );

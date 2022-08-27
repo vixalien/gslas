@@ -1,3 +1,3 @@
-alter table "public"."member" alter column "group" set not null;
+alter table "public"."member" alter column "group_id" set not null;
 
 
