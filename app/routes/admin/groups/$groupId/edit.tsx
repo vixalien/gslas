@@ -29,10 +29,6 @@ const GroupView = () => {
   const transition = useTransition();
 
   if (transition.submission) {
-    console.table({
-      ...(actionData.hasValues ? actionData.values : loaderData.values),
-      ...Object.fromEntries(transition.submission.formData) as any,
-    });
     return (
       <GroupPage
         group={{

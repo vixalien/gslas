@@ -135,7 +135,6 @@ export const EditMember = (
     groups: Pick<Group, "id" | "name">[];
   },
 ) => {
-  console.log("got this group", data.values.group);
   return (
     <>
       {data.hasErrors

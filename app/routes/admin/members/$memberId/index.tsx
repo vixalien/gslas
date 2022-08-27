@@ -12,7 +12,6 @@ import { supabase } from "~/lib/supabase";
 import { Member, memberColumns, memberSelect } from "~/structured/members";
 
 export const MemberPage = ({ member }: { member: Member }) => {
-  console.log("got membeer", member);
   return (
     <div style={{ maxWidth: 600 }}>
       <h1>Member</h1>
