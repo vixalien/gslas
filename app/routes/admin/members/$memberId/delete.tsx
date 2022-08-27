@@ -1,7 +1,9 @@
 import { LoaderFunction, redirect } from "@remix-run/node";
 import { supabase } from "~/lib/supabase";
 
-export const loader: LoaderFunction = async ({ params }) => {
+export const loader: LoaderFunction = async ({ params, request }) => {
+  const reactivate = new URL(request.url).searchParams.has("reactivate")
+
   const id = params.memberId;
   if (!id) {
     throw new Response("Not Found", {
@@ -11,7 +13,7 @@ export const loader: LoaderFunction = async ({ params }) => {
 
   const { error } = await supabase
     .from("member")
-    .update({ terminated: true })
+    .update({ terminated: !reactivate })
     .match({ id });
 
   if (error) throw error;

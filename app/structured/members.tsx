@@ -1,131 +1,114 @@
 import { Link } from "@remix-run/react";
 import { capitalize } from "written";
 
-import Icons, { Icon } from "~/components/atoms/icons";
 import Spacer from "~/components/atoms/spacer";
 import Note from "~/components/molecules/note";
+import Card from "~/components/organisms/card";
 import Form from "~/components/organisms/form";
 import { Column } from "~/components/organisms/table";
+
 import { ParsedData } from "~/lib/data";
 import { prettyDate } from "~/lib/date";
+import BooleanIndicator from "~/lib/reusables/boolean-indicator";
 
 import { Tables } from "~/lib/supabase";
 
-const BooleanIndicator = (reversed = false) => {
-  return (value: string) => {
-    if (!value) return;
+export const getMemberColumns = (showGroup: boolean) => {
+  return [
+    {
+      header: "Id",
+      accessor: "id",
+      numeral: true,
+    },
+    {
+      header: "Names",
+      accessor: "names",
+      format: (name, member, details) => {
+        if (details) return name;
+        return (
+          <Link
+            className="text link-text"
+            to={`/admin/members/${member.id}`}
+          >
+            {name}
+          </Link>
+        );
+      },
+    },
+    {
+      header: "Phone",
+      accessor: "phone",
+    },
+    {
+      header: "Email",
+      accessor: "email",
+    },
+    {
+      header: "ID Card No.",
+      accessor: "idcard",
+      format: (e) => e.toString(),
+    },
+    {
+      header: "Gender",
+      accessor: "gender",
+      format: capitalize,
+    },
+    ...(showGroup
+      ? [{
+        header: "Group",
+        accessor: "group",
+        getValue(row: any) {
+          return (
+            <Link
+              className="text link-text"
+              to={`/admin/groups/${row.group!.id}`}
+            >
+              {row.group!.name}
+            </Link>
+          );
+        },
+      }]
+      : []),
 
-    let adjustedValue = reversed ? !value : !!value;
-
-    return (
-      <span
-        style={{
-          color: adjustedValue
-            ? "var(--success-color-dark)"
-            : "var(--warning-color-dark)",
-        }}
-      >
-        {value
-          ? (
-            <>
-              <Icons.Pass /> Yes
-            </>
-          )
-          : (
-            <>
-              <Icons.Fail /> No
-            </>
-          )}
-      </span>
-    );
-  };
+    {
+      header: "Active",
+      accessor: "active",
+      format: BooleanIndicator(),
+    },
+    {
+      header: "Registered At",
+      accessor: "created_at",
+      table: false,
+      format: (d, _) => prettyDate(new Date(d), { msLong: true, ms: true }),
+      numeral: true,
+    },
+    {
+      header: "Deleted",
+      accessor: "terminated",
+      details: "present",
+      table: false,
+      format: BooleanIndicator(true),
+    },
+  ] as Column<OptMember<"id" | "name">>[];
 };
-
-export const memberColumns: Column<Member<"id" | "name">>[] = [
-  {
-    header: "Id",
-    accessor: "id",
-    numeral: true,
-  },
-  {
-    header: "Names",
-    accessor: "names",
-    format: (name, member, details) => {
-      if (details) return name;
-      return (
-        <Link
-          className="text link-text"
-          to={`/admin/members/${member.id}`}
-        >
-          {name}
-        </Link>
-      );
-    },
-  },
-  {
-    header: "Phone",
-    accessor: "phone",
-  },
-  {
-    header: "Email",
-    accessor: "email",
-  },
-  {
-    header: "ID Card No.",
-    accessor: "idcard",
-    format: (e) => e.toString(),
-  },
-  {
-    header: "Gender",
-    accessor: "gender",
-    format: capitalize,
-  },
-  {
-    header: "Group",
-    accessor: "group",
-    getValue(row) {
-      return (
-        <Link
-          className="text link-text"
-          to={`/admin/groups/${row.group.id}`}
-        >
-          {row.group.name}
-        </Link>
-      );
-    },
-  },
-  {
-    header: "Active",
-    accessor: "active",
-    format: BooleanIndicator(),
-  },
-  {
-    header: "Registered At",
-    accessor: "created_at",
-    table: false,
-    format: (d, _) => prettyDate(new Date(d), { msLong: true, ms: true }),
-    numeral: true,
-  },
-  {
-    header: "Deleted",
-    accessor: "terminated",
-    details: "present",
-    table: false,
-    format: BooleanIndicator(true),
-  },
-];
 
 export type RawMember = Tables["member"]["Row"];
 export type Group = Tables["group"]["Row"];
 
-export type Member<GroupProps extends keyof Group = "id" | "name"> =
+export type Member<GroupProps extends keyof Group = "id" | "name" | "terminated"> =
   & Omit<RawMember, "group">
   & {
     group: Pick<Group, GroupProps>;
   };
 
+export type OptMember<GroupProps extends keyof Group = "id" | "name" | "terminated"> =
+  & Omit<RawMember, "group">
+  & {
+    group?: Pick<Group, GroupProps>;
+  };
+
 export const memberSelect =
-  "id,names,phone,email,idcard,gender,active,terminated,group_id,created_at,group!group_id(name,id)";
+  "id,names,phone,email,idcard,gender,active,terminated,group_id,created_at,group!group_id(name,id,terminated)";
 
 export const EditMember = (
   { data, button = "Create Group", submitting = "Creating Group...", groups }: {
@@ -136,7 +119,7 @@ export const EditMember = (
   },
 ) => {
   return (
-    <>
+    <Card>
       {data.hasErrors
         ? (
           <>
@@ -265,6 +248,6 @@ export const EditMember = (
       >
         <Spacer block={0.5} />
       </Form>
-    </>
+    </Card>
   );
 };

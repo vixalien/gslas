@@ -19,7 +19,7 @@ import {
 import { supabase, Tables } from "~/lib/supabase";
 
 import { EditMember, Group, Member, memberSelect } from "~/structured/members";
-import { MemberPage } from ".";
+import { MemberPage, Warnings } from ".";
 import { groupFields } from "~/structured/groups";
 
 type WithGroups = { groups: Pick<Group, "id" | "name">[] };
@@ -44,6 +44,12 @@ const MemberView = () => {
   return (
     <Stack column style={{ maxWidth: 600 }} align="stretch">
       <h1>Edit Member</h1>
+
+      <Warnings
+        terminated={loaderData.values.terminated ?? false}
+        group_terminated={loaderData.values.group?.terminated ?? false}
+        group_name={loaderData.values.group?.name ?? ""}
+      />
       <EditMember
         data={actionData.hasErrors ? actionData : loaderData}
         button="Update Member"

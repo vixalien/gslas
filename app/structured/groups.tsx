@@ -1,9 +1,7 @@
-import { ChangeEvent, useEffect, useMemo, useState } from "react";
+import { ChangeEvent, useEffect, useState } from "react";
+import { flushSync } from "react-dom";
 
-import Icons from "~/components/atoms/icons";
 import Spacer from "~/components/atoms/spacer";
-import Stack from "~/components/atoms/stack";
-import Button from "~/components/molecules/button";
 import { ListOption } from "~/components/molecules/select";
 import { Column } from "~/components/organisms/table";
 import Form, { FormSchemaItem } from "~/components/organisms/form";
@@ -21,8 +19,9 @@ import Note from "~/components/molecules/note";
 import { Link } from "@remix-run/react";
 
 import { Tables } from "~/lib/supabase";
-import { flushSync } from "react-dom";
 import { prettyDate } from "~/lib/date";
+import BooleanIndicator from "~/lib/reusables/boolean-indicator";
+import Card from "~/components/organisms/card";
 
 export const groupColumns: Column[] = [
   {
@@ -83,6 +82,13 @@ export const groupColumns: Column[] = [
     table: false,
     format: (d, _) => prettyDate(new Date(d), { msLong: true, ms: true }),
     numeral: true,
+  },
+  {
+    header: "Deleted",
+    accessor: "terminated",
+    details: "present",
+    table: false,
+    format: BooleanIndicator(true),
   },
 ];
 
@@ -170,14 +176,6 @@ export const EditGroup = (
       });
     };
 
-  const editingSchema: FormSchemaItem[] = [
-    {
-      component: "toggle",
-      label: "Deactivated",
-      name: "terminated",
-    },
-  ];
-
   const Option = (
     key: "province" | "district" | "sector" | "cell" | "village",
   ): FormSchemaItem => {
@@ -201,7 +199,7 @@ export const EditGroup = (
   };
 
   return (
-    <>
+    <Card>
       {data.hasErrors
         ? (
           <>
@@ -299,7 +297,6 @@ export const EditGroup = (
               Option("village"),
             ],
           },
-          ...(editing ? editingSchema : []),
           {
             component: "spacer",
             name: "button-spacer",
@@ -316,6 +313,6 @@ export const EditGroup = (
       >
         <Spacer block={0.5} />
       </Form>
-    </>
+    </Card>
   );
 };

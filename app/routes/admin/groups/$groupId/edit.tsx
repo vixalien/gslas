@@ -17,7 +17,7 @@ import {
 import { supabase, Tables } from "~/lib/supabase";
 
 import { EditGroup, groupFields } from "~/structured/groups";
-import { GroupPage } from ".";
+import { GroupPage, Warnings } from ".";
 import Stack from "~/components/atoms/stack";
 
 type Group = Tables["group"]["Update"];
@@ -42,6 +42,7 @@ const GroupView = () => {
   return (
     <Stack column style={{ maxWidth: 600 }} align="stretch">
       <h1>Edit Group</h1>
+      <Warnings terminated={loaderData.values.terminated ?? false} />
       <EditGroup
         data={actionData.hasErrors ? actionData : loaderData}
         button="Update Group"

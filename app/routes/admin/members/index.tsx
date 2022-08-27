@@ -9,34 +9,30 @@ import {
 import { useCallback, useMemo, useState } from "react";
 import { matchSorter } from "match-sorter";
 
-import type { Tables } from "~/lib/supabase";
 import { supabase } from "~/lib/supabase";
 
 import Stack from "~/components/atoms/stack";
 import Table from "~/components/organisms/table";
-import Select from "~/components/molecules/select";
 import Spacer from "~/components/atoms/spacer";
 import * as Menu from "~/components/organisms/menu";
 import Button from "~/components/molecules/button";
-import Input, { SearchInput } from "~/components/molecules/input";
-import Icons, { Icon } from "~/components/atoms/icons";
-import Description from "~/components/molecules/description";
+import { SearchInput } from "~/components/molecules/input";
+import Icons from "~/components/atoms/icons";
 import Switch from "~/components/molecules/switch";
 
-import { Member, memberColumns } from "~/structured/members";
+import { getMemberColumns, Member } from "~/structured/members";
 import Checkbox from "~/components/atoms/checkbox";
 import Card from "~/components/organisms/card";
 import Spinner from "~/components/atoms/spinner";
 
-const Members = () => {
-  const data = useLoaderData<LoaderData>();
+export const MemberTable = ({ members, showGroup = true }: {
+  members: Member[];
+  showGroup?: boolean;
+}) => {
   const [search, setSearch] = useState("");
   const [activated, setActivated] = useState<"all" | true | false>("all");
-  const [searchParams] = useSearchParams();
-  const transition = useTransition();
-  const submitting = transition.state === "submitting";
 
-  const rows = useMemo(() => data.members, [data.members]) as Member[];
+  const rows = useMemo(() => members, [members]) as Member[];
 
   const searchFilter = useCallback((members: Member[]) => {
     if (!search) return members;
@@ -49,24 +45,11 @@ const Members = () => {
   }, [activated]);
 
   return (
-    <Stack column align="stretch" style={{ maxWidth: 1300 }}>
-      <Stack
-        justify="space-between"
-        align="start"
-        direction="column"
-        wrap
-      >
-        <h1>Members</h1>
-      </Stack>
-      <Spacer />
-      <Description title="All members">
-        Page 1 of 1. Viewing {rows.length.toString()} of{" "}
-        {rows.length.toString()}.
-      </Description>
+    <>
       <Table
         sortable
         keyColumn="id"
-        columns={memberColumns}
+        columns={getMemberColumns(showGroup)}
         rows={rows}
         filters={[searchFilter, activatedFilter]}
         defaultRows={5}
@@ -136,6 +119,28 @@ const Members = () => {
         </Stack>
         <Spacer block={0.5} />
       </Table>
+    </>
+  );
+};
+
+const Members = () => {
+  const data = useLoaderData<LoaderData>();
+  const [searchParams] = useSearchParams();
+  const transition = useTransition();
+  const submitting = transition.state === "submitting";
+
+  return (
+    <Stack column align="stretch" style={{ maxWidth: 1300 }}>
+      <Stack
+        justify="space-between"
+        align="start"
+        direction="column"
+        wrap
+      >
+        <h1>Members</h1>
+      </Stack>
+      <Spacer />
+      <MemberTable members={data.members} />
       <Spacer />
       <details>
         <summary>
