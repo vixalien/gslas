@@ -12,15 +12,16 @@ import type { StackProps } from "~/components/atoms/stack";
 import Stack from "~/components/atoms/stack";
 import type { InputProps } from "~/components/molecules/input";
 import Input from "~/components/molecules/input";
-import type { SelectProps } from "~/components/molecules/select";
+import type { SingleOrMultiSelectProps } from "~/components/molecules/select";
 import Select from "~/components/molecules/select";
 import type { SwitchProps } from "~/components/molecules/switch";
 import Switch from "~/components/molecules/switch";
 import type { ButtonProps } from "~/components/molecules/button";
 import Button from "~/components/molecules/button";
-import type { ParsedData, ValidationError } from "~/lib/data";
 import Spacer, { SpacerProps } from "~/components/atoms/spacer";
 import Toggle, { ToggleProps } from "~/components/atoms/toggle";
+
+import type { ParsedData, ValidationError } from "~/lib/data";
 
 export interface BaseSchemaItem {
   name: string;
@@ -34,7 +35,7 @@ export type InputSchemaItem = BaseSchemaItem & InputProps & {
   component: "input";
 };
 
-export type SelectSchemaItem = BaseSchemaItem & SelectProps & {
+export type SelectSchemaItem = BaseSchemaItem & SingleOrMultiSelectProps & {
   component: "select";
 };
 
@@ -166,7 +167,13 @@ const RenderItem = <Data extends {}>(
         />
       );
     case "switch":
-      return <Switch active={value} {...getProps(props)} />;
+      return (
+        <Switch
+          error={error?.message}
+          active={value}
+          {...getProps(props)}
+        />
+      );
     case "button":
       return (
         <Button
@@ -181,7 +188,13 @@ const RenderItem = <Data extends {}>(
     case "spacer":
       return <Spacer {...getProps(props)} />;
     case "toggle":
-      return <Toggle error={error?.message} {...getProps(props)} />;
+      return (
+        <Toggle
+          defaultChecked={!!value}
+          error={error?.message}
+          {...getProps(props)}
+        />
+      );
     case "schema":
       return <SchemaItem data={data} {...getProps(props)} />;
   }
