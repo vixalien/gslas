@@ -80,6 +80,8 @@ export function ErrorBoundary({ error, ...data }: any) {
           maxWidth: 600,
           margin: "30px auto",
           wordWrap: "break-word",
+          padding: "0 10px",
+          width: "100%",
         }}
       >
         <h1>Application Error!</h1>
