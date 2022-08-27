@@ -69,8 +69,8 @@ export type ResponseData<Data extends Record<string, unknown>> = {
   errors?: Error<keyof Data>;
 } | undefined;
 
-export type ParsedData<Data extends {}> =
-  & ({ hasValues: boolean; values: Partial<Data> })
+export type ParsedData<Data extends {}, Raw extends {} = {}> =
+  & ({ hasValues: boolean; values: Partial<Data>; raw: Raw })
   & (
     (
       | {
@@ -87,7 +87,7 @@ export type ParsedData<Data extends {}> =
     )
   );
 
-export const parseData = <Data extends {}>(
+export const parseData = <Data extends {}, Raw extends {} = {}>(
   data: ResponseData<Data>,
 ) => {
   return {
@@ -96,17 +96,18 @@ export const parseData = <Data extends {}>(
     hasValues: !!data?.values,
     hasErrors: !!data?.errors,
     errorType: data?.errors?.type,
-  } as ParsedData<Data>;
+    raw: data as Raw,
+  } as ParsedData<Data, Raw>;
 };
 
-export const useParsedActionData = <Data extends {}>() => {
+export const useParsedActionData = <Data extends {}, Raw extends {} = {}>() => {
   const actionData = useActionData<ResponseData<Data>>() as ResponseData<Data>;
 
-  return parseData(actionData);
+  return parseData<Data, Raw>(actionData);
 };
 
-export const useParsedLoaderData = <Data extends {}>() => {
+export const useParsedLoaderData = <Data extends {}, Raw extends {} = {}>() => {
   const actionData = useLoaderData<ResponseData<Data>>() as ResponseData<Data>;
 
-  return parseData(actionData);
+  return parseData<Data, Raw>(actionData);
 };
