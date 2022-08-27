@@ -22,8 +22,8 @@ export interface Column<T extends Row = Row> {
   sort?: boolean | SortFunction;
   ellipsis?: boolean;
   expandable?: boolean;
-  format?: (value: any, row: T, details: boolean) => any;
-  details?: boolean;
+  format?: (value: any, row: T, details: boolean | "present") => any;
+  details?: boolean | "present";
   table?: boolean;
 }
 
@@ -400,6 +400,8 @@ const Table = <T extends Row>(
       filters.reduce((rows, filter) => filter(rows), sortedRows ?? []),
     );
   }, [sortedRows, filters]);
+
+  useEffect(() => setSortedRows(rows), [rows]);
 
   return (
     <>

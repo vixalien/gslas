@@ -33,7 +33,7 @@ export default Description;
 
 export const Keyset = <T extends Row>(
   { columns, row }: {
-    columns: Column[];
+    columns: Column<T>[];
     row: T;
   },
 ) => {
@@ -45,6 +45,8 @@ export const Keyset = <T extends Row>(
           let value = getValue(column, row);
           value = column.format ? column.format(value, row, true) : value;
 
+          if (!value && column.details === "present") return null;
+
           return (
             <Description
               key={column.key ?? column.header ?? index}
@@ -53,7 +55,8 @@ export const Keyset = <T extends Row>(
               {value}
             </Description>
           );
-        })}
+        })
+        .filter((column) => column)}
     </Stack>
   );
 };
