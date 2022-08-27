@@ -81,8 +81,7 @@ export const groupColumns: Column[] = [
     header: "Registered At",
     accessor: "created_at",
     table: false,
-    format: (d, _, details) =>
-      prettyDate(new Date(d), { msLong: true, ms: details }),
+    format: (d, _) => prettyDate(new Date(d), { msLong: true, ms: true }),
     numeral: true,
   },
 ];
@@ -179,6 +178,28 @@ export const EditGroup = (
     },
   ];
 
+  const Option = (
+    key: "province" | "district" | "sector" | "cell" | "village",
+  ): FormSchemaItem => {
+    if (options[key + "s" as keyof typeof options]) {
+      return {
+        component: "select",
+        name: key,
+        label: capitalize(key),
+        required: true,
+        options: getOptions(options[key + "s" as keyof typeof options]),
+        onChange: key !== "village" ? update(key) : undefined,
+      };
+    } else {
+      return {
+        component: "input",
+        name: key,
+        label: capitalize(key),
+        required: true,
+      };
+    }
+  };
+
   return (
     <>
       {data.hasErrors
@@ -246,14 +267,8 @@ export const EditGroup = (
 
                 onChange: update("country"),
               },
-              {
-                component: options.provinces ? "select" : "input",
-                name: "province",
-                label: "Province",
-                required: true,
-                options: getOptions(options.provinces),
-                onChange: update("province"),
-              },
+
+              Option("province"),
             ],
           },
           {
@@ -265,22 +280,9 @@ export const EditGroup = (
               lg: "row",
             },
             schema: [
-              {
-                component: options.districts ? "select" : "input",
-                name: "district",
-                label: "District",
-                required: true,
-                options: getOptions(options.districts),
-                onChange: update("district"),
-              },
-              {
-                component: options.sectors ? "select" : "input",
-                name: "sector",
-                label: "Sector",
-                required: true,
-                options: getOptions(options.sectors),
-                onChange: update("sector"),
-              },
+              Option("district"),
+
+              Option("sector"),
             ],
           },
           {
@@ -292,21 +294,9 @@ export const EditGroup = (
               lg: "row",
             },
             schema: [
-              {
-                component: options.cells ? "select" : "input",
-                name: "cell",
-                label: "Cell",
-                required: true,
-                options: getOptions(options.cells),
-                onChange: update("cell"),
-              },
-              {
-                component: options.villages ? "select" : "input",
-                name: "village",
-                label: "Village",
-                required: true,
-                options: getOptions(options.villages),
-              },
+              Option("cell"),
+
+              Option("village"),
             ],
           },
           ...(editing ? editingSchema : []),
