@@ -61,7 +61,7 @@ export interface SingleSelectProps extends SelectProps {
   onChange?: ToggleFunction;
 }
 
-type SingleOrMultiSelectProps = MultiSelectProps | SingleSelectProps;
+export type SingleOrMultiSelectProps = MultiSelectProps | SingleSelectProps;
 
 const isMultiSelect = (
   multiple: boolean | undefined,
@@ -331,7 +331,7 @@ const Select = (
         type="hidden"
         onLoad={(e) => e.currentTarget.type = "text"}
         name={name}
-        defaultValue={selectedValue}
+        defaultValue={customDefault}
         required={required ?? undefined}
         style={{ display: "none" }}
         onInvalid={(e) => setError(e.currentTarget.validationMessage)}
@@ -362,6 +362,7 @@ const Select = (
                         return (
                           <option
                             value={option.value}
+                            disabled={option.disabled}
                           >
                             {option.text}
                           </option>
