@@ -24,21 +24,81 @@ VALUES (
     '2022-08-22 16:01:17.118745 +00',
     '2022-08-22 16:01:17.118745 +00'
   );
-INSERT INTO "public"."member" (
-    NAMES,
-    EMAIL,
-    PHONE,
-    IDCARD,
-    GENDER,
-    ACTIVE,
-    GROUP_ID
-  )
-VALUES (
-    'Test Member',
-    'test@gmail.com',
-    '0788666655',
-    '1999980000000000',
-    'male',
-    true,
-    1
-  );
+
+do $$
+  declare
+    uid uuid = gen_random_uuid();
+    now timestamp = NOW();
+    idata jsonb = '{"sub":"' || uid || '"}';
+
+  begin
+    insert into auth.users (
+        id,
+        instance_id,
+        role,
+        email,
+        raw_app_meta_data,
+        raw_user_meta_data,
+        is_super_admin,
+        encrypted_password,
+        created_at,
+        updated_at,
+        last_sign_in_at,
+        email_confirmed_at,
+        confirmation_sent_at,
+        confirmation_token,
+        recovery_token,
+        email_change_token_new,
+        email_change
+      )
+    values (
+        uid,
+        '00000000-0000-0000-0000-000000000000',
+        'authenticated',
+        'test@vixalien.com',
+        '{"provider":"email","providers":["email"]}',
+        '{}',
+        false,
+        crypt('4very5unsafe6', gen_salt('bf')),
+        now,
+        now,
+        now,
+        now,
+        now,
+        '',
+        '',
+        '',
+        ''
+      );
+    insert into auth.identities (
+        id,
+        provider,
+        user_id,
+        identity_data,
+        last_sign_in_at,
+        created_at,
+        updated_at
+      )
+    values (uid, 'email', uid, idata, now, now, now);
+    INSERT INTO "public"."member" (
+        id,
+        NAMES,
+        EMAIL,
+        PHONE,
+        IDCARD,
+        GENDER,
+        ACTIVE,
+        GROUP_ID
+      )
+    VALUES (
+        uid,
+        'Test Account',
+        'test@vixalien.com',
+        '0788666655',
+        '1999980000000000',
+        'male',
+        true,
+        1
+      );
+end;
+$$ language plpgsql;
