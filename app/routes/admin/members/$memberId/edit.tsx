@@ -34,7 +34,8 @@ const MemberView = () => {
     return (
       <MemberPage
         member={{
-          ...(actionData.hasValues ? actionData.values : loaderData.values),
+          ...loaderData.values,
+          ...actionData.values,
           ...Object.fromEntries(transition.submission.formData) as any,
         }}
       />
@@ -55,6 +56,7 @@ const MemberView = () => {
         button="Update Member"
         submitting="Updating Member..."
         groups={actionData.raw?.groups || loaderData.raw?.groups || []}
+        editing={true}
       />
     </Stack>
   );
@@ -101,7 +103,7 @@ const memberSchema = z.object({
 export const action: ActionFunction = async ({ request, params }) => {
   if (!params.memberId) throw new Response("Not Found", { status: 404 });
 
-  const id = parseNumber(params.memberId);
+  const id = params.memberId;
   const values = await getFormObject(request);
 
   const { data: groups, error: groupErrors } = await supabase
