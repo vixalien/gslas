@@ -107,6 +107,7 @@ interface LoaderData {
 
 export const loader: LoaderFunction = async ({ params }) => {
   const id = params.memberId;
+
   const { data, error } = await supabase
     .from("member")
     .select(memberSelect)

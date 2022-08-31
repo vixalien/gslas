@@ -61,7 +61,7 @@ export const GroupPage = ({ group }: { group: Group }) => {
               Edit
             </Button>
             <Button
-              to={`/admin/members/${group.id}/delete${
+              to={`/admin/groups/${group.id}/delete${
                 group.terminated ? "?reactivate" : ""
               }`}
               prefix={group.terminated ? <Icons.Replay /> : <Icons.Delete />}
