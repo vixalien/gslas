@@ -8,3 +8,6 @@ export const supabase = createClient(
 );
 
 export type Tables = Database["public"]["Tables"];
+
+export * from "./auth";
+export * from "./cookie";

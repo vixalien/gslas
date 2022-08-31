@@ -1,5 +1,6 @@
-import type { ActionFunction } from "@remix-run/node";
+import { ActionFunction, LoaderFunction, redirect } from "@remix-run/node";
 import { json } from "@remix-run/node";
+import { Link, useLoaderData } from "@remix-run/react";
 import { z } from "zod";
 import Icons from "~/components/atoms/icons";
 
@@ -14,6 +15,7 @@ import {
   normalizeErrors,
   useParsedActionData,
 } from "~/lib/data";
+import { AuthMember, isAuthenticated, logIn, serialize } from "~/lib/supabase";
 
 interface ILogin {
   username: string;
@@ -21,21 +23,37 @@ interface ILogin {
 }
 
 export default function Login() {
+  const { user } = useLoaderData<{ user: AuthMember }>();
   const parsedData = useParsedActionData<ILogin>();
   const { errors, hasErrors, errorType } = parsedData;
+  const anyErrors = errors as any;
 
   return (
     <div style={{ maxWidth: 600 }}>
       <h1>Login</h1>
+      <Spacer />
       {hasErrors
         ? (
           <>
+            {console.log("error", errors)}
             <Note type="error">
               {errorType === "validation"
                 ? "The data you provided is invalid. Please double check and try again."
-                : `An unexpected error occured: ${
-                  (errors as any)?.name?.toString()
-                }`}
+                : `${anyErrors?.message?.toString()}`}
+              {(anyErrors.code || anyErrors.status)
+                ? ` (Code: ${anyErrors.code || anyErrors.status})`
+                : null}
+            </Note>
+            <Spacer />
+          </>
+        )
+        : null}
+      {user
+        ? (
+          <>
+            <Note type="warning" variant="contrast">
+              User <b>{user.names}</b> is already logged in.{" "}
+              <Link to="/" className="link-text text">Go to dashboard</Link>
             </Note>
             <Spacer />
           </>
@@ -62,6 +80,11 @@ export default function Login() {
             prefix: <Icons.Lock />,
           },
           {
+            component: "spacer",
+            name: "button-spacer",
+            block: 0.5,
+          },
+          {
             component: "button",
             type: "submit",
             name: "submit",
@@ -70,18 +93,17 @@ export default function Login() {
           },
         ]}
       >
-        <Spacer block={0.5} />
-        <Stack
-          gap={8}
-          direction={{
-            sm: "column",
-            md: "row",
-            lg: "row",
-          }}
-        >
-          <Button variant="inline" to="signup" flex>Sign up</Button>
-          <Button variant="ghost" flex>Forgot password</Button>
-        </Stack>
+        <Spacer block={.5} />
+        <div>
+          <Button color="secondary" to="/session/forgot" flex>
+            Forgot password
+          </Button>
+        </div>
+        <Spacer block={2} />
+        <div>
+          <h5>Already have an account?</h5>
+          <Button variant="inline" to="/session/signup" flex>Sign up</Button>
+        </div>
       </CustomForm>
     </div>
   );
@@ -96,9 +118,30 @@ export const action: ActionFunction = async ({ request }) => {
   const values = await getFormObject(request);
 
   try {
-    const data = memberSchema.parse(values);
-    return json({ values });
+    const login = memberSchema.parse(values);
+
+    const { access_token, expires_at, expires_in } = await logIn(
+      login.username,
+      login.password,
+    );
+
+    return redirect("/", {
+      headers: {
+        "Set-Cookie": await serialize(access_token, {
+          expires: expires_at ? new Date(expires_at) : undefined,
+          maxAge: expires_in,
+        }),
+      },
+    });
   } catch (errors) {
     return json({ errors: normalizeErrors<keyof ILogin>(errors), values });
   }
+};
+
+export const loader: LoaderFunction = async ({ request }) => {
+  const user = await isAuthenticated(request, true);
+
+  return json({
+    user,
+  });
 };

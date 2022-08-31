@@ -1,56 +1,95 @@
-import { Form } from "@remix-run/react";
+import {
+  ActionFunction,
+  json,
+  LoaderFunction,
+  redirect,
+} from "@remix-run/node";
+import { useLoaderData } from "@remix-run/react";
 
 import Spacer from "~/components/atoms/spacer";
-import Stack from "~/components/atoms/stack";
-import Button from "~/components/molecules/button";
 import Description from "~/components/molecules/description";
-import Input from "~/components/molecules/input";
-import Select from "~/components/molecules/select";
+import Card from "~/components/organisms/card";
+import {
+  getFormObject,
+  normalizeErrors,
+  useParsedActionData,
+} from "~/lib/data";
+
+import { supabase, signUp } from "~/lib/supabase";
+
+import { EditMember, Group, Member } from "~/structured/members";
+
+type WithGroups = { groups: Pick<Group, "id" | "name">[] };
 
 export default function Login() {
+  const loaderData = useLoaderData<LoaderData>();
+  const actionData = useParsedActionData<Member, WithGroups>();
+
   return (
     <div style={{ maxWidth: 600 }}>
       <h1>Signup</h1>
-      <Description title="Provide your credentials">
-        Enter the required details to create an account. After you create your
-        account, the administration of your group will have to approve the
-        account before you can log in. You'll get a notification when your
-        account is approved.
-      </Description>
       <Spacer />
-      <Form method="get">
-        <Stack gap={12} column align="stretch">
-          <Input name="names" label="Names" />
-          <Input name="phone" label="Telephone" type="tel" />
-          <Input name="email" label="E-mail" type="email" />
-          <Select
-            name="group"
-            label="Saving Groups"
-            options={[
-              { text: "New", value: "new" },
-              { divider: true },
-              { text: "Group 1", value: "group-1" },
-              { text: "Group 2", value: "group-2" },
-              { text: "Group 3", value: "group-3" },
-              { text: "Group 4", value: "group-4" },
-            ]}
-          />
-          <Input name="password" label="Password" type="password" />
-          <Spacer />
-          <Stack
-            gap={8}
-            align="stretch"
-            direction={{
-              sm: "column",
-              md: "row",
-              lg: "row",
-            }}
-          >
-            <Button type="submit">Sign Up</Button>
-            <Button variant="inline" to="login">Login</Button>
-          </Stack>
-        </Stack>
-      </Form>
+      <Card>
+        <Description title="Provide your credentials">
+          Enter the required details to create an account. After you create your
+          account, the administration of your group will have to approve the
+          account before you can log in. You'll get a notification when your
+          account is approved.
+        </Description>
+      </Card>
+      <Spacer />
+      <EditMember
+        data={actionData}
+        groups={loaderData.groups}
+        editing={false}
+        button="Signup"
+        submitting="Signing up..."
+      />
     </div>
   );
 }
+
+interface LoaderData {
+  groups: Pick<Group, "name" | "id">[];
+}
+
+export const loader: LoaderFunction = async () => {
+  const { data, error } = await supabase
+    .from("group")
+    .select("name,id")
+    .eq("terminated", false);
+
+  if (error) throw error;
+
+  return {
+    groups: data,
+  } as LoaderData;
+};
+
+export const action: ActionFunction = async ({ request, params }) => {
+  const values = await getFormObject(request);
+
+  const { data: groups, error: groupErrors } = await supabase
+    .from("group")
+    .select("id,name")
+    .eq("terminated", false);
+
+  try {
+    if (groupErrors) throw groupErrors;
+
+    const { id } = await signUp(values as Record<string, string>);
+
+    return redirect(`/admin/members/${id}`);
+  } catch (errors) {
+    return json({
+      errors: normalizeErrors<keyof Member>(errors),
+      values: {
+        ...values,
+        // types aren't equal
+        group: groups?.find(({ id }) => id == values.group_id),
+        hello: "hola",
+      },
+      groups,
+    });
+  }
+};
