@@ -2,8 +2,6 @@ import Icons from "~/components/atoms/icons";
 
 const BooleanIndicator = (reversed = false) => {
   return (value: string) => {
-    if (!value) return;
-
     let adjustedValue = reversed ? !value : !!value;
 
     return (
