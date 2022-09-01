@@ -92,6 +92,7 @@ const Switch = (
               {items?.map((item) => {
                 return (
                   <option
+                    key={item.value}
                     value={item.value}
                     disabled={disabled || item.disabled || undefined}
                   >

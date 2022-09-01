@@ -1,4 +1,5 @@
-import { LoaderFunction, redirect } from "@remix-run/node";
+import type { LoaderFunction } from "@remix-run/node";
+import { redirect } from "@remix-run/node";
 import { supabase } from "~/lib/supabase";
 
 export const loader: LoaderFunction = async ({ request, params }) => {

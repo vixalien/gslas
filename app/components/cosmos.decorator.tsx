@@ -1,8 +1,8 @@
-import { RemixBrowser } from "@remix-run/react";
 import { CustomApp } from "~/root";
 import { MemoryRouter } from "react-router-dom";
-import { lazy, Suspense, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { createTransitionManager } from "@remix-run/react/dist/transition";
+import type { RemixEntryContext as ImportedRemixEntryContext } from "@remix-run/react/dist/components";
 
 const clientRoutes = [
   {
@@ -62,8 +62,9 @@ const Decorator = ({ children }: { children: any }) => {
       "@remix-run/react/dist/esm/components"
     ).then(
       (
-        { RemixEntryContext }:
-          typeof import("@remix-run/react/dist/components"),
+        { RemixEntryContext }: {
+          RemixEntryContext: typeof ImportedRemixEntryContext;
+        },
       ) => {
         setResult(
           <RemixEntryContext.Provider value={context}>

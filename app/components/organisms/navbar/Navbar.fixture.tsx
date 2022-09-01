@@ -1,7 +1,7 @@
 import Badge from "~/components/atoms/badge";
 import { Navbar, NavbarGroup, NavbarItem } from ".";
 
-import { name } from "~/constants/app.json"
+import { name } from "~/constants/app.json";
 
 const Style = () => {
   return (

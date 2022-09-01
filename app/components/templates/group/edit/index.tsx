@@ -1,12 +1,15 @@
-import { ChangeEvent, useEffect, useState } from "react";
+import type { ChangeEvent } from "react";
+import { useEffect, useState } from "react";
 import { flushSync } from "react-dom";
+import { capitalize } from "written";
 
 import Spacer from "~/components/atoms/spacer";
-import { ListOption } from "~/components/molecules/select";
-import { Column } from "~/components/organisms/table";
-import Form, { FormSchemaItem } from "~/components/organisms/form";
-
-import { ParsedData } from "~/lib/data";
+import Note from "~/components/molecules/note";
+import type { ListOption } from "~/components/molecules/select";
+import Card from "~/components/organisms/card";
+import type { FormSchemaItem } from "~/components/organisms/form";
+import Form from "~/components/organisms/form";
+import type { ParsedData } from "~/lib/data";
 import {
   getCells,
   getDistricts,
@@ -14,98 +17,8 @@ import {
   getSectors,
   getVillages,
 } from "~/lib/rwanda";
-import { capitalize } from "written";
-import Note from "~/components/molecules/note";
-import { Link } from "@remix-run/react";
 
-import { Tables } from "~/lib/supabase";
-import { prettyDate } from "~/lib/date";
-import BooleanIndicator from "~/lib/reusables/boolean-indicator";
-import Card from "~/components/organisms/card";
-
-export const groupColumns: Column[] = [
-  {
-    header: "ID",
-    accessor: "id",
-    numeral: true,
-  },
-  {
-    header: "Group name",
-    accessor: "name",
-    format: (name, group, details) => {
-      if (details) return name;
-      return (
-        <Link
-          className="text text-link"
-          to={`/admin/groups/${group.id}`}
-        >
-          {name}
-        </Link>
-      );
-    },
-  },
-  {
-    header: "Phone",
-    accessor: "phone",
-  },
-  {
-    header: "Email",
-    accessor: "email",
-  },
-  {
-    header: "Province",
-    accessor: "province",
-  },
-  {
-    header: "Country",
-    accessor: "country",
-  },
-  {
-    header: "District",
-    accessor: "district",
-  },
-  {
-    header: "Sector",
-    accessor: "sector",
-  },
-  {
-    header: "Cell",
-    accessor: "cell",
-  },
-  {
-    header: "Village",
-    accessor: "village",
-  },
-  {
-    header: "Registered At",
-    accessor: "created_at",
-    table: false,
-    format: (d, _) => prettyDate(new Date(d), { msLong: true, ms: true }),
-    numeral: true,
-  },
-  {
-    header: "Deleted",
-    accessor: "terminated",
-    details: "present",
-    table: false,
-    format: BooleanIndicator(true),
-  },
-];
-
-export const groupFields = [
-  "id",
-  "name",
-  "district",
-  "sector",
-  "cell",
-  "village",
-  "province",
-  "phone",
-  "email",
-  "created_at",
-  "country",
-  "terminated",
-] as const;
+import type { Group } from "../data";
 
 const getOptions = (data?: string[]): ListOption[] | undefined => {
   if (!data) return undefined;
@@ -141,7 +54,7 @@ const getAllData = (
 export const EditGroup = (
   { data, button = "Create Group", submitting = "Creating Group...", editing }:
     {
-      data: ParsedData<Tables["group"]["Row"]>;
+      data: ParsedData<Group>;
       button?: string;
       submitting?: string;
       editing?: boolean;

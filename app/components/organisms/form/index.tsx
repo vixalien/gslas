@@ -18,8 +18,10 @@ import type { SwitchProps } from "~/components/molecules/switch";
 import Switch from "~/components/molecules/switch";
 import type { ButtonProps } from "~/components/molecules/button";
 import Button from "~/components/molecules/button";
-import Spacer, { SpacerProps } from "~/components/atoms/spacer";
-import Toggle, { ToggleProps } from "~/components/atoms/toggle";
+import type { SpacerProps } from "~/components/atoms/spacer";
+import Spacer from "~/components/atoms/spacer";
+import type { ToggleProps } from "~/components/atoms/toggle";
+import Toggle from "~/components/atoms/toggle";
 
 import type { ParsedData, ValidationError } from "~/lib/data";
 
@@ -96,7 +98,7 @@ const RenderItem = <Data extends {}>(
   const transition = useTransition();
 
   const value =
-    (!!data?.hasValues ? data.values?.[props.name as keyof Data] : undefined) as
+    (data?.hasValues ? data.values?.[props.name as keyof Data] : undefined) as
       | string
       | undefined;
 

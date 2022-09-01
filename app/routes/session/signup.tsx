@@ -1,9 +1,5 @@
-import {
-  ActionFunction,
-  json,
-  LoaderFunction,
-  redirect,
-} from "@remix-run/node";
+import type { ActionFunction, LoaderFunction } from "@remix-run/node";
+import { json, redirect } from "@remix-run/node";
 import { useLoaderData } from "@remix-run/react";
 
 import Spacer from "~/components/atoms/spacer";
@@ -15,9 +11,10 @@ import {
   useParsedActionData,
 } from "~/lib/data";
 
-import { supabase, signUp } from "~/lib/supabase";
+import { signUp, supabase } from "~/lib/supabase";
 
-import { EditMember, Group, Member } from "~/structured/members";
+import type { Group, Member } from "~/components/templates/member";
+import { EditMember } from "~/components/templates/member";
 
 type WithGroups = { groups: Pick<Group, "id" | "name">[] };
 

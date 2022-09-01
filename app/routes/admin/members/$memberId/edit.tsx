@@ -1,12 +1,7 @@
-import {
-  ActionFunction,
-  json,
-  LoaderFunction,
-  redirect,
-} from "@remix-run/node";
-import { useLoaderData, useTransition } from "@remix-run/react";
+import type { ActionFunction, LoaderFunction } from "@remix-run/node";
+import { json, redirect } from "@remix-run/node";
+import { useTransition } from "@remix-run/react";
 import { z } from "zod";
-import { capitalize, parseNumber } from "written";
 
 import Stack from "~/components/atoms/stack";
 
@@ -16,11 +11,15 @@ import {
   useParsedActionData,
   useParsedLoaderData,
 } from "~/lib/data";
-import { supabase, Tables } from "~/lib/supabase";
+import { supabase } from "~/lib/supabase";
 
-import { EditMember, Group, Member, memberSelect } from "~/structured/members";
-import { MemberPage, Warnings } from ".";
-import { groupFields } from "~/structured/groups";
+import type { Group, Member } from "~/components/templates/member";
+import {
+  EditMember,
+  MemberPage,
+  memberSelect,
+  Warnings,
+} from "~/components/templates/member";
 
 type WithGroups = { groups: Pick<Group, "id" | "name">[] };
 

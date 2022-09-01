@@ -18,8 +18,6 @@ export const prettyDate = (
   const time = ms(diff, msLong ? { long: true } : undefined);
   const formatted = date.toLocaleDateString(lang ?? "en-US", { dateStyle });
   return `${formatted} ${
-    (msEnabled == true)
-      ? `(${time} ${diff > 0 ? "ago" : "in the future"})`
-      : ""
+    (msEnabled == true) ? `(${time} ${diff > 0 ? "ago" : "in the future"})` : ""
   }`;
 };

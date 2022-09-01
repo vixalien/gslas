@@ -1,4 +1,5 @@
-import { ClassAttributes, useEffect } from "react";
+import type { ClassAttributes } from "react";
+import { useEffect } from "react";
 import { useRef, useState } from "react";
 import cn from "classnames";
 import type { Placement } from "@floating-ui/react-dom-interactions";
@@ -355,12 +356,13 @@ const Select = (
             >
               {managedGroups?.map((group) => {
                 return (
-                  <optgroup label={group.title}>
+                  <optgroup key={group.title} label={group.title}>
                     {(group.options
                       .filter((option) => !isDivider(option)) as OptionProps[])
                       .map((option) => {
                         return (
                           <option
+                            key={option.value}
                             value={option.value}
                             disabled={option.disabled}
                           >

@@ -13,7 +13,9 @@ export interface ToggleProps
   error?: any;
 }
 
-const Toggle = ({ className, label, tooltip, error, ...props }: ToggleProps) => {
+const Toggle = (
+  { className, label, tooltip, error, ...props }: ToggleProps,
+) => {
   return (
     <div>
       {label

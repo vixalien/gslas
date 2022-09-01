@@ -1,9 +1,5 @@
-import {
-  ActionFunction,
-  json,
-  LoaderFunction,
-  redirect,
-} from "@remix-run/node";
+import type { ActionFunction, LoaderFunction } from "@remix-run/node";
+import { json, redirect } from "@remix-run/node";
 import { useTransition } from "@remix-run/react";
 import { z } from "zod";
 import { capitalize, parseNumber } from "written";
@@ -14,10 +10,11 @@ import {
   useParsedActionData,
   useParsedLoaderData,
 } from "~/lib/data";
-import { supabase, Tables } from "~/lib/supabase";
+import type { Tables } from "~/lib/supabase";
+import { supabase } from "~/lib/supabase";
 
-import { EditGroup, groupFields } from "~/structured/groups";
-import { GroupPage, Warnings } from ".";
+import { EditGroup, GroupPage, Warnings } from "~/components/templates/group";
+
 import Stack from "~/components/atoms/stack";
 
 type Group = Tables["group"]["Update"];

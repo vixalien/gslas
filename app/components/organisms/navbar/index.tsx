@@ -1,4 +1,5 @@
-import { NavLinkProps, useLocation } from "@remix-run/react";
+import type { NavLinkProps } from "@remix-run/react";
+import { useLocation } from "@remix-run/react";
 import { Link, NavLink } from "@remix-run/react";
 import cn from "classnames";
 import { useEffect, useState } from "react";

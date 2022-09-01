@@ -1,11 +1,11 @@
-import { ActionFunction, LoaderFunction, redirect } from "@remix-run/node";
+import type { ActionFunction, LoaderFunction } from "@remix-run/node";
+import { redirect } from "@remix-run/node";
 import { json } from "@remix-run/node";
 import { Link, useLoaderData } from "@remix-run/react";
 import { z } from "zod";
 import Icons from "~/components/atoms/icons";
 
 import Spacer from "~/components/atoms/spacer";
-import Stack from "~/components/atoms/stack";
 import Button from "~/components/molecules/button";
 import Note from "~/components/molecules/note";
 import CustomForm from "~/components/organisms/form";
@@ -15,7 +15,8 @@ import {
   normalizeErrors,
   useParsedActionData,
 } from "~/lib/data";
-import { AuthMember, isAuthenticated, logIn, serialize } from "~/lib/supabase";
+import type { AuthMember } from "~/lib/supabase";
+import { isAuthenticated, logIn, serialize } from "~/lib/supabase";
 
 interface ILogin {
   username: string;

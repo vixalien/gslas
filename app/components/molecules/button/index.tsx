@@ -22,17 +22,19 @@ interface RawButtonProps {
   suffix?: any;
 }
 
-type LinkButtonProps = Omit<LinkProps, "prefix"> & {
-  to: LinkProps["to"];
-} & RawButtonProps & {
-  prefix?: any;
-};
+type LinkButtonProps =
+  & Omit<LinkProps, "prefix">
+  & {
+    to: LinkProps["to"];
+  }
+  & RawButtonProps
+  & {
+    prefix?: any;
+  };
 
 type HTMLButtonProps = HTMLAttributes<HTMLButtonElement> & {
   to?: undefined;
 } & RawButtonProps;
-
-type o =LinkButtonProps["prefix"];
 
 export type ButtonProps = LinkButtonProps | HTMLButtonProps;
 

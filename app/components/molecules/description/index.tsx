@@ -1,7 +1,8 @@
 import cn from "classnames";
 import Icons from "~/components/atoms/icons";
 import Stack from "~/components/atoms/stack";
-import { Column, getValue, Row } from "~/components/organisms/table";
+import type { Column, Row } from "~/components/organisms/table";
+import { getValue } from "~/components/organisms/table";
 import Tooltip from "../tooltip";
 
 export interface DescriptionProps {

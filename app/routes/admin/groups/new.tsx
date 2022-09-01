@@ -11,16 +11,13 @@ import {
   normalizeErrors,
   useParsedActionData,
 } from "~/lib/data";
-import { supabase, Tables } from "~/lib/supabase";
+import { supabase } from "~/lib/supabase";
 
-import { EditGroup } from "~/structured/groups";
-
-import { GroupPage } from "./$groupId";
-
-type Group = Tables["group"]["Insert"];
+import type { InsertGroup } from "~/components/templates/group";
+import { EditGroup, GroupPage } from "~/components/templates/group";
 
 export default function Login() {
-  const parsedData = useParsedActionData<Group>();
+  const parsedData = useParsedActionData<InsertGroup>();
   const transition = useTransition();
 
   if (transition.submission) {
@@ -57,11 +54,11 @@ export const action: ActionFunction = async ({ request }) => {
   try {
     const group = groupSchema.parse(values);
     const { data, error } = await supabase
-      .from<Group>("group")
+      .from<InsertGroup>("group")
       .insert([group]);
     if (error) throw error;
     return redirect(`/admin/groups/${data[0].id!}`);
   } catch (errors) {
-    return json({ errors: normalizeErrors<keyof Group>(errors), values });
+    return json({ errors: normalizeErrors<keyof InsertGroup>(errors), values });
   }
 };

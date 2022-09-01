@@ -1,8 +1,9 @@
-import { LoaderFunction, redirect } from "@remix-run/node";
+import type { LoaderFunction } from "@remix-run/node";
+import { redirect } from "@remix-run/node";
 import { supabase } from "~/lib/supabase";
 
 export const loader: LoaderFunction = async ({ params, request }) => {
-  const reactivate = new URL(request.url).searchParams.has("reactivate")
+  const reactivate = new URL(request.url).searchParams.has("reactivate");
 
   const id = params.memberId;
   if (!id) {

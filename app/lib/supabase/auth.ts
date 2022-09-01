@@ -1,6 +1,7 @@
 import { omit } from "lodash";
 import { z } from "zod";
-import { supabase, Tables } from ".";
+import type { Tables } from ".";
+import { supabase } from ".";
 import { supabaseToken } from "./cookie";
 
 const memberSchema = z.object({
