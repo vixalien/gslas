@@ -147,6 +147,7 @@ export const getMemberColumns = (showGroup: boolean) => {
     {
       header: "ID Card No.",
       accessor: "idcard",
+      numeral: true,
       format: (e) => e.toString(),
     },
     {

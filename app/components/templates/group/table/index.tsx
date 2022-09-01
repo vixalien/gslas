@@ -48,12 +48,12 @@ export const groupColumns: Column[] = [
     accessor: "email",
   },
   {
-    header: "Province",
-    accessor: "province",
-  },
-  {
     header: "Country",
     accessor: "country",
+  },
+  {
+    header: "Province",
+    accessor: "province",
   },
   {
     header: "District",

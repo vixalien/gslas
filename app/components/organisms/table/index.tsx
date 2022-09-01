@@ -139,6 +139,7 @@ const TableRow = <T extends Row>(
               <td
                 className={cn(className, column.columnClassName, {
                   ellipsis: column.ellipsis,
+                  numeral: column.numeral,
                 })}
                 key={column.key ?? column.header ?? index}
                 style={{

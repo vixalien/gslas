@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
 import { useEffect } from "react";
-import type { HeadersFunction } from "@remix-run/node";
+import type { HeadersFunction, MetaFunction } from "@remix-run/node";
 import type { LinksFunction } from "@remix-run/node";
 
 /// @ts-ignore - is generated everytime by cosmos
@@ -21,6 +21,12 @@ export const links: LinksFunction = () => {
 export const headers: HeadersFunction = () => {
   return { "Access-Control-Allow-Origin": "*" };
 };
+
+export const meta: MetaFunction = () => {
+  return {
+    title: "GSLAs - Cosmos",
+  }
+}
 
 function Cosmos() {
   const [cosmosLoaded, setCosmosLoaded] = useState(false);
