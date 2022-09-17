@@ -14,27 +14,27 @@ import type { Column } from "~/components/organisms/table";
 import Table from "~/components/organisms/table";
 import { prettyDate } from "~/lib/date";
 
-import type { Member, OptMember } from "../data";
+import type { MemberWithGroup, MemberWithOptGroup } from "../data";
 
 export interface MemberTableProps {
   children: any;
 }
 
 export const MemberTable = ({ members, showGroup = true }: {
-  members: Member[];
+  members: MemberWithGroup[];
   showGroup?: boolean;
 }) => {
   const [search, setSearch] = useState("");
   const [activated, setActivated] = useState<"all" | true | false>("all");
 
-  const rows = useMemo(() => members, [members]) as Member[];
+  const rows = useMemo(() => members, [members]) as MemberWithGroup[];
 
-  const searchFilter = useCallback((members: Member[]) => {
+  const searchFilter = useCallback((members: MemberWithGroup[]) => {
     if (!search) return members;
     return matchSorter(members, search, { keys: ["names"] });
   }, [search]);
 
-  const activatedFilter = useCallback((members: Member[]) => {
+  const activatedFilter = useCallback((members: MemberWithGroup[]) => {
     if (activated === "all") return members;
     return members.filter((member) => member.active === activated);
   }, [activated]);
@@ -119,7 +119,17 @@ export const MemberTable = ({ members, showGroup = true }: {
 };
 export default MemberTable;
 
-export const getMemberColumns = (showGroup: boolean) => {
+interface GetMemberColumnsProps {
+  showGroup?: boolean;
+  showLinks?: boolean;
+  profile?: boolean;
+}
+
+export const getMemberColumns = (data?: boolean | GetMemberColumnsProps) => {
+  const props: GetMemberColumnsProps = {};
+  if (typeof data === "boolean") props.showGroup = data;
+  if (typeof data === "object") Object.assign(props, data);
+
   return [
     {
       header: "Names",
@@ -155,11 +165,12 @@ export const getMemberColumns = (showGroup: boolean) => {
       accessor: "gender",
       format: capitalize,
     },
-    ...(showGroup
+    ...(props.showGroup
       ? [{
         header: "Group",
         accessor: "group",
         getValue(row: any) {
+          if (props.showLinks === false) return row.group!.name;
           return (
             <Link
               className="text link-text"
@@ -171,12 +182,6 @@ export const getMemberColumns = (showGroup: boolean) => {
         },
       }]
       : []),
-
-    {
-      header: "Active",
-      accessor: "active",
-      format: BooleanIndicator(),
-    },
     {
       header: "Registered At",
       accessor: "created_at",
@@ -184,12 +189,16 @@ export const getMemberColumns = (showGroup: boolean) => {
       format: (d, _) => prettyDate(new Date(d), { msLong: true, ms: true }),
       numeral: true,
     },
-    {
+    ...(props.profile ? [] : [{
+      header: "Active",
+      accessor: "active",
+      format: BooleanIndicator(),
+    }, {
       header: "Deleted",
       accessor: "terminated",
       details: "present",
       table: false,
       format: BooleanIndicator(true),
-    },
-  ] as Column<OptMember<"id" | "name">>[];
+    }]),
+  ] as Column<MemberWithOptGroup<"id" | "name">>[];
 };

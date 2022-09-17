@@ -13,14 +13,14 @@ import {
 
 import { signUp, supabase } from "~/lib/supabase";
 
-import type { Group, Member } from "~/components/templates/member";
+import type { Group, MemberWithGroup } from "~/components/templates/member";
 import { EditMember } from "~/components/templates/member";
 
 type WithGroups = { groups: Pick<Group, "id" | "name">[] };
 
 export default function Login() {
   const loaderData = useLoaderData<LoaderData>();
-  const actionData = useParsedActionData<Member, WithGroups>();
+  const actionData = useParsedActionData<MemberWithGroup, WithGroups>();
 
   return (
     <div style={{ maxWidth: 600 }}>
@@ -39,6 +39,7 @@ export default function Login() {
         data={actionData}
         groups={loaderData.groups}
         editing={false}
+        password={true}
         button="Signup"
         submitting="Signing up..."
       />
@@ -79,7 +80,7 @@ export const action: ActionFunction = async ({ request, params }) => {
     return redirect(`/admin/members/${id}`);
   } catch (errors) {
     return json({
-      errors: normalizeErrors<keyof Member>(errors),
+      errors: normalizeErrors<keyof MemberWithGroup>(errors),
       values: {
         ...values,
         // types aren't equal

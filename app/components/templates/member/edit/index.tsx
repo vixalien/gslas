@@ -4,7 +4,7 @@ import Card from "~/components/organisms/card";
 import type { FormSchemaItem } from "~/components/organisms/form";
 import Form from "~/components/organisms/form";
 import type { ParsedData } from "~/lib/data";
-import type { Group, Member } from "../data";
+import type { Group, MemberWithGroup } from "../data";
 
 export const EditMember = (
   {
@@ -13,19 +13,23 @@ export const EditMember = (
     submitting = "Creating Member...",
     groups,
     editing = false,
+    profile = false,
+    password = false,
   }: {
-    data?: ParsedData<Member>;
+    data?: ParsedData<MemberWithGroup>;
     button?: string;
     submitting?: string;
-    groups: Pick<Group, "id" | "name">[];
+    groups?: Pick<Group, "id" | "name">[];
     editing?: boolean;
+    profile?: boolean;
+    password?: boolean;
   },
 ) => {
-  const ifEditingIs = (
+  const ifCondition = (
     condition: boolean,
     data: FormSchemaItem[],
   ): FormSchemaItem[] => {
-    if (!!editing === !!condition) {
+    if (condition) {
       return data;
     } else {
       return [];
@@ -62,7 +66,7 @@ export const EditMember = (
               minLength: 4,
               maxLength: 100,
             },
-            ...ifEditingIs(false, [{
+            ...ifCondition(password === true, [{
               component: "schema",
               name: "password_group",
               direction: {
@@ -154,22 +158,24 @@ export const EditMember = (
                 },
               ],
             },
-            {
-              component: "spacer",
-              name: "end-spacer",
-              block: 0.5,
-            },
-            {
-              component: "select",
-              name: "group_id",
-              label: "Group",
-              options: groups?.map((group) => {
-                return { text: group.name, value: group.id.toString() };
-              }) ?? [],
-              required: true,
-              defaultValue: data?.values.group_id?.toString(),
-            },
-            ...ifEditingIs(true, [
+            ...ifCondition(!!groups, [
+              {
+                component: "spacer",
+                name: "end-spacer",
+                block: 0.5,
+              },
+              {
+                component: "select",
+                name: "group_id",
+                label: "Group",
+                options: groups?.map((group) => {
+                  return { text: group.name, value: group.id.toString() };
+                }) ?? [],
+                required: true,
+                defaultValue: data?.values.group_id?.toString(),
+              },
+            ]),
+            ...ifCondition(editing === true && profile === false, [
               {
                 component: "toggle",
                 label: "Active",
@@ -188,6 +194,16 @@ export const EditMember = (
               children: button,
               submitting: submitting,
             },
+            ...ifCondition(profile === true, [
+              {
+                component: "button",
+                type: "button",
+                name: "change-password",
+                children: "Change Password",
+                to: "/member/account/change-password",
+                variant: "inline",
+              },
+            ]),
           ]}
         >
           <Spacer block={0.5} />
@@ -196,3 +212,5 @@ export const EditMember = (
     </>
   );
 };
+
+export * from "./change-password";

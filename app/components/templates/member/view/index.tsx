@@ -5,7 +5,7 @@ import Button from "~/components/molecules/button";
 import { Keyset } from "~/components/molecules/description";
 import Note from "~/components/molecules/note";
 import Card from "~/components/organisms/card";
-import type { Member } from "../data";
+import type { MemberWithGroup } from "../data";
 import { getMemberColumns } from "../table";
 
 export const Warnings = (
@@ -45,10 +45,18 @@ export const Warnings = (
   );
 };
 
-export const MemberPage = ({ member }: { member: Member }) => {
+interface MemberPageProps {
+  member: MemberWithGroup;
+  showLinks?: boolean;
+  profile?: boolean;
+}
+
+export const MemberPage = ({ member, showLinks, profile }: MemberPageProps) => {
+  const title = profile ? "Account" : "Member";
+
   return (
     <div style={{ maxWidth: 600 }}>
-      <h1>Member</h1>
+      <h1>{title}</h1>
       <Spacer />
       <Warnings
         terminated={member.terminated}
@@ -56,30 +64,50 @@ export const MemberPage = ({ member }: { member: Member }) => {
         group_name={member.group.name}
       />
       <Card
-        title="Member details"
+        title={`${title} details`}
         actions={
           <Stack row gap={12}>
             <Button
-              to={`/admin/members/${member.id}/edit`}
+              to={profile
+                ? `/member/account/edit`
+                : `/admin/members/${member.id}/edit`}
               prefix={<Icons.Edit />}
             >
               Edit
             </Button>
-            <Button
-              to={`/admin/members/${member.id}/delete${
-                member.terminated ? "?reactivate" : ""
-              }`}
-              prefix={member.terminated ? <Icons.Replay /> : <Icons.Delete />}
-              color="error"
-              variant="inline"
-            >
-              {member.terminated ? "Reactivate" : "Delete"}
-            </Button>
+            {profile
+              ? (
+                <Button
+                  to={`/member/account/logout`}
+                  color="error"
+                  variant="inline"
+                >
+                  Log Out
+                </Button>
+              )
+              : (
+                <Button
+                  to={`/admin/members/${member.id}/delete${
+                    member.terminated ? "?reactivate" : ""
+                  }`}
+                  prefix={member.terminated
+                    ? <Icons.Replay />
+                    : <Icons.Delete />}
+                  color="error"
+                  variant="inline"
+                >
+                  {member.terminated ? "Reactivate" : "Delete"}
+                </Button>
+              )}
           </Stack>
         }
       >
         <Keyset
-          columns={getMemberColumns(true)}
+          columns={getMemberColumns({
+            showGroup: true,
+            showLinks,
+            profile: true,
+          })}
           row={member}
         />
       </Card>
