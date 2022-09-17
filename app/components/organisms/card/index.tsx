@@ -105,11 +105,13 @@ export const StatusCards = (
             hero={card.title}
             status={card.subtitle}
             style={{ flex: 1 }}
-            actions={
-              <Button size="small" to={card.to} variant="inline">
-                {card.link} <Icons.RightArrow />
-              </Button>
-            }
+            actions={card.link
+              ? (
+                <Button size="small" to={card.to} variant="inline">
+                  {card.link} <Icons.RightArrow />
+                </Button>
+              )
+              : ""}
           />
         );
       })}
