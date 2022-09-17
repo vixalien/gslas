@@ -59,7 +59,7 @@ export interface Database {
           group_id?: number;
         };
       };
-      request: {
+      contribution: {
         Row: {
           id: number;
           initiator_id: string;
@@ -163,6 +163,15 @@ export interface Database {
         };
       };
     };
-    Functions: {};
+    Views: {
+      [_ in never]: never;
+    };
+    Functions: {
+      [_ in never]: never;
+    };
+    Enums: {
+      [_ in never]: never;
+    };
   };
 }
+
