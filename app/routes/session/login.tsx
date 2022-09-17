@@ -70,6 +70,7 @@ export default function Login() {
             label: "E-mail",
             required: true,
             type: "email",
+            autoComplete: "email",
             prefix: <Icons.User />,
           },
           {
@@ -78,6 +79,7 @@ export default function Login() {
             name: "password",
             label: "Password",
             required: true,
+            autoComplete: "current-password",
             prefix: <Icons.Lock />,
           },
           {
@@ -126,7 +128,7 @@ export const action: ActionFunction = async ({ request }) => {
       login.password,
     );
 
-    return redirect("/", {
+    return redirect("/member/account", {
       headers: {
         "Set-Cookie": await serialize(access_token, {
           expires: expires_at ? new Date(expires_at) : undefined,
