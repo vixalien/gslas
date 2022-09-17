@@ -10,7 +10,7 @@ import type { RadioGroupProps, RadioItemProps } from "~/components/atoms/radio";
 import RadioItem, { RadioGroup } from "~/components/atoms/radio";
 import type { StackProps } from "~/components/atoms/stack";
 import Stack from "~/components/atoms/stack";
-import type { InputProps } from "~/components/molecules/input";
+import { InputProps, Textarea, TextareaProps } from "~/components/molecules/input";
 import Input from "~/components/molecules/input";
 import type { SingleOrMultiSelectProps } from "~/components/molecules/select";
 import Select from "~/components/molecules/select";
@@ -35,6 +35,10 @@ export interface BaseSchemaItem {
 
 export type InputSchemaItem = BaseSchemaItem & InputProps & {
   component: "input";
+};
+
+export type TextareaSchemaItem = BaseSchemaItem & TextareaProps & {
+  component: "textarea";
 };
 
 export type SelectSchemaItem = BaseSchemaItem & SingleOrMultiSelectProps & {
@@ -82,6 +86,7 @@ export type SchemaSchemaItem =
 export type FormSchemaItem =
   | SchemaSchemaItem
   | InputSchemaItem
+  | TextareaSchemaItem
   | SelectSchemaItem
   | CheckboxSchemaItem
   | RadioGroupSchemaItem
@@ -145,6 +150,14 @@ const RenderItem = <Data extends {}>(
           {...getProps<InputProps>(props)}
         />
       );
+      case "textarea":
+        return (
+          <Textarea
+            error={error?.message}
+            defaultValue={value}
+            {...getProps<TextareaProps>(props)}
+          />
+        );
     case "radio-group":
       return (
         <RadioGroup value={value} {...getProps(props, ["radios"])}>
@@ -232,7 +245,7 @@ const SchemaItem = (
 
 export interface FormProps<Data extends {}> extends RemixFormProps {
   schema: FormSchemaItem[];
-  children: any;
+  children?: any;
   data?: ParsedData<Data>;
 }
 
