@@ -64,7 +64,14 @@ export const logIn = async (email: string, password: string) => {
       password: password,
     });
 
-  if (error) throw error;
+  if (error && error.status !== 400) {
+    // @ts-expect-error custom
+    error.original_message = error.message;
+    error.message = "Couldn't log you in. An unexpected error happened";
+    throw error;
+  } else if (error) {
+    throw error;
+  }
 
   if (!session) {
     throw new Error("No account with given email and password found");
@@ -84,14 +91,33 @@ export const getRawUser = async (access_token: string) => {
   return user;
 };
 
-export const getUser = async (access_token: string) => {
+interface GetUserProps {
+  group?: boolean;
+  showTerminated?: boolean;
+}
+
+export const getUser = async (
+  access_token: string,
+  { group = false, showTerminated = false }: GetUserProps = {},
+) => {
   const rawUser = await getRawUser(access_token);
 
-  const { data, error } = await supabase
+  const str = `*${
+    (group || showTerminated === false) ? ",group!group_id(name,id)" : ""
+  }`;
+
+  const query = supabase
     .from("member")
-    .select("*")
+    .select(str)
     .eq("id", rawUser.id)
     .limit(1);
+
+  if (showTerminated == false) {
+    query.eq("terminated", false);
+    query.eq("group.terminated", false);
+  }
+
+  const { data, error } = await query;
 
   if (error) throw error;
   if (!data.length) throw new Error("Not logged in!");
@@ -106,7 +132,7 @@ const getToken = async (request: Request) => {
 type IsAuthenticated =
   & ((
     request: Request,
-    validateAndReturnUser: true,
+    validateAndReturnUser: true | GetUserProps,
   ) => Promise<AuthMember | false>)
   & ((
     request: Request,
@@ -128,6 +154,15 @@ export const isAuthenticated: IsAuthenticated = async (
   } else {
     return false;
   }
+};
+
+export const getAuthenticatedUser = async (
+  request: Request,
+  options?: GetUserProps,
+): Promise<AuthMember> => {
+  const user = await isAuthenticated(request, options ? options : true);
+  if (!user) throw new Error("Not logged in");
+  return user;
 };
 
 export type AuthMember = Tables["member"]["Row"];
