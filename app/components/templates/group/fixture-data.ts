@@ -27,7 +27,7 @@ const getRandomExtAddress = () => {
     province: faker.address.state(),
     district: faker.address.county(),
     sector: faker.address.city(),
-    cell: faker.address.streetName(),
+    cell: faker.address.street(),
     village: faker.address.street(),
   };
 };
