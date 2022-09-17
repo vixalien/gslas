@@ -1,0 +1,73 @@
+import Spacer from "~/components/atoms/spacer";
+import Note from "~/components/molecules/note";
+import Card from "~/components/organisms/card";
+import Form from "~/components/organisms/form";
+
+import { ParsedData } from "~/lib/data";
+
+import { Member } from "../data";
+
+interface ChangePasswordProps {
+  data?: ParsedData<Member>;
+}
+
+export const ChangePassword = ({ data }: ChangePasswordProps) => {
+  return (
+    <>
+      {data?.hasErrors
+        ? (
+          <>
+            {console.log("invalid data", data.errors)}
+            <Note type="error">
+              {data.errorType === "validation"
+                ? "The data you provided is invalid. Please double check and try again."
+                : `An unexpected error occured: ${
+                  (data.errors as any)?.message?.toString()
+                } (Code: ${(data.errors as any)?.code})`}
+            </Note>
+            <Spacer block={0.5} />
+          </>
+        )
+        : null}
+      <Card>
+        <Form
+          data={data}
+          schema={[
+            {
+              component: "input",
+              type: "password",
+              name: "password",
+              label: "Enter your new password",
+              autoComplete: "new-password",
+              required: true,
+              minLength: 8,
+              maxLength: 100,
+            },
+            {
+              component: "input",
+              type: "password",
+              name: "password_confirmation",
+              label: "Confirm new password",
+              autoComplete: "new-password",
+              required: true,
+              minLength: 8,
+              maxLength: 100,
+            },
+            {
+              component: "spacer",
+              name: "button-spacer",
+              block: 0.5,
+            },
+            {
+              component: "button",
+              type: "submit",
+              name: "submit",
+              children: "Update Password",
+              submitting: "Updating Password...",
+            },
+          ]}
+        />
+      </Card>
+    </>
+  );
+};
