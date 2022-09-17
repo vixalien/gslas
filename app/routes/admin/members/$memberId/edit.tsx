@@ -13,7 +13,7 @@ import {
 } from "~/lib/data";
 import { supabase } from "~/lib/supabase";
 
-import type { Group, Member } from "~/components/templates/member";
+import type { Group, MemberWithGroup } from "~/components/templates/member";
 import {
   EditMember,
   MemberPage,
@@ -24,8 +24,8 @@ import {
 type WithGroups = { groups: Pick<Group, "id" | "name">[] };
 
 const MemberView = () => {
-  const loaderData = useParsedLoaderData<Member, WithGroups>();
-  const actionData = useParsedActionData<Member, WithGroups>();
+  const loaderData = useParsedLoaderData<MemberWithGroup, WithGroups>();
+  const actionData = useParsedActionData<MemberWithGroup, WithGroups>();
 
   const transition = useTransition();
 
@@ -112,7 +112,7 @@ export const action: ActionFunction = async ({ request, params }) => {
   try {
     const member = memberSchema.parse(values);
     const { data, error } = await supabase
-      .from<Member>("member")
+      .from<MemberWithGroup>("member")
       .update(member)
       .match({ id });
 
@@ -120,7 +120,7 @@ export const action: ActionFunction = async ({ request, params }) => {
     return redirect(`/admin/members/${data[0].id!}`);
   } catch (errors) {
     return json({
-      errors: normalizeErrors<keyof Member>(errors),
+      errors: normalizeErrors<keyof MemberWithGroup>(errors),
       values: {
         ...values,
         // types aren't equal

@@ -1,7 +1,7 @@
 import type { LoaderFunction } from "@remix-run/node";
 import { useLoaderData } from "@remix-run/react";
 
-import type { Member } from "~/components/templates/member";
+import type { MemberWithGroup } from "~/components/templates/member";
 import { MemberPage, memberSelect } from "~/components/templates/member";
 
 import { supabase } from "~/lib/supabase";
@@ -15,7 +15,7 @@ const MemberView = () => {
 export default MemberView;
 
 interface LoaderData {
-  member: Member;
+  member: MemberWithGroup;
 }
 
 export const loader: LoaderFunction = async ({ params }) => {

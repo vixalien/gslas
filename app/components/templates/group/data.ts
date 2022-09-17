@@ -1,10 +1,10 @@
 import type { Tables } from "~/lib/supabase";
-import type { Group, RawMember } from "../member/data";
+import type { Group, Member } from "../member/data";
 export type {
   BaseGroup,
   BaseGroupProps,
   Group,
-  RawMember,
+  Member as RawMember,
 } from "../member/data";
 
 export const groupFields = [
@@ -23,7 +23,7 @@ export const groupFields = [
 ] as const;
 
 export type GroupWithMembers = Group & {
-  members?: RawMember[];
+  members?: Member[];
 };
 
 export type InsertGroup = Tables["group"]["Insert"];

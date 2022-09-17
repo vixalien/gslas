@@ -5,22 +5,22 @@ export const memberSelect =
 
 export type BaseGroupProps = "id" | "name" | "terminated";
 
-export type RawMember = Tables["member"]["Row"];
+export type Member = Tables["member"]["Row"];
 export type Group = Tables["group"]["Row"];
 export type BaseGroup = Pick<Group, BaseGroupProps>;
 
-export type Member<
+export type MemberWithGroup<
   GroupProps extends keyof Group = BaseGroupProps,
 > =
-  & Omit<RawMember, "group">
+  & Omit<Member, "group">
   & {
     group: Pick<Group, GroupProps>;
   };
 
-export type OptMember<
+export type MemberWithOptGroup<
   GroupProps extends keyof Group = BaseGroupProps,
 > =
-  & Omit<RawMember, "group">
+  & Omit<Member, "group">
   & {
     group?: Pick<Group, GroupProps>;
   };

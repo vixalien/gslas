@@ -16,7 +16,7 @@ import Icons from "~/components/atoms/icons";
 import Checkbox from "~/components/atoms/checkbox";
 import Card from "~/components/organisms/card";
 import Spinner from "~/components/atoms/spinner";
-import type { Member } from "~/components/templates/member";
+import type { MemberWithGroup } from "~/components/templates/member";
 import { MemberTable } from "~/components/templates/member";
 
 const Members = () => {
@@ -68,7 +68,7 @@ const Members = () => {
 };
 
 interface LoaderData {
-  members: Member[];
+  members: MemberWithGroup[];
 }
 
 export const loader: LoaderFunction = async ({ request }) => {
