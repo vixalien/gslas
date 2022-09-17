@@ -60,11 +60,16 @@ export const customErrorMap: ZodErrorMap = (
       }`;
       break;
     case ZodIssueCode.invalid_enum_value:
-      message = `Invalid enum value. Expected ${
-        util.joinValues(
-          issue.options,
-        )
-      }, received '${issue.received}'`;
+      message = issue.received
+        ? `is not in the list of valid options`
+        : `is required`;
+      // message = issue.received
+      //   ? `Invalid enum value. Expected ${
+      //     util.joinValues(
+      //       issue.options,
+      //     )
+      //   }, received '${issue.received}'`
+      //   : `is required`;
       break;
     case ZodIssueCode.invalid_arguments:
       message = `Invalid function arguments`;
