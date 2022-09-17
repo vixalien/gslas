@@ -25,8 +25,8 @@ export const headers: HeadersFunction = () => {
 export const meta: MetaFunction = () => {
   return {
     title: "GSLAs - Cosmos",
-  }
-}
+  };
+};
 
 function Cosmos() {
   const [cosmosLoaded, setCosmosLoaded] = useState(false);
