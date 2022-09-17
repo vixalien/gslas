@@ -6,8 +6,6 @@ import {
 } from "@remix-run/node";
 import { z } from "zod";
 import Spacer from "~/components/atoms/spacer";
-import Button from "~/components/molecules/button";
-import Card from "~/components/organisms/card";
 import {
   EditMember,
   Member,
@@ -19,7 +17,7 @@ import {
   useParsedActionData,
   useParsedLoaderData,
 } from "~/lib/data";
-import { isAuthenticated, supabase } from "~/lib/supabase";
+import { getAuthenticatedUser, supabase } from "~/lib/supabase";
 
 const Account = () => {
   const loaderData = useParsedLoaderData<MemberWithGroup>();
@@ -49,15 +47,14 @@ const accountSchema = z.object({
 });
 
 export const loader: LoaderFunction = async ({ request }) => {
-  const member = await isAuthenticated(request, true);
+  const member = await getAuthenticatedUser(request);
   if (!member) return redirect("/session/login");
 
   return { values: member };
 };
 
 export const action: ActionFunction = async ({ request, params }) => {
-  const account = await isAuthenticated(request, true);
-  if (!account) return redirect("/session/login");
+  const account = await getAuthenticatedUser(request);
 
   const values = await getFormObject(request);
 

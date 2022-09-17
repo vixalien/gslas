@@ -2,9 +2,6 @@ import { LoaderFunction, redirect } from "@remix-run/node";
 import { isAuthenticated, supabaseToken } from "~/lib/supabase";
 
 export const loader: LoaderFunction = async ({ request }) => {
-  const member = await isAuthenticated(request, true);
-  if (!member) return redirect("/session/login");
-
   // yesterday
   const date = new Date();
   date.setDate(date.getDate() - 1);

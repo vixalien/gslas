@@ -1,7 +1,7 @@
 import { LoaderFunction, redirect } from "@remix-run/node";
 import { useLoaderData } from "@remix-run/react";
 import { MemberPage, MemberWithGroup } from "~/components/templates/member";
-import { isAuthenticated } from "~/lib/supabase";
+import { getAuthenticatedUser } from "~/lib/supabase";
 
 const Account = () => {
   const { member } = useLoaderData<LoaderData>();
@@ -20,7 +20,7 @@ interface LoaderData {
 }
 
 export const loader: LoaderFunction = async ({ request }) => {
-  const member = await isAuthenticated(request, true);
+  const member = await getAuthenticatedUser(request);
   if (!member) return redirect("/session/login");
 
   return { member } as LoaderData;

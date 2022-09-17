@@ -1,9 +1,4 @@
-import {
-  ActionFunction,
-  json,
-  LoaderFunction,
-  redirect,
-} from "@remix-run/node";
+import { ActionFunction, json, redirect } from "@remix-run/node";
 import { z } from "zod";
 import Spacer from "~/components/atoms/spacer";
 import {
@@ -16,7 +11,7 @@ import {
   normalizeErrors,
   useParsedActionData,
 } from "~/lib/data";
-import { isAuthenticated, supabase } from "~/lib/supabase";
+import { supabase } from "~/lib/supabase";
 
 const Account = () => {
   const data = useParsedActionData<MemberWithGroup>();
@@ -30,13 +25,6 @@ const Account = () => {
   );
 };
 
-export const loader: LoaderFunction = async ({ request }) => {
-  const member = await isAuthenticated(request);
-  if (!member) return redirect("/session/login");
-
-  return { values: member };
-};
-
 const passwordSchema = z.object({
   password: z.string().min(8).max(100),
   password_confirmation: z.string().min(8).max(100),
@@ -45,10 +33,7 @@ const passwordSchema = z.object({
   path: ["password_confirmation"],
 });
 
-export const action: ActionFunction = async ({ request, params }) => {
-  const account = await isAuthenticated(request, true);
-  if (!account) return redirect("/session/login");
-
+export const action: ActionFunction = async ({ request }) => {
   const values = await getFormObject(request);
 
   try {

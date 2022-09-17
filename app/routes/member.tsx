@@ -1,6 +1,5 @@
 import { ActionFunction, LoaderFunction, redirect } from "@remix-run/node";
 import { Outlet } from "@remix-run/react";
-import Badge from "~/components/atoms/badge";
 import { Sidebar } from "~/components/organisms/navbar";
 
 import { name } from "~/constants/app.json";
@@ -42,5 +41,6 @@ const logCheck = async ({ request }: { request: Request }) => {
 
   return null;
 };
+
 export const loader: LoaderFunction = logCheck;
 export const action: ActionFunction = logCheck;
