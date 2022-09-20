@@ -12,10 +12,8 @@ import Table from "~/components/organisms/table";
 
 import { getMonthName, prettyDateTime } from "~/lib/date";
 import { getAuthenticatedUser, supabase, Tables } from "~/lib/supabase";
+import { OrBlank } from "~/lib/util/string";
 
-const OrBlank = (blank_message = "(Blank)") => (data: any) => {
-  return data || blank_message;
-};
 
 const Contributions = () => {
   const { pending, declined, grouped_contributions } = useLoaderData<
