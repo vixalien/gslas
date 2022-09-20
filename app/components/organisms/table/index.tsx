@@ -137,7 +137,7 @@ const TableRow = <T extends Row>(
           return (
             <>
               <td
-                className={cn(className, column.columnClassName, {
+                className={cn(className, {
                   ellipsis: column.ellipsis,
                   numeral: column.numeral,
                 })}
@@ -550,7 +550,7 @@ const Table = <T extends Row>(
                               colSpan={columns.length +
                                 (selectable ? 1 : 0) +
                                 ((headerActions || rowActions) ? 1 : 0)}
-                              className={cn(column.columnClassName, {
+                              className={cn({
                                 ellipsis: column.ellipsis,
                                 expanded: isExpanded,
                               })}
