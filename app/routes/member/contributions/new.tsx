@@ -137,13 +137,7 @@ interface InsertContribution {
 
 export const action: ActionFunction = async ({ request }) => {
   const values = await getFormObject(request);
-  try {
-    const user = await getAuthenticatedUser(request);
-  } catch (e) {
-    console.log("no user");
-  }
-
-  const user = { id: "1", group_id: 2 };
+  const user = await getAuthenticatedUser(request);
 
   try {
     const contribution = contributionSchema.parse(values);
