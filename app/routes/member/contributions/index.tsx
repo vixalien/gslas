@@ -113,7 +113,7 @@ const Contributions = () => {
                 currency: "RWF",
               })
               : "0 RWF",
-            subtitle: "Contributions this month",
+            subtitle: "Contributed money this month",
           },
         ]}
       />
