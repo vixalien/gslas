@@ -9,56 +9,6 @@ export type Json =
 export interface Database {
   public: {
     Tables: {
-      member: {
-        Row: {
-          email: string | null;
-          phone: string | null;
-          idcard: number | null;
-          activated_at: string | null;
-          activated_by_id: string | null;
-          terminated_at: string | null;
-          terminated_by_id: string | null;
-          names: string;
-          gender: string;
-          active: boolean;
-          terminated: boolean;
-          created_at: string | null;
-          id: string;
-          group_id: number;
-        };
-        Insert: {
-          email?: string | null;
-          phone?: string | null;
-          idcard?: number | null;
-          activated_at?: string | null;
-          activated_by_id?: string | null;
-          terminated_at?: string | null;
-          terminated_by_id?: string | null;
-          names?: string;
-          gender?: string;
-          active?: boolean;
-          terminated?: boolean;
-          created_at?: string | null;
-          id: string;
-          group_id: number;
-        };
-        Update: {
-          email?: string | null;
-          phone?: string | null;
-          idcard?: number | null;
-          activated_at?: string | null;
-          activated_by_id?: string | null;
-          terminated_at?: string | null;
-          terminated_by_id?: string | null;
-          names?: string;
-          gender?: string;
-          active?: boolean;
-          terminated?: boolean;
-          created_at?: string | null;
-          id?: string;
-          group_id?: number;
-        };
-      };
       contribution: {
         Row: {
           id: number;
@@ -160,6 +110,56 @@ export interface Database {
           terminated?: boolean;
           terminated_at?: string | null;
           terminated_by_id?: string | null;
+        };
+      };
+      member: {
+        Row: {
+          email: string | null;
+          phone: string | null;
+          idcard: number | null;
+          activated_at: string | null;
+          activated_by_id: string | null;
+          terminated_at: string | null;
+          terminated_by_id: string | null;
+          names: string;
+          gender: string;
+          active: boolean;
+          terminated: boolean;
+          created_at: string | null;
+          group_id: number;
+          id: string;
+        };
+        Insert: {
+          email?: string | null;
+          phone?: string | null;
+          idcard?: number | null;
+          activated_at?: string | null;
+          activated_by_id?: string | null;
+          terminated_at?: string | null;
+          terminated_by_id?: string | null;
+          names?: string;
+          gender?: string;
+          active?: boolean;
+          terminated?: boolean;
+          created_at?: string | null;
+          group_id: number;
+          id: string;
+        };
+        Update: {
+          email?: string | null;
+          phone?: string | null;
+          idcard?: number | null;
+          activated_at?: string | null;
+          activated_by_id?: string | null;
+          terminated_at?: string | null;
+          terminated_by_id?: string | null;
+          names?: string;
+          gender?: string;
+          active?: boolean;
+          terminated?: boolean;
+          created_at?: string | null;
+          group_id?: number;
+          id?: string;
         };
       };
     };

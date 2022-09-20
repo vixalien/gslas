@@ -37,7 +37,7 @@ create table "public"."contribution" (
     "initiator_id" uuid not null,
     "group_id" bigint not null,
     "reason" character varying,
-    "amount" real not null,
+    "amount" numeric not null,
     "method" character varying not null,
     "currency" character varying not null,
     "tx" character varying,
