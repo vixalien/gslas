@@ -116,6 +116,7 @@ export function ErrorBoundary({ error, ...data }: any) {
             </>
           )}
         <Scripts />
+        <LiveReload />
       </body>
     </html>
   );
