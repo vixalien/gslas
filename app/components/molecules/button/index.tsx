@@ -62,7 +62,7 @@ const Button = (
     width,
   };
 
-  const component = to ? Link : "button";
+  const component = (!to || disabled) ? "button" : Link;
 
   return createElement(
     component,
