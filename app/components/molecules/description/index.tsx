@@ -9,13 +9,16 @@ export interface DescriptionProps {
   title: string;
   children: any;
   tooltip?: string;
+  columnClassName?: string;
 }
 
-const Description = ({ title, children, tooltip }: DescriptionProps) => {
+const Description = (
+  { title, children, tooltip, columnClassName }: DescriptionProps,
+) => {
   return (
     <div className={cn("description")}>
       <dl>
-        <dt>
+        <dt className={columnClassName}>
           {title} {tooltip
             ? (
               <Tooltip text={tooltip}>
@@ -52,6 +55,7 @@ export const Keyset = <T extends Row>(
             <Description
               key={column.key ?? column.header ?? index}
               title={column.header || "Data"}
+              columnClassName={column.columnClassName}
             >
               {value}
             </Description>
