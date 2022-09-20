@@ -14,6 +14,38 @@ import { getMonthName, prettyDateTime } from "~/lib/date";
 import { getAuthenticatedUser, supabase, Tables } from "~/lib/supabase";
 import { OrBlank } from "~/lib/util/string";
 
+export const ContributionActions = (
+  row: Pick<Contribution, "id" | "confirmed">,
+) => {
+  return (
+    <Menu>
+      <Item
+        to={`/member/contributions/${row.id}`}
+        prefix={<Icons.Show />}
+      >
+        View
+      </Item>
+      {!row.confirmed
+        ? (
+          <>
+            <Item
+              to={`/member/contributions/${row.id}/edit`}
+              prefix={<Icons.Edit />}
+            >
+              Edit
+            </Item>
+            <Item
+              to={`/member/contributions/${row.id}/delete`}
+              prefix={<Icons.Delete />}
+            >
+              Delete
+            </Item>
+          </>
+        )
+        : null}
+    </Menu>
+  );
+};
 
 const Contributions = () => {
   const { pending, declined, grouped_contributions } = useLoaderData<
@@ -40,21 +72,39 @@ const Contributions = () => {
       >
         <h1>Contributions</h1>
         <Spacer y={0.5} />
-        <Button
-          to="/member/contributions/new"
-          prefix={<Icons.PlusInline />}
-          size="small"
-        >
-          Contribute
-        </Button>
+        <Stack direction="row" gap={8}>
+          <Button
+            to="/member/contributions/new"
+            prefix={<Icons.PlusInline />}
+            size="small"
+          >
+            Contribute
+          </Button>
+          <Button
+            to="/member/contributions/history"
+            prefix={<Icons.Calendar />}
+            variant="inline"
+            size="small"
+          >
+            History
+          </Button>
+        </Stack>
         <Spacer x={0.25} />
       </Stack>
       <StatusCards
         keyProp="subtitle"
         cards={[
           {
-            title: "120,000 RWF",
-            subtitle: "Account balance",
+            title: (declined?.length ?? 0).toString(),
+            subtitle: "Declined contributions",
+          },
+          {
+            title: (pending?.length ?? 0).toString(),
+            subtitle: "Pending contributions",
+          },
+          {
+            title: (current_month?.contributions_number ?? 0).toString(),
+            subtitle: "Contributions this month",
           },
           {
             title: current_month?.total_amount
@@ -108,13 +158,7 @@ const Contributions = () => {
               },
             ]}
             rows={declined}
-            rowActions={(row) => {
-              return (
-                <Menu>
-                  <Item to={`/member/contributions/${row.id}`}>View</Item>
-                </Menu>
-              );
-            }}
+            rowActions={ContributionActions}
           >
             <style>{`.red {color: var(--error-color);}`}</style>
           </Table>
@@ -158,13 +202,7 @@ const Contributions = () => {
               },
             ]}
             rows={pending}
-            rowActions={(row) => {
-              return (
-                <Menu>
-                  <Item to={`/member/contributions/${row.id}`}>View</Item>
-                </Menu>
-              );
-            }}
+            rowActions={ContributionActions}
           />
         )
         : (
@@ -197,25 +235,22 @@ const Contributions = () => {
       >
       </Table>
       <Spacer block={0.5} />
-      <Card>
-        <Button size="small">See all contribution history</Button>
-      </Card>
     </Stack>
   );
 };
 
 export default Contributions;
 
-interface GroupedContribution {
+export interface GroupedContribution {
   created_month: string | null;
   total_amount: number | null;
+  contributions_number: number | null;
 }
 
 interface LoaderData {
   pending: Contribution[];
   declined: Contribution[];
   grouped_contributions: GroupedContribution[];
-  // TODO: history: {}
 }
 
 type Contribution = Tables["contribution"]["Row"];
@@ -230,7 +265,10 @@ export const loader: LoaderFunction = async ({ request }) => {
     .or("reviewed.eq.false,confirmed.eq.false");
 
   const { data: grouped_contributions, error: rpc_error } = await supabase
-    .rpc("contributions_by_month", { date: new Date(), iid: user.id });
+    .rpc("contributions_by_month", {
+      date: new Date().toISOString(),
+      iid: user.id,
+    });
 
   if (error || rpc_error) throw error || rpc_error;
 
