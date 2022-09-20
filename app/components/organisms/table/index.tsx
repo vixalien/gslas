@@ -602,7 +602,6 @@ const Table = <T extends Row>(
                         </>
                       );
                     } else {
-                      console.log("key", getKey(keyColumn, row) ?? index)
                       return (
                         <TableRow
                           key={getKey(keyColumn, row) ?? index}
