@@ -2,22 +2,15 @@ import { LoaderFunction } from "@remix-run/node";
 import { useLoaderData } from "@remix-run/react";
 import { prettyPrice } from "written";
 
-import BooleanIndicator from "~/components/atoms/boolean-indicator";
 import Icons from "~/components/atoms/icons";
 import Spacer from "~/components/atoms/spacer";
 import Stack from "~/components/atoms/stack";
 import Button from "~/components/molecules/button";
-import Description from "~/components/molecules/description";
 import Card, { StatusCards } from "~/components/organisms/card";
 import { Item, Menu } from "~/components/organisms/menu";
 import Table from "~/components/organisms/table";
 
-import {
-  getMonthName,
-  prettyDate,
-  prettyDateTime,
-  prettyTime,
-} from "~/lib/date";
+import { getMonthName, prettyDateTime } from "~/lib/date";
 import { getAuthenticatedUser, supabase, Tables } from "~/lib/supabase";
 
 const OrBlank = (blank_message = "(Blank)") => (data: any) => {
@@ -28,6 +21,16 @@ const Contributions = () => {
   const { pending, declined, grouped_contributions } = useLoaderData<
     LoaderData
   >();
+
+  const current_month = grouped_contributions.find(({ created_month }) => {
+    if (!created_month) return;
+    const created_date = new Date(created_month);
+    const current_date = new Date();
+    return (
+      created_date.getMonth() === current_date.getMonth() &&
+      created_date.getFullYear() === current_date.getFullYear()
+    );
+  });
 
   return (
     <Stack column align="stretch" style={{ maxWidth: 1300 }}>
@@ -56,7 +59,12 @@ const Contributions = () => {
             subtitle: "Account balance",
           },
           {
-            title: "12,000 RWF",
+            title: current_month?.total_amount
+              ? prettyPrice(current_month?.total_amount, {
+                decimals: 0,
+                currency: "RWF",
+              })
+              : "0 RWF",
             subtitle: "Contributions this month",
           },
         ]}
@@ -70,6 +78,7 @@ const Contributions = () => {
       {declined?.length > 0
         ? (
           <Table
+            keyColumn="id"
             columns={[
               {
                 header: "Time",
@@ -125,6 +134,7 @@ const Contributions = () => {
       {pending?.length > 0
         ? (
           <Table
+            keyColumn="id"
             columns={[
               {
                 header: "Time",
@@ -171,6 +181,7 @@ const Contributions = () => {
         Your past contributions for this year grouped by month
       </p>
       <Table
+        keyColumn="created_month"
         columns={[
           {
             header: "Month",
@@ -197,13 +208,15 @@ const Contributions = () => {
 
 export default Contributions;
 
+interface GroupedContribution {
+  created_month: string | null;
+  total_amount: number | null;
+}
+
 interface LoaderData {
   pending: Contribution[];
   declined: Contribution[];
-  grouped_contributions: {
-    created_month: string | null;
-    total_amount: number | null;
-  }[];
+  grouped_contributions: GroupedContribution[];
   // TODO: history: {}
 }
 

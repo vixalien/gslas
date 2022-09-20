@@ -65,11 +65,12 @@ export interface TableProps<T extends Row = Row> {
 export type KeyColumn<T extends Row> = string | ((data: T) => string | number);
 
 export const getKey = <T extends Row>(keyColumn?: KeyColumn<T>, row?: T) => {
-  if (!keyColumn || !row) return null;
+  if (!row) return null;
+  if (!keyColumn) return row["id"]?.toString() || null;
   if (typeof keyColumn === "function") {
     return keyColumn(row);
   }
-  return row[keyColumn];
+  if (row[keyColumn]) return row[keyColumn];
 };
 
 export const getValue = <T extends Row>(column: Column<T>, row: T) => {
@@ -601,6 +602,7 @@ const Table = <T extends Row>(
                         </>
                       );
                     } else {
+                      console.log("key", getKey(keyColumn, row) ?? index)
                       return (
                         <TableRow
                           key={getKey(keyColumn, row) ?? index}
