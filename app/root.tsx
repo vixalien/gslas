@@ -1,4 +1,4 @@
-import type { MetaFunction } from "@remix-run/node";
+import type { LoaderFunction, MetaFunction } from "@remix-run/node";
 import {
   Links,
   LiveReload,
@@ -6,6 +6,7 @@ import {
   Outlet,
   Scripts,
   ScrollRestoration,
+  useLoaderData,
 } from "@remix-run/react";
 import { Toaster } from "react-hot-toast";
 import { z } from "zod";
@@ -19,6 +20,8 @@ import { name } from "~/constants/app.json";
 import Description from "./components/molecules/description";
 import Note from "./components/molecules/note";
 import Spacer from "./components/atoms/spacer";
+import { AppLocalizationProvider } from "./lib/l10n";
+import { useLocalization } from "@fluent/react";
 
 export function links() {
   return [
@@ -48,6 +51,8 @@ export const CustomApp = ({ children }: { children: any }) => {
 };
 
 export default function App() {
+  let { languages } = useLoaderData<{ languages: string[] }>();
+
   return (
     <html lang="en">
       <head>
@@ -59,12 +64,26 @@ export default function App() {
       </head>
       <body>
         <CustomApp>
-          <Outlet />
+          <AppLocalizationProvider languages={languages}>
+            <Outlet />
+          </AppLocalizationProvider>
         </CustomApp>
       </body>
     </html>
   );
 }
+
+export const loader: LoaderFunction = ({ request }) => {
+  const languages = (request.headers.get("Accept-Language") || "")
+    .split(",")
+    // remove options
+    .map((lang) => lang.split(";")[0])
+    .filter((e) => !!e);
+
+  return {
+    languages,
+  };
+};
 
 export function ErrorBoundary({ error, ...data }: any) {
   console.error(error);
@@ -102,7 +121,7 @@ export function ErrorBoundary({ error, ...data }: any) {
               {error.stack
                 ? (
                   <Description title="Error stack">
-                    {error.stack}
+                    <pre>{error.stack}</pre>
                   </Description>
                 )
                 : null}

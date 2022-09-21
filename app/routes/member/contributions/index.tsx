@@ -11,6 +11,7 @@ import { Item, Menu } from "~/components/organisms/menu";
 import Table from "~/components/organisms/table";
 
 import { getMonthName, prettyDateTime } from "~/lib/date";
+import { T, useFluent } from "~/lib/l10n";
 import { getAuthenticatedUser, supabase, Tables } from "~/lib/supabase";
 import { OrBlank } from "~/lib/util/string";
 
@@ -48,6 +49,7 @@ export const ContributionActions = (
 };
 
 const Contributions = () => {
+  const { _ } = useFluent();
   const { pending, declined, grouped_contributions } = useLoaderData<
     LoaderData
   >();
@@ -70,7 +72,9 @@ const Contributions = () => {
         direction="column"
         wrap
       >
-        <h1>Contributions</h1>
+        <T id="contributions">
+          <h1>Contributions</h1>
+        </T>
         <Spacer y={0.5} />
         <Stack direction="row" gap={8}>
           <Button

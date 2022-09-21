@@ -15,6 +15,7 @@ import {
   normalizeErrors,
   useParsedActionData,
 } from "~/lib/data";
+import { T, useFluent } from "~/lib/l10n";
 import type { AuthMember } from "~/lib/supabase";
 import { isAuthenticated, logIn, serialize } from "~/lib/supabase";
 
@@ -31,7 +32,9 @@ export default function Login() {
 
   return (
     <div style={{ maxWidth: 600 }}>
-      <h1>Login</h1>
+      <T id="login">
+        <h1>Login</h1>
+      </T>
       <Spacer />
       {hasErrors
         ? (
@@ -53,7 +56,9 @@ export default function Login() {
         ? (
           <>
             <Note type="warning" variant="contrast">
-              User <b>{user.names}</b> is already logged in.{" "}
+              <T id="already-logged-in" vars={{ user: user.names }}>
+                User <b>{user.names}</b> is already logged in.{" "}
+              </T>
               <Link to="/" className="link-text text">Go to dashboard</Link>
             </Note>
             <Spacer />
@@ -98,14 +103,20 @@ export default function Login() {
       >
         <Spacer block={.5} />
         <div>
-          <Button color="secondary" to="/session/forgot" flex>
-            Forgot password
-          </Button>
+          <T id="forgot-password">
+            <Button color="secondary" to="/session/forgot" flex>
+              Forgot password
+            </Button>
+          </T>
         </div>
         <Spacer block={2} />
         <div>
-          <h5>Already have an account?</h5>
-          <Button variant="inline" to="/session/signup" flex>Sign up</Button>
+          <T id="already-have-an-account">
+            <h5>Already have an account?</h5>
+          </T>
+          <T id="signup">
+            <Button variant="inline" to="/session/signup" flex>Sign Up</Button>
+          </T>
         </div>
       </CustomForm>
     </div>

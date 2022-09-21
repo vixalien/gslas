@@ -1,46 +1,11 @@
-import styles from "~/styles/cosmos.css";
-import micronsStyle from "~/../public/css/microns.css";
-import { NavLink } from "react-router-dom";
+import { redirect, LoaderFunction, ActionFunction } from "@remix-run/node";
+import { isAuthenticated } from "~/lib/supabase";
 
-export function links() {
-  return [
-    { rel: "stylesheet", href: styles },
-    { rel: "stylesheet", href: micronsStyle },
-  ];
-}
+const logCheck = async ({ request }: { request: Request }) => {
+  const member = await isAuthenticated(request, true);
+  if (!member) return redirect("/session/login");
+  else return redirect("/member/dashboard")
+};
 
-export default function Index() {
-  return (
-    <div style={{ fontFamily: "system-ui, sans-serif", lineHeight: "1.4" }}>
-      <h1>Welcome to Remix</h1>
-      <ul>
-        <li>
-          <a
-            target="_blank"
-            href="https://remix.run/tutorials/blog"
-            rel="noreferrer"
-          >
-            15m Quickstart Blog Tutorial
-          </a>
-          <NavLink to="/cosmos">
-            Hello
-          </NavLink>
-        </li>
-        <li>
-          <a
-            target="_blank"
-            href="https://remix.run/tutorials/jokes"
-            rel="noreferrer"
-          >
-            Deep Dive Jokes App Tutorial
-          </a>
-        </li>
-        <li>
-          <a target="_blank" href="https://remix.run/docs" rel="noreferrer">
-            Remix Docs
-          </a>
-        </li>
-      </ul>
-    </div>
-  );
-}
+export const loader: LoaderFunction = logCheck;
+export const action: ActionFunction = logCheck;
