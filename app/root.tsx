@@ -51,7 +51,9 @@ export const CustomApp = ({ children }: { children: any }) => {
 };
 
 export default function App() {
-  let { languages } = useLoaderData<{ languages: string[] }>();
+  let { languages, messages } = useLoaderData<
+    { languages: string[]; messages: [string, string][] }
+  >();
 
   return (
     <html lang="en">
@@ -64,7 +66,7 @@ export default function App() {
       </head>
       <body>
         <CustomApp>
-          <AppLocalizationProvider languages={languages}>
+          <AppLocalizationProvider languages={languages} messages={messages}>
             <Outlet />
           </AppLocalizationProvider>
         </CustomApp>
@@ -73,15 +75,26 @@ export default function App() {
   );
 }
 
-export const loader: LoaderFunction = ({ request }) => {
+export const loader: LoaderFunction = async ({ request }) => {
   const languages = (request.headers.get("Accept-Language") || "")
     .split(",")
     // remove options
     .map((lang) => lang.split(";")[0])
     .filter((e) => !!e);
 
+  const messages = await Promise.all(languages.map(async (language) => {
+    const response = await fetch(
+      new URL("/translations/" + language + ".ftl", request.url),
+    );
+    if (!response.ok) return null;
+    const text = await response.text();
+    return [language, text] as [string, string];
+  }))
+    .then((data) => data.filter((item) => !!item)) as [string, string][];
+
   return {
     languages,
+    messages,
   };
 };
 

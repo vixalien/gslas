@@ -14,6 +14,7 @@ forgot-password = Nibagiwe ijambo ry'ibanga
 ## register
 signup = Iyandikishe
 already-have-an-account = Usanzwe ufite konti?
+no-account-yet = Nta konti usanzwe ufite?
 enter-new-password = Shyiramo ijambo ry'ibanga rishya
 confirm-password = Shyiramo ijambo ry'ibanga nanone
 gender = Igitsina

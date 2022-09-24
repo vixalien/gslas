@@ -30,6 +30,8 @@ export default function Login() {
   const { errors, hasErrors, errorType } = parsedData;
   const anyErrors = errors as any;
 
+  const { _ } = useFluent();
+
   return (
     <div style={{ maxWidth: 600 }}>
       <T id="login">
@@ -72,7 +74,7 @@ export default function Login() {
           {
             component: "input",
             name: "username",
-            label: "E-mail",
+            label: _("email"),
             required: true,
             type: "email",
             autoComplete: "email",
@@ -82,7 +84,7 @@ export default function Login() {
             component: "input",
             type: "password",
             name: "password",
-            label: "Password",
+            label: _("password"),
             required: true,
             autoComplete: "current-password",
             prefix: <Icons.Lock />,
@@ -96,7 +98,7 @@ export default function Login() {
             component: "button",
             type: "submit",
             name: "submit",
-            children: "Log in",
+            children:  _("login"),
             submitting: "Logging in..",
           },
         ]}
@@ -111,8 +113,8 @@ export default function Login() {
         </div>
         <Spacer block={2} />
         <div>
-          <T id="already-have-an-account">
-            <h5>Already have an account?</h5>
+          <T id="no-account-yet">
+            <h5>No account yet?</h5>
           </T>
           <T id="signup">
             <Button variant="inline" to="/session/signup" flex>Sign Up</Button>

@@ -3,19 +3,20 @@ import fs from "fs";
 import { join } from "path";
 
 import { negotiateLanguages } from "@fluent/langneg";
-import { FluentBundle, FluentResource } from "@fluent/bundle";
+import { FluentBundle, FluentResource, FluentVariable } from "@fluent/bundle";
 import {
   LocalizationProvider,
   Localized,
   ReactLocalization,
   useLocalization,
 } from "@fluent/react";
+import { mapBundleSync } from "@fluent/sequence";
 
 export const useFluent = () => {
   const { l10n } = useLocalization();
 
   return {
-    _: l10n.getString,
+    _: l10n.getString.bind(l10n),
     l10n,
   };
 };
@@ -41,9 +42,12 @@ class LocalizationHelper extends EventTarget {
 
   update_count = 0;
 
+  bundles!: Iterable<FluentBundle>;
+
   constructor(
     public currentLocales = ["en"],
     public prefix = "/translations/",
+    public initialMessages?: [string, string][],
   ) {
     super();
     this.DEFAULT_LOCALE = currentLocales[0];
@@ -54,23 +58,58 @@ class LocalizationHelper extends EventTarget {
     this.currentLocales = locales;
   }
 
+  _generateLocalization(messages: [string, string][]) {
+    this.bundles = [...this._lazilyParsedBundles(messages)];
+    return new ReactLocalization(
+      this.bundles,
+      this._jsdomParseMarkup,
+    );
+  }
+
+  _setLocalizationFromMessages(messages: [string, string][]) {
+    this.l10n = this._generateLocalization(messages);
+    this._event("update");
+    return this.l10n;
+  }
+
+  formatMessage(
+    id: string,
+    args: Record<string, FluentVariable> = {},
+    throwErrors = false,
+  ) {
+    const ctx = mapBundleSync(this.bundles, id);
+
+    if (ctx === null) {
+      return id;
+    }
+
+    let msg = ctx.getMessage(id);
+    if (msg?.value) {
+      let error = null;
+      const value = ctx.formatPattern(msg.value, args, error);
+      if (error && throwErrors) {
+        throw error;
+      } else {
+        return value;
+      }
+    } else {
+      return id;
+    }
+  }
+
   init = () => {
     if (!("process" in globalThis)) {
-      return new ReactLocalization([]);
+      if (this.initialMessages) {
+        return this._setLocalizationFromMessages(this.initialMessages);
+      } else {
+        return new ReactLocalization([]);
+      }
     }
     const fetchedMessages = this.currentLocales.map((locale) =>
       this._readMessagesSync(locale)
     );
 
-    // let fetchedMessages = currentLocales.map((locale) =>
-    //   [locale, ftl[locale]] as [string, string]
-    // );
-
-    const bundles = this._lazilyParsedBundles(fetchedMessages);
-    this.l10n = new ReactLocalization(
-      bundles,
-      this._jsdomParseMarkup,
-    );
+    this.l10n = this._generateLocalization(fetchedMessages);
     this._event("init");
     this._event();
     return this.l10n;
@@ -96,19 +135,15 @@ class LocalizationHelper extends EventTarget {
     //   [locale, ftl[locale]] as [string, string]
     // );
 
-    let bundles = this._lazilyParsedBundles(fetchedMessages);
-    this.l10n = new ReactLocalization(
-      bundles,
-      this._jsdomParseMarkup,
-    );
+    this.l10n = this._generateLocalization(fetchedMessages);
     this._event();
     return this.l10n;
   };
 
   *_lazilyParsedBundles(fetchedMessages: Array<[string, string]>) {
     for (let [locale, messages] of fetchedMessages) {
-      let resource = new FluentResource(messages);
-      let bundle = new FluentBundle(locale);
+      const resource = new FluentResource(messages);
+      const bundle = new FluentBundle(locale);
       bundle.addResource(resource);
       yield bundle;
     }
@@ -156,40 +191,55 @@ interface AppLocalizationProviderProps {
   children: ReactNode;
   languages?: string[];
   prefix?: string;
+  messages?: [string, string][];
 }
 
-export const l10nHelper = new LocalizationHelper();
+export let l10nHelper = new LocalizationHelper();
 
-export const l10n = l10nHelper.l10n;
+export let l10n = l10nHelper.l10n;
+
+export let _t = l10nHelper.formatMessage.bind(l10nHelper);
 
 export function AppLocalizationProvider(
-  { children, languages: initialLanguages, prefix = "/translations/" }:
-    AppLocalizationProviderProps,
+  {
+    children,
+    languages: initialLanguages,
+    prefix = "/translations/",
+    messages,
+  }: AppLocalizationProviderProps,
 ) {
   const [count, setUpdateCount] = useState(l10nHelper.update_count);
+  const [reset, setReset] = useState(false);
 
   l10nHelper.addEventListener("update", () => {
     setUpdateCount(l10nHelper.update_count);
   });
 
   const helper = useMemo(() => {
+    const languages = initialLanguages
+      ? initialLanguages
+      : "navigator" in globalThis
+      ? navigator.languages
+      : [];
+
+    let currentLocales = negotiateLanguages(
+      languages,
+      Object.keys(l10nHelper.AVAILABLE_LOCALES),
+      { defaultLocale: l10nHelper.DEFAULT_LOCALE },
+    );
+
+    if (!reset) {
+      l10nHelper = new LocalizationHelper(currentLocales, prefix, messages);
+      l10n = l10nHelper.l10n;
+      _t = l10nHelper.formatMessage.bind(l10nHelper);
+      setReset(true);
+    }
     return l10nHelper;
   }, [count]);
 
-  const l10n = useMemo(() => {
+  const _l10n = useMemo(() => {
     return helper.l10n;
   }, [helper.update_count]);
-
-  useEffect(() => {
-    const languages = "navigator" in globalThis
-      ? navigator.languages
-      : initialLanguages;
-    changeLocales(languages as Array<string>);
-  }, [initialLanguages]);
-
-  useEffect(() => {
-    helper.prefix = prefix;
-  }, [prefix]);
 
   async function changeLocales(userLocales: Array<string>) {
     let currentLocales = negotiateLanguages(
@@ -207,7 +257,7 @@ export function AppLocalizationProvider(
 
   return (
     <>
-      <LocalizationProvider l10n={l10n}>
+      <LocalizationProvider l10n={_l10n}>
         {Children.only(children)}
       </LocalizationProvider>
 

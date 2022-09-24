@@ -14,6 +14,7 @@ already-logged-in = User { $user } is already logged in
 ## register
 signup = Sign Up
 already-have-an-account = Already have an account?
+no-account-yet = No account yet?
 enter-new-password = Enter new password
 confirm-password = Confirm new password
 gender = Gender
