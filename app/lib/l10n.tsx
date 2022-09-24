@@ -180,6 +180,20 @@ class LocalizationHelper extends EventTarget {
     this._template.innerHTML = str;
     return Array.from(this._template.content.childNodes);
   }
+
+  changeLocales(userLocales: Array<string>) {
+    let currentLocales = negotiateLanguages(
+      userLocales,
+      Object.keys(this.AVAILABLE_LOCALES),
+      { defaultLocale: this.DEFAULT_LOCALE },
+    );
+
+    this.setLocales(currentLocales);
+    this.update()
+      .catch((error) =>
+        console.log("Can't update translations with error", error)
+      );
+  }
 }
 
 // const ftl: Record<string, URL> = {
@@ -241,20 +255,6 @@ export function AppLocalizationProvider(
     return helper.l10n;
   }, [helper.update_count]);
 
-  async function changeLocales(userLocales: Array<string>) {
-    let currentLocales = negotiateLanguages(
-      userLocales,
-      Object.keys(helper.AVAILABLE_LOCALES),
-      { defaultLocale: helper.DEFAULT_LOCALE },
-    );
-
-    helper.setLocales(currentLocales);
-    helper.update()
-      .catch((error) =>
-        console.log("Can't update translations with error", error)
-      );
-  }
-
   return (
     <>
       <LocalizationProvider l10n={_l10n}>
@@ -263,7 +263,7 @@ export function AppLocalizationProvider(
 
       <hr />
       <select
-        onChange={(event) => changeLocales([event.target.value])}
+        onChange={(event) => helper.changeLocales([event.target.value])}
         value={helper.currentLocales[0]}
       >
         {Object.entries(helper.AVAILABLE_LOCALES).map(([code, name]) => (
