@@ -11,7 +11,7 @@ import { Item, Menu } from "~/components/organisms/menu";
 import Table from "~/components/organisms/table";
 
 import { getMonthName, prettyDateTime } from "~/lib/date";
-import { T, useFluent } from "~/lib/l10n";
+import { T } from "~/lib/l10n";
 import { getAuthenticatedUser, supabase, Tables } from "~/lib/supabase";
 import { OrBlank } from "~/lib/util/string";
 
@@ -49,7 +49,6 @@ export const ContributionActions = (
 };
 
 const Contributions = () => {
-  const { _ } = useFluent();
   const { pending, declined, grouped_contributions } = useLoaderData<
     LoaderData
   >();
@@ -125,7 +124,7 @@ const Contributions = () => {
       <h3>Declined contributions</h3>
       <p>
         These are contributions that were reviewed but were declined. Check and
-        resolve errors and try again and try again.
+        resolve errors and try again.
       </p>
       {declined?.length > 0
         ? (
