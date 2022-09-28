@@ -4,7 +4,7 @@ import Badge from "~/components/atoms/badge";
 import { Sidebar } from "~/components/organisms/navbar";
 
 import { name } from "~/constants/app.json";
-import { isAuthenticated } from "~/lib/supabase";
+import { getAuthenticatedUser } from "~/lib/supabase";
 
 export default function Admin() {
   return (
@@ -47,8 +47,7 @@ export default function Admin() {
 
 const logCheck = async ({ request }: { request: Request }) => {
   // TODO: Check if user is admin
-  const member = await isAuthenticated(request, true);
-  if (!member) return redirect("/session/login");
+  await getAuthenticatedUser(request);
 
   return null;
 };

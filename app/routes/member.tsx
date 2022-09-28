@@ -1,9 +1,9 @@
-import { ActionFunction, LoaderFunction, redirect } from "@remix-run/node";
+import { ActionFunction, LoaderFunction } from "@remix-run/node";
 import { Outlet } from "@remix-run/react";
 import { Sidebar } from "~/components/organisms/navbar";
 
 import { name } from "~/constants/app.json";
-import { isAuthenticated } from "~/lib/supabase";
+import { getAuthenticatedUser } from "~/lib/supabase";
 
 export default function Admin() {
   return (
@@ -36,8 +36,7 @@ export default function Admin() {
 }
 
 const logCheck = async ({ request }: { request: Request }) => {
-  const member = await isAuthenticated(request, true);
-  if (!member) return redirect("/session/login");
+  await getAuthenticatedUser(request);
 
   return null;
 };

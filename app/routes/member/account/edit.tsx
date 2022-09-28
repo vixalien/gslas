@@ -48,7 +48,6 @@ const accountSchema = z.object({
 
 export const loader: LoaderFunction = async ({ request }) => {
   const member = await getAuthenticatedUser(request);
-  if (!member) return redirect("/session/login");
 
   return { values: member };
 };

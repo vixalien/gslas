@@ -1,3 +1,4 @@
+import { redirect } from "@remix-run/node";
 import { omit } from "lodash";
 import { z } from "zod";
 import type { Tables } from ".";
@@ -94,6 +95,8 @@ export const getRawUser = async (access_token: string) => {
 interface GetUserProps {
   group?: boolean;
   showTerminated?: boolean;
+  /** Redirect to login page if unauthenticated */
+  login?: boolean;
 }
 
 export const getUser = async (
@@ -156,12 +159,38 @@ export const isAuthenticated: IsAuthenticated = async (
   }
 };
 
+export const _getNextURL = (
+  request: string | URL | Request,
+): URL | undefined => {
+  const reqURL = new URL(request instanceof Request ? request.url : request);
+
+  const url = reqURL.searchParams.has("next")
+    ? new URL(reqURL.searchParams.get("next")!, reqURL)
+    : new URL(reqURL);
+
+  return (url.host === reqURL.host &&
+      ["/session/login", "/"].includes(url.pathname))
+    ? undefined
+    : url;
+};
+
 export const getAuthenticatedUser = async (
   request: Request,
   options?: GetUserProps,
 ): Promise<AuthMember> => {
   const user = await isAuthenticated(request, options ? options : true);
-  if (!user) throw new Error("Not logged in");
+  if (!user) {
+    if (options?.login !== false) {
+      const next = _getNextURL(request);
+
+      throw redirect(
+        `/session/login${
+          next ? `?next=${encodeURIComponent(next.pathname)}` : ""
+        }`,
+      );
+    }
+    throw new Error("Not logged in");
+  }
   return user;
 };
 

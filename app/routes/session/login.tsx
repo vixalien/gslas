@@ -16,7 +16,7 @@ import {
   useParsedActionData,
 } from "~/lib/data";
 import { T, useFluent } from "~/lib/l10n";
-import type { AuthMember } from "~/lib/supabase";
+import { _getNextURL, AuthMember } from "~/lib/supabase";
 import { isAuthenticated, logIn, serialize } from "~/lib/supabase";
 
 interface ILogin {
@@ -98,7 +98,7 @@ export default function Login() {
             component: "button",
             type: "submit",
             name: "submit",
-            children:  _("login"),
+            children: _("login"),
             submitting: "Logging in..",
           },
         ]}
@@ -141,7 +141,9 @@ export const action: ActionFunction = async ({ request }) => {
       login.password,
     );
 
-    return redirect("/member/account", {
+    const next = _getNextURL(request);
+
+    return redirect(next?.pathname || "/member/account", {
       headers: {
         "Set-Cookie": await serialize(access_token, {
           expires: expires_at ? new Date(expires_at) : undefined,

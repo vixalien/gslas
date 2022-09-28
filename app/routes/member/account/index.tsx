@@ -21,7 +21,6 @@ interface LoaderData {
 
 export const loader: LoaderFunction = async ({ request }) => {
   const member = await getAuthenticatedUser(request);
-  if (!member) return redirect("/session/login");
 
   return { member } as LoaderData;
 };
