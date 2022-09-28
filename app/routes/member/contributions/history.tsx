@@ -2,10 +2,12 @@ import { LoaderFunction } from "@remix-run/node";
 import { useLoaderData } from "@remix-run/react";
 import Spacer from "~/components/atoms/spacer";
 import Table from "~/components/organisms/table";
-import { Contribution } from "~/components/templates/contribution";
+import {
+  Contribution,
+  ContributionActions,
+  contributionColumns,
+} from "~/components/templates/contribution";
 import { getAuthenticatedUser, supabase } from "~/lib/supabase";
-import { ContributionActions } from ".";
-import { contributionColumns } from "./$contributionId";
 
 const ContributionHistory = () => {
   const contributions = useLoaderData<Contribution[]>();
