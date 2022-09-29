@@ -1,4 +1,4 @@
-import { Children, ReactNode, useEffect, useMemo, useState } from "react";
+import { ReactNode, useMemo, useState } from "react";
 import fs from "fs";
 import { join } from "path";
 
@@ -258,20 +258,8 @@ export function AppLocalizationProvider(
   return (
     <>
       <LocalizationProvider l10n={_l10n}>
-        {Children.only(children)}
+        <>{children}</>
       </LocalizationProvider>
-
-      <hr />
-      <select
-        onChange={(event) => helper.changeLocales([event.target.value])}
-        value={helper.currentLocales[0]}
-      >
-        {Object.entries(helper.AVAILABLE_LOCALES).map(([code, name]) => (
-          <option key={code} value={code}>
-            {name}
-          </option>
-        ))}
-      </select>
     </>
   );
 }

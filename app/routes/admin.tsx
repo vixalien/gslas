@@ -1,7 +1,8 @@
-import { redirect, LoaderFunction, ActionFunction } from "@remix-run/node";
+import { ActionFunction, LoaderFunction, redirect } from "@remix-run/node";
 import { Outlet } from "@remix-run/react";
 import Badge from "~/components/atoms/badge";
 import { Sidebar } from "~/components/organisms/navbar";
+import LanguageSwitcher from "~/components/templates/nav/language-switcher";
 
 import { name } from "~/constants/app.json";
 import { getAuthenticatedUser } from "~/lib/supabase";
@@ -40,6 +41,7 @@ export default function Admin() {
           },
         ]}
         content={<Outlet />}
+        extra={<LanguageSwitcher />}
       />
     </>
   );

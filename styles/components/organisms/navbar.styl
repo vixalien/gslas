@@ -30,6 +30,20 @@
   max-width: 400px;
   color: var(--surface-color-light);
 
+  & > .navbar-content {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+  }
+
+  .select {
+    text-align: initial;
+  }
+
+  .menu {
+    background-color: var(--secondary-color-dark);
+  }
+
   .menu-icon, .menu-spacer {
     display: none;
   }
@@ -59,7 +73,7 @@
       }
     }
 
-    .content {
+    & > .navbar-content {
       display: none;
     }
 
@@ -70,8 +84,8 @@
       width: 100vw;
       z-index: 10;
 
-      .content {
-        display: block;
+      & > .navbar-content {
+        display: flex;
       }
     }
 
