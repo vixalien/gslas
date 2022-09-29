@@ -9,6 +9,56 @@ export type Json =
 export interface Database {
   public: {
     Tables: {
+      member: {
+        Row: {
+          email: string | null;
+          phone: string | null;
+          idcard: number | null;
+          activated_at: string | null;
+          activated_by_id: string | null;
+          terminated_at: string | null;
+          terminated_by_id: string | null;
+          names: string;
+          gender: string;
+          active: boolean;
+          terminated: boolean;
+          created_at: string | null;
+          id: string;
+          group_id: number;
+        };
+        Insert: {
+          email?: string | null;
+          phone?: string | null;
+          idcard?: number | null;
+          activated_at?: string | null;
+          activated_by_id?: string | null;
+          terminated_at?: string | null;
+          terminated_by_id?: string | null;
+          names?: string;
+          gender?: string;
+          active?: boolean;
+          terminated?: boolean;
+          created_at?: string | null;
+          id: string;
+          group_id: number;
+        };
+        Update: {
+          email?: string | null;
+          phone?: string | null;
+          idcard?: number | null;
+          activated_at?: string | null;
+          activated_by_id?: string | null;
+          terminated_at?: string | null;
+          terminated_by_id?: string | null;
+          names?: string;
+          gender?: string;
+          active?: boolean;
+          terminated?: boolean;
+          created_at?: string | null;
+          id?: string;
+          group_id?: number;
+        };
+      };
       contribution: {
         Row: {
           id: number;
@@ -24,6 +74,7 @@ export interface Database {
           confirmed_by_id: string | null;
           confirmed_at: string | null;
           reviewed: boolean;
+          deleted: boolean;
           created_at: string;
         };
         Insert: {
@@ -40,6 +91,7 @@ export interface Database {
           confirmed_by_id?: string | null;
           confirmed_at?: string | null;
           reviewed?: boolean;
+          deleted?: boolean;
           created_at?: string;
         };
         Update: {
@@ -56,6 +108,7 @@ export interface Database {
           confirmed_by_id?: string | null;
           confirmed_at?: string | null;
           reviewed?: boolean;
+          deleted?: boolean;
           created_at?: string;
         };
       };
@@ -112,54 +165,51 @@ export interface Database {
           terminated_by_id?: string | null;
         };
       };
-      member: {
+      loan: {
         Row: {
-          email: string | null;
-          phone: string | null;
-          idcard: number | null;
-          activated_at: string | null;
-          activated_by_id: string | null;
-          terminated_at: string | null;
-          terminated_by_id: string | null;
-          names: string;
-          gender: string;
-          active: boolean;
-          terminated: boolean;
-          created_at: string | null;
+          id: number;
+          initiator_id: string;
           group_id: number;
-          id: string;
+          amount: number;
+          currency: string;
+          message: string | null;
+          confirmed: boolean | null;
+          confirmed_by_id: string | null;
+          confirmed_at: string | null;
+          reason: string | null;
+          reviewed: boolean;
+          deleted: boolean;
+          created_at: string | null;
         };
         Insert: {
-          email?: string | null;
-          phone?: string | null;
-          idcard?: number | null;
-          activated_at?: string | null;
-          activated_by_id?: string | null;
-          terminated_at?: string | null;
-          terminated_by_id?: string | null;
-          names?: string;
-          gender?: string;
-          active?: boolean;
-          terminated?: boolean;
-          created_at?: string | null;
+          id?: number;
+          initiator_id: string;
           group_id: number;
-          id: string;
+          amount: number;
+          currency: string;
+          message?: string | null;
+          confirmed?: boolean | null;
+          confirmed_by_id?: string | null;
+          confirmed_at?: string | null;
+          reason?: string | null;
+          reviewed?: boolean;
+          deleted?: boolean;
+          created_at?: string | null;
         };
         Update: {
-          email?: string | null;
-          phone?: string | null;
-          idcard?: number | null;
-          activated_at?: string | null;
-          activated_by_id?: string | null;
-          terminated_at?: string | null;
-          terminated_by_id?: string | null;
-          names?: string;
-          gender?: string;
-          active?: boolean;
-          terminated?: boolean;
-          created_at?: string | null;
+          id?: number;
+          initiator_id?: string;
           group_id?: number;
-          id?: string;
+          amount?: number;
+          currency?: string;
+          message?: string | null;
+          confirmed?: boolean | null;
+          confirmed_by_id?: string | null;
+          confirmed_at?: string | null;
+          reason?: string | null;
+          reviewed?: boolean;
+          deleted?: boolean;
+          created_at?: string | null;
         };
       };
     };
@@ -168,6 +218,10 @@ export interface Database {
     };
     Functions: {
       contributions_by_month: {
+        Args: { iid: string; date: unknown };
+        Returns: Record<string, unknown>[];
+      };
+      loans_by_month: {
         Args: { iid: string; date: unknown };
         Returns: Record<string, unknown>[];
       };

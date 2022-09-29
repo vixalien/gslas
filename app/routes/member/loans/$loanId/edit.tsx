@@ -1,0 +1,97 @@
+import {
+  ActionFunction,
+  json,
+  LoaderFunction,
+  redirect,
+} from "@remix-run/node";
+import { parseNumber } from "written";
+
+import Spacer from "~/components/atoms/spacer";
+import {
+  loanSchema,
+  EditLoan,
+} from "~/components/templates/loan";
+
+import {
+  getFormObject,
+  normalizeErrors,
+  useParsedActionData,
+  useParsedLoaderData,
+} from "~/lib/data";
+
+import { getAuthenticatedUser, supabase, Tables } from "~/lib/supabase";
+
+const LoanEdit = () => {
+  const loaderData = useParsedLoaderData<Loan>();
+  const actionData = useParsedActionData<Loan>();
+
+  return (
+    <div style={{ maxWidth: 600 }}>
+      <h1>Edit Loan</h1>
+      <Spacer />
+      <EditLoan
+        data={actionData.hasValues ? actionData : loaderData}
+        button="Update Loan"
+        submitting="Updating Loan..."
+      />
+    </div>
+  );
+};
+
+type Loan = Tables["loan"]["Row"];
+
+const notFound = new Response("Not Found", {
+  status: 404,
+});
+
+export const loader: LoaderFunction = async ({ request, params }) => {
+  const user = await getAuthenticatedUser(request);
+
+  if (!params.loanId) {
+    throw notFound;
+  }
+
+  const { data, error, body } = await supabase
+    .from<Loan>("loan")
+    .select("*")
+    // can only edit non-confirmed loans
+    .eq("deleted", false)
+    .eq("id", params.loanId)
+    .eq("initiator_id", user.id);
+
+  console.log("got data", data, body);
+
+  if (error) throw error;
+  if (data.length <= 0) throw notFound;
+
+  return { values: data[0] };
+};
+
+export const action: ActionFunction = async ({ request, params }) => {
+  const user = await getAuthenticatedUser(request);
+
+  if (!params.loanId) throw notFound;
+
+  const values = await getFormObject(request);
+
+  try {
+    const loan = loanSchema.parse(values);
+    const { data, error } = await supabase
+      .from<Loan>("loan")
+      .update(loan)
+      .not("confirmed", "is", true)
+      .eq("deleted", false)
+      .eq("id", parseNumber(params.loanId))
+      .eq("initiator_id", user.id);
+
+    if (error) throw error;
+    return redirect(`/member/loans/${data[0].id!}`);
+  } catch (errors) {
+    return json({
+      errors: normalizeErrors<keyof Loan>(errors),
+      values,
+    });
+  }
+};
+
+export default LoanEdit;
