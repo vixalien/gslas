@@ -23,6 +23,8 @@ export const useFluent = () => {
 
 export const T = Localized;
 
+export const LOCALE_KEY_NAME = "l10n-locales";
+
 class LocalizationHelper extends EventTarget {
   ftl: Record<string, string> = {
     en: "en.ftl",
@@ -50,12 +52,36 @@ class LocalizationHelper extends EventTarget {
     public initialMessages?: [string, string][],
   ) {
     super();
-    this.DEFAULT_LOCALE = currentLocales[0];
+    this.DEFAULT_LOCALE = "en";
     this.l10n = this.init();
+    const stored = this._getStoredLocales();
+    if (stored) this.changeLocales(stored);
   }
 
   setLocales(locales: string[]) {
     this.currentLocales = locales;
+    this._storeLocales(locales);
+  }
+
+  _storeLocales(locales: string[]) {
+    if ("window" in globalThis) {
+      this.localStorageHelper.set(locales);
+      this.cookieHelper.set(locales);
+    }
+  }
+
+  _getStoredLocales() {
+    if ("window" in globalThis) {
+      const storedLocales = this.localStorageHelper.get();
+      if (storedLocales) {
+        return storedLocales;
+      }
+      const cookieLocales = this.cookieHelper.get();
+      if (cookieLocales) {
+        return cookieLocales;
+      }
+    }
+    return null;
   }
 
   _generateLocalization(messages: [string, string][]) {
@@ -180,6 +206,28 @@ class LocalizationHelper extends EventTarget {
     this._template.innerHTML = str;
     return Array.from(this._template.content.childNodes);
   }
+
+  localStorageHelper = {
+    get: () => localStorage.getItem(LOCALE_KEY_NAME)?.split(","),
+    set: (locales: string[]) =>
+      localStorage.setItem(LOCALE_KEY_NAME, locales.join(",")),
+  };
+
+  cookieHelper = {
+    get: () => {
+      return document.cookie
+        .split(";")
+        .find((c) => c.trim().startsWith(LOCALE_KEY_NAME))
+        ?.split("=")[1]?.split(",");
+    },
+    set: (locales: string[]) => {
+      document.cookie = `${LOCALE_KEY_NAME}=${
+        locales.join(
+          ",",
+        )
+      };path=/;max-age=31536000;SameSite=Lax`;
+    },
+  };
 
   changeLocales(userLocales: Array<string>) {
     let currentLocales = negotiateLanguages(

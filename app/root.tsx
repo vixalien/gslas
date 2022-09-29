@@ -10,6 +10,7 @@ import {
 } from "@remix-run/react";
 import { Toaster } from "react-hot-toast";
 import { z } from "zod";
+import { parse } from "cookie";
 
 import styles from "~/styles/app.css";
 import micronsStyle from "~/../public/css/microns.css";
@@ -20,8 +21,7 @@ import { name } from "~/constants/app.json";
 import Description from "./components/molecules/description";
 import Note from "./components/molecules/note";
 import Spacer from "./components/atoms/spacer";
-import { AppLocalizationProvider } from "./lib/l10n";
-import { useLocalization } from "@fluent/react";
+import { AppLocalizationProvider, LOCALE_KEY_NAME } from "./lib/l10n";
 
 export function links() {
   return [
@@ -76,13 +76,21 @@ export default function App() {
 }
 
 export const loader: LoaderFunction = async ({ request }) => {
-  const languages = (request.headers.get("Accept-Language") || "")
-    .split(",")
-    // remove options
-    .map((lang) => lang.split(";")[0])
-    .filter((e) => !!e);
+  const cookieLocales = parse(
+    request.headers.get("Cookie") || "",
+  )[LOCALE_KEY_NAME]?.split(",") || [];
 
-  const messages = await Promise.all(languages.map(async (language) => {
+  const browserLocales = (request.headers.get("Accept-Language") || "")
+    .split(",")
+    .filter((e) => !!e)
+    // remove options
+    .map((lang) => lang.split(";")[0]);
+
+  const locales = [...cookieLocales, ...browserLocales]
+    .filter((e) => !!e)
+    .filter((e, i, a) => a.indexOf(e) === i);
+
+  const messages = await Promise.all(locales.map(async (language) => {
     const response = await fetch(
       new URL("/translations/" + language + ".ftl", request.url),
     );
@@ -93,7 +101,7 @@ export const loader: LoaderFunction = async ({ request }) => {
     .then((data) => data.filter((item) => !!item)) as [string, string][];
 
   return {
-    languages,
+    languages: locales,
     messages,
   };
 };
