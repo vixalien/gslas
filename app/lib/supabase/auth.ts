@@ -87,6 +87,7 @@ export const getRawUser = async (access_token: string) => {
     .auth
     .api
     .getUser(access_token);
+
   if (error) throw error;
   if (!user) throw new Error("Not logged in!");
   return user;
@@ -149,7 +150,8 @@ export const isAuthenticated: IsAuthenticated = async (
   const token = await getToken(request);
   if (token) {
     if (validateAndReturnUser) {
-      const user = await getUser(token);
+      const user = await getUser(token)
+        .catch(() => false);
       return user;
     } else {
       return true;
@@ -178,16 +180,25 @@ export const getAuthenticatedUser = async (
   request: Request,
   options?: GetUserProps,
 ): Promise<AuthMember> => {
-  const user = await isAuthenticated(request, options ? options : true);
+  const redirectToLogin = () => {
+    const next = _getNextURL(request);
+
+    throw redirect(
+      `/session/login${
+        next ? `?next=${encodeURIComponent(next.pathname)}` : ""
+      }`,
+    );
+  };
+
+  const user = await isAuthenticated(request, options ? options : true)
+    .catch((error) => {
+      console.log("got error", error);
+      redirectToLogin();
+    });
+
   if (!user) {
     if (options?.login !== false) {
-      const next = _getNextURL(request);
-
-      throw redirect(
-        `/session/login${
-          next ? `?next=${encodeURIComponent(next.pathname)}` : ""
-        }`,
-      );
+      redirectToLogin();
     }
     throw new Error("Not logged in");
   }

@@ -58,8 +58,16 @@ export default function Login() {
         ? (
           <>
             <Note type="warning" variant="contrast">
-              <T id="already-logged-in" vars={{ user: user.names }}>
-                User <b>{user.names}</b> is already logged in.{" "}
+              <T
+                id="already-logged-in"
+                vars={{ user: user.names }}
+                elems={{
+                  b: <b />,
+                }}
+              >
+                <>
+                  User <b>{user.names}</b> is already logged in.{" "}
+                </>
               </T>
               <Link to="/" className="link-text text">Go to dashboard</Link>
             </Note>
