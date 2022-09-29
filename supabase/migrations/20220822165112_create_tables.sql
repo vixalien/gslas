@@ -46,6 +46,7 @@ create table "public"."contribution" (
     "message" character varying,
     "confirmed_by_id" uuid,
     "confirmed_at" timestamp with time zone,
+    "deleted" boolean not null default false,
     "created_at" timestamp with time zone not null default now()
 );
 

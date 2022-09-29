@@ -40,22 +40,22 @@ const ContributionEdit = () => {
 
 type Contribution = Tables["contribution"]["Row"];
 
+const notFound = new Response("Not Found", {
+  status: 404,
+});
+
 export const loader: LoaderFunction = async ({ request, params }) => {
   const user = await getAuthenticatedUser(request);
-
-  const notFound = new Response("Not Found", {
-    status: 404,
-  });
 
   if (!params.contributionId) {
     throw notFound;
   }
 
-  const { data, error } = await supabase
+  const { data, error, body } = await supabase
     .from<Contribution>("contribution")
     .select("*")
     // can only edit non-confirmed contributions
-    .neq("confirmed", true)
+    .eq("deleted", false)
     .eq("id", params.contributionId)
     .eq("initiator_id", user.id);
 
@@ -68,9 +68,8 @@ export const loader: LoaderFunction = async ({ request, params }) => {
 export const action: ActionFunction = async ({ request, params }) => {
   const user = await getAuthenticatedUser(request);
 
-  if (!params.contributionId) throw new Response("Not Found", { status: 404 });
+  if (!params.contributionId) throw notFound;
 
-  const id = parseNumber(params.contributionId);
   const values = await getFormObject(request);
 
   try {
@@ -78,11 +77,9 @@ export const action: ActionFunction = async ({ request, params }) => {
     const { data, error } = await supabase
       .from<Contribution>("contribution")
       .update(contribution)
-      .match({
-        id: id,
-      })
-      .neq("confirmed", true)
-      .eq("id", params.contributionId)
+      .not("confirmed", "is", true)
+      .eq("deleted", false)
+      .eq("id", parseNumber(params.contributionId))
       .eq("initiator_id", user.id);
 
     if (error) throw error;

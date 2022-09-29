@@ -115,13 +115,7 @@ export const ContributionActions = (
   );
 };
 
-interface ContributionsPageProps {
-  pending: Contribution[];
-  declined: Contribution[];
-  grouped_contributions: GroupedContribution[];
-}
-
-export const ContributionsPage = (
+export const ContributionDashCards = (
   { pending, declined, grouped_contributions }: ContributionsPageProps,
 ) => {
   const current_month = grouped_contributions.find(({ created_month }) => {
@@ -134,6 +128,45 @@ export const ContributionsPage = (
     );
   });
 
+  return (
+    <StatusCards
+      keyProp="subtitle"
+      cards={[
+        {
+          title: (declined?.length ?? 0).toString(),
+          subtitle: "Declined contributions",
+        },
+        {
+          title: (pending?.length ?? 0).toString(),
+          subtitle: "Pending contributions",
+        },
+        {
+          title: (current_month?.contributions_number ?? 0).toString(),
+          subtitle: "Contributions this month",
+        },
+        {
+          title: current_month?.total_amount
+            ? prettyPrice(current_month?.total_amount, {
+              decimals: 0,
+              currency: "RWF",
+            })
+            : "0 RWF",
+          subtitle: "Contributed money this month",
+        },
+      ]}
+    />
+  );
+};
+
+interface ContributionsPageProps {
+  pending: Contribution[];
+  declined: Contribution[];
+  grouped_contributions: GroupedContribution[];
+}
+
+export const ContributionsPage = (
+  { pending, declined, grouped_contributions }: ContributionsPageProps,
+) => {
   return (
     <Stack column align="stretch" style={{ maxWidth: 1300 }}>
       <Stack
@@ -165,32 +198,7 @@ export const ContributionsPage = (
         </Stack>
         <Spacer x={0.25} />
       </Stack>
-      <StatusCards
-        keyProp="subtitle"
-        cards={[
-          {
-            title: (declined?.length ?? 0).toString(),
-            subtitle: "Declined contributions",
-          },
-          {
-            title: (pending?.length ?? 0).toString(),
-            subtitle: "Pending contributions",
-          },
-          {
-            title: (current_month?.contributions_number ?? 0).toString(),
-            subtitle: "Contributions this month",
-          },
-          {
-            title: current_month?.total_amount
-              ? prettyPrice(current_month?.total_amount, {
-                decimals: 0,
-                currency: "RWF",
-              })
-              : "0 RWF",
-            subtitle: "Contributed money this month",
-          },
-        ]}
-      />
+      <ContributionDashCards {...{ declined, grouped_contributions, pending }} />
       <Spacer />
       <h3>Declined contributions</h3>
       <p>

@@ -36,6 +36,7 @@ export const loader: LoaderFunction = async ({ request }) => {
   const { data, error } = await supabase
     .from<Contribution>("contribution")
     .select("*")
+    .eq("deleted", false)
     .eq("initiator_id", user.id);
 
   if (error) throw error;

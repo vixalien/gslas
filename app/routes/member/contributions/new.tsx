@@ -6,7 +6,10 @@ import {
   useParsedActionData,
 } from "~/lib/data";
 import { getAuthenticatedUser, supabase, Tables } from "~/lib/supabase";
-import { contributionSchema, EditContribution } from "~/components/templates/contribution";
+import {
+  contributionSchema,
+  EditContribution,
+} from "~/components/templates/contribution";
 
 const NewContribution = () => {
   const actionData = useParsedActionData<InsertContribution>();
@@ -21,14 +24,6 @@ const NewContribution = () => {
 };
 
 export default NewContribution;
-
-// interface InsertContribution {
-//   amount: number;
-//   currency: "rwf";
-//   method: "momo" | "bank" | "cash" | "other";
-//   tx?: string;
-//   reason?: string;
-// }
 
 type InsertContribution = Tables["contribution"]["Insert"];
 

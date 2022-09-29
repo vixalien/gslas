@@ -7,22 +7,16 @@ import Stack from "~/components/atoms/stack";
 import Button from "~/components/molecules/button";
 import Description from "~/components/molecules/description";
 import { StatusCards } from "~/components/organisms/card";
-import { Contribution } from "~/components/templates/contribution";
+import {
+  Contribution,
+  ContributionDashCards,
+  GroupedContribution,
+} from "~/components/templates/contribution";
+import { GroupedLoan, Loan, LoanDashCards } from "~/components/templates/loan";
 import { getAuthenticatedUser, supabase } from "~/lib/supabase";
-import { GroupedContribution } from "../contributions";
 
 const MemberDashboard = () => {
-  const { contributions } = useLoaderData<LoaderData>();
-
-  const current_month = contributions.grouped.find(({ created_month }) => {
-    if (!created_month) return;
-    const created_date = new Date(created_month);
-    const current_date = new Date();
-    return (
-      created_date.getMonth() === current_date.getMonth() &&
-      created_date.getFullYear() === current_date.getFullYear()
-    );
-  });
+  const { contributions, loans } = useLoaderData<LoaderData>();
 
   return (
     <Stack column align="stretch" style={{ maxWidth: 1300 }}>
@@ -64,32 +58,38 @@ const MemberDashboard = () => {
           </Button>
         </Stack>
       </Description>
-      <StatusCards
-        keyProp="subtitle"
-        cards={[
-          {
-            title: (contributions.declined?.length ?? 0).toString(),
-            subtitle: "Declined contributions",
-          },
-          {
-            title: (contributions.pending?.length ?? 0).toString(),
-            subtitle: "Pending contributions",
-          },
-          {
-            title: (current_month?.contributions_number ?? 0).toString(),
-            subtitle: "Contributions this month",
-          },
-          {
-            title: current_month?.total_amount
-              ? prettyPrice(current_month?.total_amount, {
-                decimals: 0,
-                currency: "RWF",
-              })
-              : "0 RWF",
-            subtitle: "Contributed money this month",
-          },
-        ]}
-      />
+      <ContributionDashCards {...contributions} />
+      <Spacer />
+      <Description title="Loans">
+        <p>Data about your loans</p>
+        <Spacer block={0.25} />
+        <Stack gap={8} row wrap>
+          <Button
+            to="/member/loans"
+            size="small"
+            prefix={<Icons.Show />}
+          >
+            View Loans
+          </Button>
+          <Button
+            to="/member/loans/new"
+            prefix={<Icons.PlusInline />}
+            variant="inline"
+            size="small"
+          >
+            Request
+          </Button>
+          <Button
+            to="/member/loans/history"
+            prefix={<Icons.Calendar />}
+            variant="inline"
+            size="small"
+          >
+            History
+          </Button>
+        </Stack>
+      </Description>
+      <LoanDashCards {...loans} />
       <Spacer />
     </Stack>
   );
@@ -100,29 +100,54 @@ export default MemberDashboard;
 export const loader: LoaderFunction = async ({ request }) => {
   const user = await getAuthenticatedUser(request);
 
-  const { data, error } = await supabase
+  const { data: contribution_data, error: contribution_error } = await supabase
     .from<Contribution>("contribution")
     .select("*")
+    .eq("deleted", false)
     .eq("initiator_id", user.id)
     .or("reviewed.eq.false,confirmed.eq.false");
 
-  const { data: grouped, error: rpc_error } = await supabase
-    .rpc("contributions_by_month", {
+  const { data: grouped_contributions, error: contribution_rpc_error } =
+    await supabase
+      .rpc("contributions_by_month", {
+        date: new Date().toISOString(),
+        iid: user.id,
+      });
+
+  const { data: loan_data, error: loan_error } = await supabase
+    .from<Loan>("loan")
+    .select("*")
+    .eq("deleted", false)
+    .eq("initiator_id", user.id)
+    .or("reviewed.eq.false,confirmed.eq.false");
+
+  const { data: grouped_loans, error: loan_rpc_error } = await supabase
+    .rpc("loans_by_month", {
       date: new Date().toISOString(),
       iid: user.id,
     });
 
-  console.table(rpc_error);
-  if (error || rpc_error) throw error || rpc_error;
-
-  const pending = data?.filter((c) => !c.reviewed);
-  const declined = data?.filter((c) => c.confirmed === false);
+  if (
+    contribution_error || contribution_rpc_error || loan_error || loan_rpc_error
+  ) {
+    throw contribution_error || contribution_rpc_error || loan_error ||
+      loan_rpc_error;
+  }
 
   return {
     contributions: {
-      pending,
-      declined,
-      grouped,
+      pending: contribution_data?.filter((c) => !c.reviewed),
+      declined: contribution_data?.filter((c) =>
+        c.confirmed === false && c.reviewed === true
+      ),
+      grouped_contributions,
+    },
+    loans: {
+      pending: loan_data?.filter((c) => !c.reviewed),
+      declined: loan_data?.filter((c) =>
+        c.confirmed === false && c.reviewed === true
+      ),
+      grouped_loans,
     },
   };
 };
@@ -131,6 +156,11 @@ interface LoaderData {
   contributions: {
     pending: Contribution[];
     declined: Contribution[];
-    grouped: GroupedContribution[];
+    grouped_contributions: GroupedContribution[];
+  };
+  loans: {
+    pending: Loan[];
+    declined: Loan[];
+    grouped_loans: GroupedLoan[];
   };
 }

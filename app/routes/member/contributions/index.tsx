@@ -31,6 +31,8 @@ export const loader: LoaderFunction = async ({ request }) => {
   const { data, error } = await supabase
     .from<Contribution>("contribution")
     .select("*")
+    .not("confirmed", "is", true)
+    .eq("deleted", false)
     .eq("initiator_id", user.id)
     .or("reviewed.eq.false,confirmed.eq.false");
 
@@ -43,7 +45,10 @@ export const loader: LoaderFunction = async ({ request }) => {
   if (error || rpc_error) throw error || rpc_error;
 
   const pending = data?.filter((c) => !c.reviewed);
-  const declined = data?.filter((c) => c.confirmed === false);
+  const declined = data?.filter((c) =>
+    c.confirmed === false &&
+    c.reviewed === true
+  );
 
   return {
     pending,

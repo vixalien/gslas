@@ -1,7 +1,11 @@
 import { json, LoaderFunction } from "@remix-run/node";
 import { useLoaderData } from "@remix-run/react";
+import { parseNumber } from "written";
 
-import { ContributionPage } from "~/components/templates/contribution";
+import {
+  Contribution,
+  ContributionPage,
+} from "~/components/templates/contribution";
 
 import { getAuthenticatedUser, supabase, Tables } from "~/lib/supabase";
 
@@ -10,8 +14,6 @@ export const ViewContribution = () => {
 
   return <ContributionPage contribution={contribution} />;
 };
-
-type Contribution = Tables["contribution"]["Row"];
 
 export const loader: LoaderFunction = async ({ request, params }) => {
   const user = await getAuthenticatedUser(request);
@@ -27,7 +29,9 @@ export const loader: LoaderFunction = async ({ request, params }) => {
   const { data, error } = await supabase
     .from<Contribution>("contribution")
     .select("*")
-    .eq("id", params.contributionId)
+    .not("confirmed", "is", true)
+    .eq("deleted", false)
+    .eq("id", parseNumber(params.contributionId))
     .eq("initiator_id", user.id);
 
   if (error) throw error;

@@ -15,9 +15,12 @@ export const loader: LoaderFunction = async ({ request, params }) => {
 
   const { error } = await supabase
     .from<Contribution>("contribution")
-    .delete()
+    .update({
+      deleted: true,
+    })
     // can only edit non-confirmed contributions
-    .neq("confirmed", true)
+    .not("confirmed", "is", true)
+    .eq("deleted", false)
     .eq("id", params.contributionId)
     .eq("initiator_id", user.id);
 
