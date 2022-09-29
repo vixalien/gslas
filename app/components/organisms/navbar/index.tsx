@@ -74,7 +74,7 @@ export const Navbar = (
           </Stack>
         )
         : null}
-      <div className="content">
+      <div className="navbar-content">
         {aux
           ? (
             <div className="aux">
@@ -147,9 +147,10 @@ export interface SidebarProps extends Omit<NavbarProps, "children"> {
     text: any;
   })[];
   content: any;
+  extra?: any;
 }
 
-export const Sidebar = ({ links, content, ...props }: SidebarProps) => {
+export const Sidebar = ({ links, content, extra, ...props }: SidebarProps) => {
   return (
     <Stack
       gap="0"
@@ -181,6 +182,7 @@ export const Sidebar = ({ links, content, ...props }: SidebarProps) => {
             },
           )}
         </NavbarGroup>
+        {extra}
       </Navbar>
       <main style={{ flex: 1, padding: 10 }}>
         {content}
