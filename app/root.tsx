@@ -21,7 +21,12 @@ import { name } from "~/constants/app.json";
 import Description from "./components/molecules/description";
 import Note from "./components/molecules/note";
 import Spacer from "./components/atoms/spacer";
-import { AppLocalizationProvider, LOCALE_KEY_NAME } from "./lib/l10n";
+import {
+  AppLocalizationProvider,
+  l10nHelper,
+  LOCALE_KEY_NAME,
+} from "./lib/l10n";
+import { negotiateLanguages } from "@fluent/langneg";
 
 export function links() {
   return [
@@ -90,18 +95,18 @@ export const loader: LoaderFunction = async ({ request }) => {
     .filter((e) => !!e)
     .filter((e, i, a) => a.indexOf(e) === i);
 
-  const messages = await Promise.all(locales.map(async (language) => {
-    const response = await fetch(
-      new URL("/translations/" + language + ".ftl", request.url),
-    );
-    if (!response.ok) return null;
-    const text = await response.text();
-    return [language, text] as [string, string];
-  }))
-    .then((data) => data.filter((item) => !!item)) as [string, string][];
+  const currentLocales = negotiateLanguages(
+    locales,
+    Object.keys(l10nHelper.AVAILABLE_LOCALES),
+    { defaultLocale: l10nHelper.DEFAULT_LOCALE },
+  );
+
+  const messages = currentLocales
+    .map((locale) => l10nHelper._readMessagesSync(locale))
+    .filter((item) => !!item) as [string, string][];
 
   return {
-    languages: locales,
+    languages: currentLocales,
     messages,
   };
 };

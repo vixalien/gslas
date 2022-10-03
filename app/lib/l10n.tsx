@@ -133,7 +133,8 @@ class LocalizationHelper extends EventTarget {
     }
     const fetchedMessages = this.currentLocales.map((locale) =>
       this._readMessagesSync(locale)
-    );
+    )
+      .filter((m): m is [string, string] => !!m);
 
     this.l10n = this._generateLocalization(fetchedMessages);
     this._event("init");
@@ -175,7 +176,8 @@ class LocalizationHelper extends EventTarget {
     }
   }
 
-  _readMessagesSync(locale: string): [string, string] {
+  _readMessagesSync(locale: string): [string, string] | undefined {
+    if (!this.ftl[locale]) return undefined;
     const messages = fs.readFileSync(
       join(process.cwd(), "public", this.prefix, this.ftl[locale]),
     )
@@ -230,7 +232,7 @@ class LocalizationHelper extends EventTarget {
   };
 
   changeLocales(userLocales: Array<string>) {
-    let currentLocales = negotiateLanguages(
+    const currentLocales = negotiateLanguages(
       userLocales,
       Object.keys(this.AVAILABLE_LOCALES),
       { defaultLocale: this.DEFAULT_LOCALE },
