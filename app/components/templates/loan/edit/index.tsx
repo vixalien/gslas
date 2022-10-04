@@ -5,12 +5,14 @@ import Card from "~/components/organisms/card";
 
 import { ParsedData } from "~/lib/data";
 import { Loan } from "../data";
+import { useFluent } from "~/lib/l10n";
+import { ReactNode } from "react";
 
 export const EditLoan = (
   {
     data,
-    button = "Apply for loan",
-    submitting = "Applying for Loan...",
+    button,
+    submitting,
     editing,
   }: {
     data: ParsedData<Loan>;
@@ -19,6 +21,8 @@ export const EditLoan = (
     editing?: boolean;
   },
 ) => {
+  const { _ } = useFluent();
+
   return (
     <>
       {data?.hasErrors
@@ -49,14 +53,14 @@ export const EditLoan = (
                 {
                   component: "input",
                   name: "amount",
-                  label: "Amount",
+                  label: _("amount"),
                   type: "number",
                   required: true,
                 },
                 {
                   component: "select",
                   name: "currency",
-                  label: "Currency",
+                  label: _("currency"),
                   defaultValue: "rwf",
                   options: [{
                     text: "RWF",
@@ -69,10 +73,10 @@ export const EditLoan = (
             },
             {
               component: "textarea",
-              label: "Details",
+              label: _("details"),
               name: "reason",
               rows: 5,
-              placeholder: "Details (If applicable)",
+              placeholder: _("if-applicable"),
             },
             {
               component: "spacer",
@@ -83,8 +87,10 @@ export const EditLoan = (
               component: "button",
               type: "submit",
               name: "submit",
-              children: button,
-              submitting: submitting,
+              children: button || _("request-loan", {
+                format: "action",
+              }) as ReactNode,
+              submitting: submitting || _("submitting-loan"),
             },
           ]}
         />

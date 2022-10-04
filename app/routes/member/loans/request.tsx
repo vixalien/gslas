@@ -7,13 +7,16 @@ import {
 } from "~/lib/data";
 import { getAuthenticatedUser, supabase, Tables } from "~/lib/supabase";
 import { EditLoan, loanSchema } from "~/components/templates/loan";
+import { T } from "~/lib/l10n";
 
 const NewLoan = () => {
   const actionData = useParsedActionData<InsertLoan>();
 
   return (
     <div style={{ maxWidth: 600 }}>
-      <h1>Request for a loan</h1>
+      <T id="request-loan" vars={{ format: "title" }}>
+        <h1>Request for a loan</h1>
+      </T>
       <Spacer />
       <EditLoan data={actionData} />
     </div>

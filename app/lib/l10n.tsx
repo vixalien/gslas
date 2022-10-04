@@ -29,13 +29,13 @@ class LocalizationHelper extends EventTarget {
   ftl: Record<string, string> = {
     en: "en.ftl",
     rw: "rw.ftl",
-    fr: "fr.ftl",
+    //  fr: "fr.ftl",
   };
 
   AVAILABLE_LOCALES = {
     en: "English",
-    rw: "Kinyarwanda",
-    fr: "French",
+    rw: "Ikinyarwanda",
+    //   fr: "Français",
   };
 
   DEFAULT_LOCALE: string;
@@ -295,7 +295,7 @@ export function AppLocalizationProvider(
     if (!reset) {
       l10nHelper = new LocalizationHelper(currentLocales, prefix, messages);
       l10n = l10nHelper.l10n;
-      _t = l10nHelper.formatMessage.bind(l10nHelper);
+      // _t = l10nHelper.formatMessage.bind(l10nHelper);
       setReset(true);
     }
     return l10nHelper;

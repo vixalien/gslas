@@ -5,24 +5,29 @@ import Table from "~/components/organisms/table";
 import {
   Contribution,
   ContributionActions,
-  contributionColumns,
+  useContributionColumns,
 } from "~/components/templates/contribution";
+import { T, useFluent } from "~/lib/l10n";
 import { getAuthenticatedUser, supabase } from "~/lib/supabase";
 
 const ContributionHistory = () => {
   const contributions = useLoaderData<Contribution[]>();
+  const contributionColumns = useContributionColumns();
+  const { _ } = useFluent();
 
   return (
     <div style={{ maxWidth: 1300 }}>
-      <h1>Contribution History</h1>
+      <T id="contribution-history">
+        <h1>Contribution History</h1>
+      </T>
       <Spacer />
       <Table
         keyColumn="id"
         columns={contributionColumns}
         rows={contributions}
         sortable={true}
-        empty={"No contributions yet..."}
         rowActions={ContributionActions}
+        empty={_("table-empty")}
       />
     </div>
   );

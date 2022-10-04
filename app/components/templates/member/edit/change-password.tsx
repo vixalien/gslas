@@ -1,9 +1,11 @@
+import { ReactNode } from "react";
 import Spacer from "~/components/atoms/spacer";
 import Note from "~/components/molecules/note";
 import Card from "~/components/organisms/card";
 import Form from "~/components/organisms/form";
 
 import { ParsedData } from "~/lib/data";
+import { useFluent } from "~/lib/l10n";
 
 import { Member } from "../data";
 
@@ -12,6 +14,8 @@ interface ChangePasswordProps {
 }
 
 export const ChangePassword = ({ data }: ChangePasswordProps) => {
+  const { _ } = useFluent();
+
   return (
     <>
       {data?.hasErrors
@@ -37,7 +41,7 @@ export const ChangePassword = ({ data }: ChangePasswordProps) => {
               component: "input",
               type: "password",
               name: "password",
-              label: "Enter your new password",
+              label: _("enter-new-password"),
               autoComplete: "new-password",
               required: true,
               minLength: 8,
@@ -47,7 +51,7 @@ export const ChangePassword = ({ data }: ChangePasswordProps) => {
               component: "input",
               type: "password",
               name: "password_confirmation",
-              label: "Confirm new password",
+              label: _("confirm-password"),
               autoComplete: "new-password",
               required: true,
               minLength: 8,
@@ -62,8 +66,8 @@ export const ChangePassword = ({ data }: ChangePasswordProps) => {
               component: "button",
               type: "submit",
               name: "submit",
-              children: "Update Password",
-              submitting: "Updating Password...",
+              children: _("update-password") as ReactNode,
+              submitting: _("submitting-update-password"),
             },
           ]}
         />

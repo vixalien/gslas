@@ -11,6 +11,7 @@ import {
   normalizeErrors,
   useParsedActionData,
 } from "~/lib/data";
+import { T } from "~/lib/l10n";
 import { supabase } from "~/lib/supabase";
 
 const Account = () => {
@@ -18,7 +19,9 @@ const Account = () => {
 
   return (
     <div style={{ maxWidth: 600 }}>
-      <h1>Change Password</h1>
+      <T id="change-password">
+        <h1>Change Password</h1>
+      </T>
       <Spacer />
       <ChangePassword data={data} />
     </div>

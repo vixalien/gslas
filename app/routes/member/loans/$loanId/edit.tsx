@@ -7,10 +7,7 @@ import {
 import { parseNumber } from "written";
 
 import Spacer from "~/components/atoms/spacer";
-import {
-  loanSchema,
-  EditLoan,
-} from "~/components/templates/loan";
+import { EditLoan, loanSchema } from "~/components/templates/loan";
 
 import {
   getFormObject,
@@ -18,21 +15,25 @@ import {
   useParsedActionData,
   useParsedLoaderData,
 } from "~/lib/data";
+import { T, useFluent } from "~/lib/l10n";
 
 import { getAuthenticatedUser, supabase, Tables } from "~/lib/supabase";
 
 const LoanEdit = () => {
   const loaderData = useParsedLoaderData<Loan>();
   const actionData = useParsedActionData<Loan>();
+  const { _ } = useFluent();
 
   return (
     <div style={{ maxWidth: 600 }}>
-      <h1>Edit Loan</h1>
+      <T id="edit-loan">
+        <h1>Edit Loan</h1>
+      </T>
       <Spacer />
       <EditLoan
         data={actionData.hasValues ? actionData : loaderData}
-        button="Update Loan"
-        submitting="Updating Loan..."
+        button={_("update-loan")}
+        submitting={_("submitting-update-loan")}
       />
     </div>
   );

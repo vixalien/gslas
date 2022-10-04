@@ -2,26 +2,27 @@ import { LoaderFunction } from "@remix-run/node";
 import { useLoaderData } from "@remix-run/react";
 import Spacer from "~/components/atoms/spacer";
 import Table from "~/components/organisms/table";
-import {
-  Loan,
-  LoanActions,
-  loanColumns,
-} from "~/components/templates/loan";
+import { Loan, LoanActions, useLoanColumns } from "~/components/templates/loan";
+import { T, useFluent } from "~/lib/l10n";
 import { getAuthenticatedUser, supabase } from "~/lib/supabase";
 
 const LoanHistory = () => {
   const loans = useLoaderData<Loan[]>();
+  const loanColumns = useLoanColumns();
+  const { _ } = useFluent();
 
   return (
     <div style={{ maxWidth: 1300 }}>
-      <h1>Loan History</h1>
+      <T id="loan-history">
+        <h1>Loan History</h1>
+      </T>
       <Spacer />
       <Table
         keyColumn="id"
         columns={loanColumns}
         rows={loans}
         sortable={true}
-        empty={"No loans yet..."}
+        empty={_("table-empty")}
         rowActions={LoanActions}
       />
     </div>

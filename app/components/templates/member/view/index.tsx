@@ -5,8 +5,9 @@ import Button from "~/components/molecules/button";
 import { Keyset } from "~/components/molecules/description";
 import Note from "~/components/molecules/note";
 import Card from "~/components/organisms/card";
+import { T, useFluent } from "~/lib/l10n";
 import type { MemberWithGroup } from "../data";
-import { getMemberColumns } from "../table";
+import { useMemberColumns } from "../table";
 
 export const Warnings = (
   { terminated, group_terminated, group_name }: {
@@ -52,7 +53,15 @@ interface MemberPageProps {
 }
 
 export const MemberPage = ({ member, showLinks, profile }: MemberPageProps) => {
-  const title = profile ? "Account" : "Member";
+  const { _ } = useFluent();
+
+  const title = profile ? _("account-details") : _("member-details");
+
+  const memberColumns = useMemberColumns({
+    showGroup: true,
+    showLinks,
+    profile: true,
+  });
 
   return (
     <div style={{ maxWidth: 600 }}>
@@ -64,26 +73,29 @@ export const MemberPage = ({ member, showLinks, profile }: MemberPageProps) => {
         group_name={member.group.name}
       />
       <Card
-        title={`${title} details`}
         actions={
           <Stack row gap={12}>
-            <Button
-              to={profile
-                ? `/member/account/edit`
-                : `/admin/members/${member.id}/edit`}
-              prefix={<Icons.Edit />}
-            >
-              Edit
-            </Button>
+            <T id="edit">
+              <Button
+                to={profile
+                  ? `/member/account/edit`
+                  : `/admin/members/${member.id}/edit`}
+                prefix={<Icons.Edit />}
+              >
+                Edit
+              </Button>
+            </T>
             {profile
               ? (
-                <Button
-                  to={`/member/account/logout`}
-                  color="error"
-                  variant="inline"
-                >
-                  Log Out
-                </Button>
+                <T id="logout">
+                  <Button
+                    to={`/member/account/logout`}
+                    color="error"
+                    variant="inline"
+                  >
+                    Log Out
+                  </Button>
+                </T>
               )
               : (
                 <Button
@@ -96,18 +108,14 @@ export const MemberPage = ({ member, showLinks, profile }: MemberPageProps) => {
                   color="error"
                   variant="inline"
                 >
-                  {member.terminated ? "Reactivate" : "Delete"}
+                  {member.terminated ? _("reactivate") : _("delete")}
                 </Button>
               )}
           </Stack>
         }
       >
         <Keyset
-          columns={getMemberColumns({
-            showGroup: true,
-            showLinks,
-            profile: true,
-          })}
+          columns={memberColumns}
           row={member}
         />
       </Card>

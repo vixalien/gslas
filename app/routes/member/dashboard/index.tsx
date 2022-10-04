@@ -13,10 +13,12 @@ import {
   GroupedContribution,
 } from "~/components/templates/contribution";
 import { GroupedLoan, Loan, LoanDashCards } from "~/components/templates/loan";
+import { T, useFluent } from "~/lib/l10n";
 import { getAuthenticatedUser, supabase } from "~/lib/supabase";
 
 const MemberDashboard = () => {
   const { contributions, loans } = useLoaderData<LoaderData>();
+  const { _ } = useFluent();
 
   return (
     <Stack column align="stretch" style={{ maxWidth: 1300 }}>
@@ -26,36 +28,46 @@ const MemberDashboard = () => {
         column
         wrap
       >
-        <h1>Dashboard</h1>
+        <T id="dashboard">
+          <h1>Dashboard</h1>
+        </T>
         <Spacer x={0.5} />
       </Stack>
-      <Description title="Contributions">
-        <p>Data about your contributions</p>
+      <Description title={_("contributions", { capitalization: "uppercase" })}>
+        <T id="contribution-data">
+          <p>Data about your contributions</p>
+        </T>
         <Spacer block={0.25} />
         <Stack gap={8} row wrap>
-          <Button
-            to="/member/contributions"
-            size="small"
-            prefix={<Icons.Show />}
-          >
-            View Contributions
-          </Button>
-          <Button
-            to="/member/contributions/new"
-            prefix={<Icons.PlusInline />}
-            variant="inline"
-            size="small"
-          >
-            Contribute
-          </Button>
-          <Button
-            to="/member/contributions/history"
-            prefix={<Icons.Calendar />}
-            variant="inline"
-            size="small"
-          >
-            History
-          </Button>
+          <T id="view-contributions" vars={{ format: "normal" }}>
+            <Button
+              to="/member/contributions"
+              size="small"
+              prefix={<Icons.Show />}
+            >
+              View Contributions
+            </Button>
+          </T>
+          <T id="contribute" vars={{ format: "normal" }}>
+            <Button
+              to="/member/contributions/new"
+              prefix={<Icons.PlusInline />}
+              variant="inline"
+              size="small"
+            >
+              Contribute
+            </Button>
+          </T>
+          <T id="history">
+            <Button
+              to="/member/contributions/history"
+              prefix={<Icons.Calendar />}
+              variant="inline"
+              size="small"
+            >
+              History
+            </Button>
+          </T>
         </Stack>
       </Description>
       <ContributionDashCards {...contributions} />
@@ -72,7 +84,7 @@ const MemberDashboard = () => {
             View Loans
           </Button>
           <Button
-            to="/member/loans/new"
+            to="/member/loans/request"
             prefix={<Icons.PlusInline />}
             variant="inline"
             size="small"

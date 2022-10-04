@@ -4,13 +4,14 @@ import Note from "~/components/molecules/note";
 import Card from "~/components/organisms/card";
 
 import { ParsedData } from "~/lib/data";
-import { Contribution } from "../data";
+import { Contribution, useMethodMap } from "../data";
+import { useFluent } from "~/lib/l10n";
 
 export const EditContribution = (
   {
     data,
-    button = "Contribute",
-    submitting = "Creating Contribution...",
+    button,
+    submitting,
     editing,
   }: {
     data: ParsedData<Contribution>;
@@ -19,6 +20,9 @@ export const EditContribution = (
     editing?: boolean;
   },
 ) => {
+  const { _ } = useFluent();
+  const methodMap = useMethodMap();
+
   return (
     <>
       {data?.hasErrors
@@ -49,14 +53,14 @@ export const EditContribution = (
                 {
                   component: "input",
                   name: "amount",
-                  label: "Amount",
+                  label: _("amount"),
                   type: "number",
                   required: true,
                 },
                 {
                   component: "select",
                   name: "currency",
-                  label: "Currency",
+                  label: _("currency"),
                   defaultValue: "rwf",
                   options: [{
                     text: "RWF",
@@ -69,34 +73,26 @@ export const EditContribution = (
             },
             {
               component: "select",
-              label: "Contribution method",
-              options: [{
-                text: "Mobile money",
-                value: "momo",
-              }, {
-                text: "Bank transfer",
-                value: "bank",
-              }, {
-                text: "Cash",
-                value: "cash",
-              }, {
-                text: "Other (Specify in details)",
-                value: "other",
-              }],
+              label: _("contribution-method"),
+              options: Array.from(methodMap, ([key, value]) => ({
+                text: value,
+                value: key,
+              })),
               name: "method",
               required: true,
             },
             {
               component: "input",
-              label: "Transaction number (If applicable)",
+              label: _("tx-number"),
               name: "tx",
+              placeholder: _("if-applicable"),
             },
             {
               component: "textarea",
-              label: "Details (If applicable)",
+              label: _("details"),
               name: "reason",
               rows: 5,
-              placeholder: "Details are optional",
+              placeholder: _("if-applicable"),
             },
             {
               component: "spacer",
@@ -107,8 +103,8 @@ export const EditContribution = (
               component: "button",
               type: "submit",
               name: "submit",
-              children: button,
-              submitting: submitting,
+              children: button || _("contribute", { format: "action" }),
+              submitting: submitting || _("submitting-contribution"),
             },
           ]}
         />

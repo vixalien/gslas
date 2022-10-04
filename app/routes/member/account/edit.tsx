@@ -17,22 +17,26 @@ import {
   useParsedActionData,
   useParsedLoaderData,
 } from "~/lib/data";
+import { T, useFluent } from "~/lib/l10n";
 import { getAuthenticatedUser, supabase } from "~/lib/supabase";
 
 const Account = () => {
   const loaderData = useParsedLoaderData<MemberWithGroup>();
   const actionData = useParsedActionData<MemberWithGroup>();
+  const { _ } = useFluent();
 
   return (
     <div style={{ maxWidth: 600 }}>
-      <h1>Edit Account</h1>
+      <T id="edit-account">
+        <h1>Edit Account</h1>
+      </T>
       <Spacer />
       <EditMember
         data={actionData.hasValues ? actionData : loaderData}
         editing={true}
         profile={true}
-        button="Update Account"
-        submitting="Updating Account..."
+        button={_("update-account")}
+        submitting={_("submitting-update-account")}
       />
     </div>
   );

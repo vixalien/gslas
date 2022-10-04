@@ -9,105 +9,127 @@ import { Item, Menu } from "~/components/organisms/menu";
 import Table, { Column } from "~/components/organisms/table";
 
 import { getMonthName, prettyDateTime } from "~/lib/date";
-import { T } from "~/lib/l10n";
-import { OrBlank } from "~/lib/util/string";
+import { T, useFluent } from "~/lib/l10n";
+import { OrBlankComponent } from "~/lib/util/string";
 
 import { Contribution, GroupedContribution } from "../data";
 
-export const declinedColumns: Column<Contribution>[] = [
-  {
-    header: "Time",
-    accessor: "created_at",
-    format: (date) => prettyDateTime(new Date(date)),
-  },
-  {
-    header: "Amount",
-    accessor: "amount",
-    format: (amount, row) => prettyPrice(amount, row.currency.toUpperCase()),
-    numeral: true,
-  },
-  {
-    header: "Details",
-    accessor: "reason",
-    format: OrBlank(),
-  },
-  {
-    header: "Transaction number",
-    accessor: "tx",
-    format: OrBlank(),
-  },
-  {
-    header: "Error message",
-    accessor: "message",
-    columnClassName: "red",
-    format: OrBlank(),
-  },
-];
+export const useDeclinedColumns: () => Column<Contribution>[] = () => {
+  const { _ } = useFluent();
 
-export const pendingColumns: Column<Contribution>[] = [
-  {
-    header: "Time",
-    accessor: "created_at",
-    format: (date) => prettyDateTime(new Date(date)),
-  },
-  {
-    header: "Amount",
-    accessor: "amount",
-    format: (amount, row) => prettyPrice(amount, row.currency.toUpperCase()),
-    numeral: true,
-  },
-  {
-    header: "Details",
-    accessor: "reason",
-    format: OrBlank(),
-  },
-  {
-    header: "Transaction number",
-    accessor: "tx",
-    format: OrBlank(),
-  },
-];
+  return [
+    {
+      header: _("time"),
+      accessor: "created_at",
+      format: (date) => prettyDateTime(new Date(date)),
+    },
+    {
+      header: _("amount"),
+      accessor: "amount",
+      format: (amount, row) => prettyPrice(amount, row.currency.toUpperCase()),
+      numeral: true,
+    },
+    {
+      header: _("details"),
+      accessor: "reason",
+      format: OrBlankComponent(),
+    },
+    {
+      header: _("tx-number"),
+      accessor: "tx",
+      format: OrBlankComponent(),
+    },
+    {
+      header: _("error-message"),
+      accessor: "message",
+      columnClassName: "red",
+      format: OrBlankComponent(),
+    },
+  ];
+};
 
-export const groupedContributionsColumns: Column<GroupedContribution>[] = [
-  {
-    header: "Month",
-    accessor: "created_month",
-    format: (date) => getMonthName(new Date(date)),
-  },
-  {
-    header: "Total Amount (RWF)",
-    numeral: true,
-    accessor: "total_amount",
-    format: (e) => prettyPrice(e, { decimals: 0, currency: "" }),
-  },
-];
+export const usePendingColumns: () => Column<Contribution>[] = () => {
+  const { _ } = useFluent();
+
+  return [
+    {
+      header: _("time"),
+      accessor: "created_at",
+      format: (date) => prettyDateTime(new Date(date)),
+    },
+    {
+      header: _("amount"),
+      accessor: "amount",
+      format: (amount, row) => prettyPrice(amount, row.currency.toUpperCase()),
+      numeral: true,
+    },
+    {
+      header: _("details"),
+      accessor: "reason",
+      format: OrBlankComponent(),
+    },
+    {
+      header: _("tx-number"),
+      accessor: "tx",
+      format: OrBlankComponent(),
+    },
+  ];
+};
+
+export const useGroupedContributionsColumns: () => Column<
+  GroupedContribution
+>[] = () => {
+  const { _ } = useFluent();
+
+  return [
+    {
+      header: _("month"),
+      accessor: "created_month",
+      format: (date) => getMonthName(new Date(date)),
+    },
+    {
+      header: _("total-amount", {
+        currency: "RWF",
+      }),
+      numeral: true,
+      accessor: "total_amount",
+      format: (e) => prettyPrice(e, { decimals: 0, currency: "" }),
+    },
+  ];
+};
 
 export const ContributionActions = (
   row: Pick<Contribution, "id" | "confirmed">,
 ) => {
   return (
     <Menu>
-      <Item
-        to={`/member/contributions/${row.id}`}
-        prefix={<Icons.Show />}
-      >
-        View
-      </Item>
+      <T id="view">
+        <Item
+          to={`/member/contributions/${row.id}`}
+          prefix={<Icons.Show />}
+        >
+          View
+        </Item>
+      </T>
       {!row.confirmed
         ? (
           <>
-            <Item
-              to={`/member/contributions/${row.id}/edit`}
-              prefix={<Icons.Edit />}
-            >
-              Edit
-            </Item>
-            <Item
-              to={`/member/contributions/${row.id}/delete`}
-              prefix={<Icons.Delete />}
-            >
-              Delete
-            </Item>
+            <T id="edit">
+              <Item
+                to={`/member/contributions/${row.id}/edit`}
+                prefix={<Icons.Edit />}
+              >
+                Edit
+              </Item>
+            </T>
+            <T id="edit">
+              <Item
+                to={`/member/contributions/${row.id}/delete`}
+                prefix={<Icons.Delete />}
+              >
+                Delete
+              </Item>
+            </T>
           </>
         )
         : null}
@@ -118,6 +140,8 @@ export const ContributionActions = (
 export const ContributionDashCards = (
   { pending, declined, grouped_contributions }: ContributionsPageProps,
 ) => {
+  const { _ } = useFluent();
+
   const current_month = grouped_contributions.find(({ created_month }) => {
     if (!created_month) return;
     const created_date = new Date(created_month);
@@ -134,15 +158,19 @@ export const ContributionDashCards = (
       cards={[
         {
           title: (declined?.length ?? 0).toString(),
-          subtitle: "Declined contributions",
+          subtitle: _("contribution-state", {
+            state: "declined",
+          }),
         },
         {
           title: (pending?.length ?? 0).toString(),
-          subtitle: "Pending contributions",
+          subtitle: _("contribution-state", {
+            state: "pending",
+          }),
         },
         {
           title: (current_month?.contributions_number ?? 0).toString(),
-          subtitle: "Contributions this month",
+          subtitle: _("contributions-month"),
         },
         {
           title: current_month?.total_amount
@@ -151,7 +179,7 @@ export const ContributionDashCards = (
               currency: "RWF",
             })
             : "0 RWF",
-          subtitle: "Contributed money this month",
+          subtitle: _("contributed-money-month"),
         },
       ]}
     />
@@ -167,6 +195,11 @@ interface ContributionsPageProps {
 export const ContributionsPage = (
   { pending, declined, grouped_contributions }: ContributionsPageProps,
 ) => {
+  const declinedColumns = useDeclinedColumns();
+  const pendingColumns = usePendingColumns();
+  const groupedContributionsColumns = useGroupedContributionsColumns();
+  const { _ } = useFluent();
+
   return (
     <Stack column align="stretch" style={{ maxWidth: 1300 }}>
       <Stack
@@ -175,36 +208,46 @@ export const ContributionsPage = (
         direction="column"
         wrap
       >
-        <T id="contributions">
+        <T id="contributions" vars={{ capitalization: "uppercase" }}>
           <h1>Contributions</h1>
         </T>
         <Spacer y={0.5} />
         <Stack direction="row" gap={8}>
-          <Button
-            to="/member/contributions/new"
-            prefix={<Icons.PlusInline />}
-            size="small"
-          >
-            Contribute
-          </Button>
-          <Button
-            to="/member/contributions/history"
-            prefix={<Icons.Calendar />}
-            variant="inline"
-            size="small"
-          >
-            History
-          </Button>
+          <T id="contribute" vars={{ format: "normal" }}>
+            <Button
+              to="/member/contributions/new"
+              prefix={<Icons.PlusInline />}
+              size="small"
+            >
+              Contribute
+            </Button>
+          </T>
+          <T id="history">
+            <Button
+              to="/member/contributions/history"
+              prefix={<Icons.Calendar />}
+              variant="inline"
+              size="small"
+            >
+              History
+            </Button>
+          </T>
         </Stack>
         <Spacer x={0.25} />
       </Stack>
-      <ContributionDashCards {...{ declined, grouped_contributions, pending }} />
+      <ContributionDashCards
+        {...{ declined, grouped_contributions, pending }}
+      />
       <Spacer />
-      <h3>Declined contributions</h3>
-      <p>
-        These are contributions that were reviewed but were declined. Check and
-        resolve errors and try again.
-      </p>
+      <T id="contribution-state" vars={{ state: "declined" }}>
+        <h3>Declined contributions</h3>
+      </T>
+      <T id="contribution-state-text" vars={{ state: "declined" }}>
+        <p>
+          These are contributions that were reviewed but were declined. Check
+          and resolve errors and try again.
+        </p>
+      </T>
       {declined?.length > 0
         ? (
           <Table
@@ -212,20 +255,26 @@ export const ContributionsPage = (
             columns={declinedColumns}
             rows={declined}
             rowActions={ContributionActions}
+            empty={_("table-empty")}
           >
             <style>{`.red {color: var(--error-color);}`}</style>
           </Table>
         )
         : (
-          <Card>
-            No declined contributions
-          </Card>
+          <T id="no-contribution-state" vars={{ state: "declined" }}>
+            <Card>No declined contributions</Card>
+          </T>
         )}
       <Spacer />
-      <h3>Pending contributions</h3>
-      <p>
-        These are contributions that haven't been confirmed yet
-      </p>
+      <T id="contribution-state" vars={{ state: "pending" }}>
+        <h3>Pending contributions</h3>
+      </T>
+
+      <T id="contribution-state-text" vars={{ state: "pending" }}>
+        <p>
+          These are contributions that haven't been confirmed yet
+        </p>
+      </T>
       {pending?.length > 0
         ? (
           <Table
@@ -233,23 +282,27 @@ export const ContributionsPage = (
             columns={pendingColumns}
             rows={pending}
             rowActions={ContributionActions}
+            empty={_("table-empty")}
           />
         )
         : (
-          <Card>
-            No pending contributions
-          </Card>
+          <T id="no-contribution-state" vars={{ state: "pending" }}>
+            <Card>No pending contributions</Card>
+          </T>
         )}
 
       <Spacer />
-      <h3>Contributions summary</h3>
-      <p>
-        Your past contributions for this year grouped by month
-      </p>
+      <T id="contribution-summary">
+        <h3>Contributions summary</h3>
+      </T>
+      <T id="contribution-summary-text">
+        <p>Your past contributions for this year grouped by month</p>
+      </T>
       <Table
         keyColumn="created_month"
         columns={groupedContributionsColumns}
         rows={grouped_contributions}
+        empty={_("table-empty")}
       >
       </Table>
       <Spacer block={0.5} />

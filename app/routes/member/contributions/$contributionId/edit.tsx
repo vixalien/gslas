@@ -18,21 +18,25 @@ import {
   useParsedActionData,
   useParsedLoaderData,
 } from "~/lib/data";
+import { T, useFluent } from "~/lib/l10n";
 
 import { getAuthenticatedUser, supabase, Tables } from "~/lib/supabase";
 
 const ContributionEdit = () => {
   const loaderData = useParsedLoaderData<Contribution>();
   const actionData = useParsedActionData<Contribution>();
+  const { _ } = useFluent();
 
   return (
     <div style={{ maxWidth: 600 }}>
-      <h1>Edit Contribution</h1>
+      <T id="edit-contribution">
+        <h1>Edit Contribution</h1>
+      </T>
       <Spacer />
       <EditContribution
         data={actionData.hasValues ? actionData : loaderData}
-        button="Update Contribution"
-        submitting="Updating Contribution..."
+        button={_("update-contribution")}
+        submitting={_("submitting-update-contribution")}
       />
     </div>
   );

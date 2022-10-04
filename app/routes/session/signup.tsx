@@ -15,6 +15,7 @@ import { signUp, supabase } from "~/lib/supabase";
 
 import type { Group, MemberWithGroup } from "~/components/templates/member";
 import { EditMember } from "~/components/templates/member";
+import { T, useFluent } from "~/lib/l10n";
 
 type WithGroups = { groups: Pick<Group, "id" | "name">[] };
 
@@ -22,17 +23,23 @@ export default function Login() {
   const loaderData = useLoaderData<LoaderData>();
   const actionData = useParsedActionData<MemberWithGroup, WithGroups>();
 
+  const { _ } = useFluent();
+
   return (
     <div style={{ maxWidth: 600 }}>
-      <h1>Signup</h1>
+      <T id="signup">
+        <h1>Signup</h1>
+      </T>
       <Spacer />
       <Card>
-        <Description title="Provide your credentials">
-          Enter the required details to create an account. After you create your
-          account, the administration of your group will have to approve the
-          account before you can log in. You'll get a notification when your
-          account is approved.
-        </Description>
+        <T id="provide-credentials-text">
+          <Description title={_("provide-credentials")}>
+            Enter the required details to create an account. After you create
+            your account, the administration of your group will have to approve
+            the account before you can log in. You'll get a notification when
+            your account is approved.
+          </Description>
+        </T>
       </Card>
       <Spacer />
       <EditMember
@@ -40,8 +47,8 @@ export default function Login() {
         groups={loaderData.groups}
         editing={false}
         password={true}
-        button="Signup"
-        submitting="Signing up..."
+        button={_("signup-action")}
+        submitting={_("submitting-signup")}
       />
     </div>
   );

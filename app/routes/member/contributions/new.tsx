@@ -10,13 +10,16 @@ import {
   contributionSchema,
   EditContribution,
 } from "~/components/templates/contribution";
+import { T } from "~/lib/l10n";
 
 const NewContribution = () => {
   const actionData = useParsedActionData<InsertContribution>();
 
   return (
     <div style={{ maxWidth: 600 }}>
-      <h1>New Contribution</h1>
+      <T id="contribute" vars={{ format: "title" }}>
+        <h1>New Contribution</h1>
+      </T>
       <Spacer />
       <EditContribution data={actionData} />
     </div>

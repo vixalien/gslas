@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { Column } from "~/components/organisms/table";
+import { useFluent } from "~/lib/l10n";
 import { Tables } from "~/lib/supabase";
 
 export type Contribution = Tables["contribution"]["Row"];
@@ -21,9 +22,13 @@ export const contributionSchema = z.object({
   reason: z.string().optional(),
 });
 
-export const methodMap = new Map([
-  ["bank", "Bank transfer"],
-  ["cash", "Cash"],
-  ["momo", "Mobile money"],
-  ["other", "Other"],
-]);
+export const useMethodMap = () => {
+  const { _ } = useFluent();
+
+  return new Map([
+    ["bank", _("contrib-bank")],
+    ["cash", _("contrib-cash")],
+    ["momo", _("contrib-momo")],
+    ["other", _("contrib-other")],
+  ]);
+};

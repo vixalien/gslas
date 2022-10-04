@@ -13,6 +13,7 @@ import * as Menu from "~/components/organisms/menu";
 import type { Column } from "~/components/organisms/table";
 import Table from "~/components/organisms/table";
 import { prettyDate } from "~/lib/date";
+import { useFluent } from "~/lib/l10n";
 
 import type { MemberWithGroup, MemberWithOptGroup } from "../data";
 
@@ -39,12 +40,14 @@ export const MemberTable = ({ members, showGroup = true }: {
     return members.filter((member) => member.active === activated);
   }, [activated]);
 
+  const memberColumns = useMemberColumns(showGroup);
+
   return (
     <>
       <Table
         sortable
         keyColumn="id"
-        columns={getMemberColumns(showGroup)}
+        columns={memberColumns}
         rows={rows}
         filters={[searchFilter, activatedFilter]}
         defaultRows={5}
@@ -125,14 +128,16 @@ interface GetMemberColumnsProps {
   profile?: boolean;
 }
 
-export const getMemberColumns = (data?: boolean | GetMemberColumnsProps) => {
+export const useMemberColumns = (data?: boolean | GetMemberColumnsProps) => {
   const props: GetMemberColumnsProps = {};
   if (typeof data === "boolean") props.showGroup = data;
   if (typeof data === "object") Object.assign(props, data);
 
+  const { _ } = useFluent();
+
   return [
     {
-      header: "Names",
+      header: _("names"),
       accessor: "names",
       format: (name, member, details) => {
         if (details) return name;
@@ -147,27 +152,27 @@ export const getMemberColumns = (data?: boolean | GetMemberColumnsProps) => {
       },
     },
     {
-      header: "Phone",
+      header: _("phone"),
       accessor: "phone",
     },
     {
-      header: "Email",
+      header: _("email"),
       accessor: "email",
     },
     {
-      header: "ID Card No.",
+      header: _("idcard"),
       accessor: "idcard",
       numeral: true,
       format: (e) => e.toString(),
     },
     {
-      header: "Gender",
+      header: _("gender"),
       accessor: "gender",
       format: capitalize,
     },
     ...(props.showGroup
       ? [{
-        header: "Group",
+        header: _("group"),
         accessor: "group",
         getValue(row: any) {
           if (props.showLinks === false) return row.group!.name;
@@ -183,18 +188,18 @@ export const getMemberColumns = (data?: boolean | GetMemberColumnsProps) => {
       }]
       : []),
     {
-      header: "Registered At",
+      header: _("registered-at"),
       accessor: "created_at",
       table: false,
       format: (d, _) => prettyDate(new Date(d), { msLong: true, ms: true }),
       numeral: true,
     },
     ...(props.profile ? [] : [{
-      header: "Active",
+      header: _("active"),
       accessor: "active",
       format: BooleanIndicator(),
     }, {
-      header: "Deleted",
+      header: _("deleted"),
       accessor: "terminated",
       details: "present",
       table: false,

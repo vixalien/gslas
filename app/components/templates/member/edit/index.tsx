@@ -1,16 +1,18 @@
+import { ReactNode } from "react";
 import Spacer from "~/components/atoms/spacer";
 import Note from "~/components/molecules/note";
 import Card from "~/components/organisms/card";
 import type { FormSchemaItem } from "~/components/organisms/form";
 import Form from "~/components/organisms/form";
 import type { ParsedData } from "~/lib/data";
+import { useFluent } from "~/lib/l10n";
 import type { Group, MemberWithGroup } from "../data";
 
 export const EditMember = (
   {
     data,
-    button = "Create Member",
-    submitting = "Creating Member...",
+    button,
+    submitting,
     groups,
     editing = false,
     profile = false,
@@ -35,6 +37,8 @@ export const EditMember = (
       return [];
     }
   };
+
+  const { _ } = useFluent();
 
   return (
     <>
@@ -61,7 +65,7 @@ export const EditMember = (
             {
               component: "input",
               name: "names",
-              label: "Names",
+              label: _("names"),
               required: true,
               minLength: 4,
               maxLength: 100,
@@ -78,7 +82,7 @@ export const EditMember = (
                 component: "input",
                 type: "password",
                 name: "password",
-                label: "Enter your new password",
+                label: _("enter-new-password"),
                 autoComplete: "new-password",
                 required: true,
                 minLength: 8,
@@ -87,7 +91,7 @@ export const EditMember = (
                 component: "input",
                 type: "password",
                 name: "password_confirmation",
-                label: "Confirm new password",
+                label: _("confirm-password"),
                 autoComplete: "new-password",
                 required: true,
                 minLength: 8,
@@ -111,14 +115,14 @@ export const EditMember = (
                 {
                   component: "input",
                   name: "email",
-                  label: "E-mail",
+                  label: _("email"),
                   required: true,
                   type: "email",
                 },
                 {
                   component: "input",
                   name: "phone",
-                  label: "Phone number",
+                  label: _("phone"),
                   required: true,
                   type: "tel",
                   min: 10,
@@ -137,7 +141,7 @@ export const EditMember = (
                 {
                   component: "input",
                   name: "idcard",
-                  label: "ID Card Number",
+                  label: _("idcard"),
                   required: true,
                   type: "number",
                   maxLength: 16,
@@ -146,14 +150,14 @@ export const EditMember = (
                 {
                   component: "switch",
                   name: "gender",
-                  label: "Gender",
+                  label: _("gender"),
                   required: true,
                   type: "tel",
                   min: 10,
                   items: [
-                    { name: "Male", value: "male" },
-                    { name: "Female", value: "female" },
-                    { name: "Other", value: "other" },
+                    { name: _("male"), value: "male" },
+                    { name: _("female"), value: "female" },
+                    { name: _("other"), value: "other" },
                   ],
                 },
               ],
@@ -167,7 +171,7 @@ export const EditMember = (
               {
                 component: "select",
                 name: "group_id",
-                label: "Group",
+                label: _("group"),
                 options: groups?.map((group) => {
                   return { text: group.name, value: group.id.toString() };
                 }) ?? [],
@@ -191,15 +195,16 @@ export const EditMember = (
               component: "button",
               type: "submit",
               name: "submit",
-              children: button,
-              submitting: submitting,
+              children: button || _("create-member") as ReactNode,
+              submitting: submitting || _("submitting-member"),
+              to: undefined,
             },
             ...ifCondition(profile === true, [
               {
                 component: "button",
                 type: "button",
                 name: "change-password",
-                children: "Change Password",
+                children: _("change-password"),
                 to: "/member/account/change-password",
                 variant: "inline",
               },

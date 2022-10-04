@@ -5,39 +5,34 @@ import { Sidebar } from "~/components/organisms/navbar";
 import LanguageSwitcher from "~/components/templates/nav/language-switcher";
 
 import { name } from "~/constants/app.json";
+import { useFluent } from "~/lib/l10n";
 import { getAuthenticatedUser } from "~/lib/supabase";
 
 export default function Admin() {
+  const { _ } = useFluent();
+
   return (
     <>
       <Sidebar
         title={name}
-        subtitle="Admin"
+        subtitle={_("leader")}
         links={[
           {
-            text: "Dashboard",
-            to: "/admin/dashboard",
+            text: _("dashboard"),
+            to: "/leader/dashboard",
           },
           {
-            text: "Groups",
-            to: "/admin/groups",
+            text: _("groups"),
+            to: "/leader/groups",
           },
           {
-            text: "Members",
-            to: "/admin/members",
+            text: _("members"),
+            to: "/leader/members",
           },
           {
-            text: "Transactions",
-            to: "/transactions",
-          },
-          {
-            text: "Notifications",
-            to: "/notifications",
+            text: _("notifications"),
+            to: "/leader/notifications",
             badge: <Badge type="secondary" variant="outline">30</Badge>,
-          },
-          {
-            text: "Account",
-            to: "/account",
           },
         ]}
         content={<Outlet />}

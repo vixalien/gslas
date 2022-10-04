@@ -4,29 +4,38 @@ import { Sidebar } from "~/components/organisms/navbar";
 import LanguageSwitcher from "~/components/templates/nav/language-switcher";
 
 import { name } from "~/constants/app.json";
+import { useFluent } from "~/lib/l10n";
 import { getAuthenticatedUser } from "~/lib/supabase";
 
 export default function Admin() {
+  const { _ } = useFluent();
+
   return (
     <>
       <Sidebar
         title={name}
-        subtitle="Member"
+        subtitle={_("member")}
         links={[
           {
-            text: "Dashboard",
+            text: _("dashboard"),
             to: "/member/dashboard",
           },
           {
-            text: "Contributions",
+            text: _("contributions", {
+              capitalization: "uppercase",
+            }),
             to: "/member/contributions",
           },
           {
-            text: "Loans",
+            text: _("loans", {
+              capitalization: "uppercase",
+            }),
             to: "/member/loans",
           },
           {
-            text: "Account",
+            text: _("account", {
+              capitalization: "uppercase",
+            }),
             to: "/member/account",
           },
         ]}
