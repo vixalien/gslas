@@ -50,18 +50,23 @@ interface MemberPageProps {
   member: MemberWithGroup;
   showLinks?: boolean;
   profile?: boolean;
+  leader?: boolean;
 }
 
-export const MemberPage = ({ member, showLinks, profile }: MemberPageProps) => {
+export const MemberPage = (
+  { member, showLinks, profile, leader = false }: MemberPageProps,
+) => {
   const { _ } = useFluent();
 
   const title = profile ? _("account-details") : _("member-details");
 
   const memberColumns = useMemberColumns({
-    showGroup: true,
+    showGroup: leader ? false : true,
     showLinks,
     profile: true,
-  });
+  }, leader);
+
+  const a = leader ? "leader" : "supervisor";
 
   return (
     <div style={{ maxWidth: 600 }}>
@@ -79,7 +84,7 @@ export const MemberPage = ({ member, showLinks, profile }: MemberPageProps) => {
               <Button
                 to={profile
                   ? `/member/account/edit`
-                  : `/admin/members/${member.id}/edit`}
+                  : `/${a}/members/${member.id}/edit`}
                 prefix={<Icons.Edit />}
               >
                 Edit
@@ -99,7 +104,7 @@ export const MemberPage = ({ member, showLinks, profile }: MemberPageProps) => {
               )
               : (
                 <Button
-                  to={`/admin/members/${member.id}/delete${
+                  to={`/${a}/members/${member.id}/delete${
                     member.terminated ? "?reactivate" : ""
                   }`}
                   prefix={member.terminated

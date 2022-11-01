@@ -21,9 +21,10 @@ export interface MemberTableProps {
   children: any;
 }
 
-export const MemberTable = ({ members, showGroup = true }: {
+export const MemberTable = ({ members, showGroup = true, leader = false }: {
   members: MemberWithGroup[];
   showGroup?: boolean;
+  leader?: boolean;
 }) => {
   const [search, setSearch] = useState("");
   const [activated, setActivated] = useState<"all" | true | false>("all");
@@ -40,7 +41,7 @@ export const MemberTable = ({ members, showGroup = true }: {
     return members.filter((member) => member.active === activated);
   }, [activated]);
 
-  const memberColumns = useMemberColumns(showGroup);
+  const memberColumns = useMemberColumns(showGroup, leader);
 
   return (
     <>
@@ -55,19 +56,19 @@ export const MemberTable = ({ members, showGroup = true }: {
           return (
             <Menu.Menu>
               <Menu.Item
-                to={`/admin/members/${member.id}`}
+                to={`/supervisor/members/${member.id}`}
                 prefix={<Icons.Show />}
               >
                 View
               </Menu.Item>
               <Menu.Item
-                to={`/admin/members/${member.id}/edit`}
+                to={`/supervisor/members/${member.id}/edit`}
                 prefix={<Icons.Edit />}
               >
                 Edit
               </Menu.Item>
               <Menu.Item
-                to={`/admin/members/${member.id}/delete`}
+                to={`/supervisor/members/${member.id}/delete`}
                 prefix={<Icons.Delete />}
               >
                 Delete
@@ -128,12 +129,17 @@ interface GetMemberColumnsProps {
   profile?: boolean;
 }
 
-export const useMemberColumns = (data?: boolean | GetMemberColumnsProps) => {
+export const useMemberColumns = (
+  data?: boolean | GetMemberColumnsProps,
+  leader = false,
+) => {
   const props: GetMemberColumnsProps = {};
   if (typeof data === "boolean") props.showGroup = data;
   if (typeof data === "object") Object.assign(props, data);
 
   const { _ } = useFluent();
+
+  const a = leader ? "leader" : "supervisor";
 
   return [
     {
@@ -144,7 +150,7 @@ export const useMemberColumns = (data?: boolean | GetMemberColumnsProps) => {
         return (
           <Link
             className="text link-text"
-            to={`/admin/members/${member.id}`}
+            to={`/${a}/members/${member.id}`}
           >
             {name}
           </Link>
@@ -170,7 +176,7 @@ export const useMemberColumns = (data?: boolean | GetMemberColumnsProps) => {
       accessor: "gender",
       format: capitalize,
     },
-    ...(props.showGroup
+    ...((props.showGroup)
       ? [{
         header: _("group"),
         accessor: "group",
@@ -179,7 +185,7 @@ export const useMemberColumns = (data?: boolean | GetMemberColumnsProps) => {
           return (
             <Link
               className="text link-text"
-              to={`/admin/groups/${row.group!.id}`}
+              to={`/${a}/groups/${row.group!.id}`}
             >
               {row.group!.name}
             </Link>
@@ -194,7 +200,7 @@ export const useMemberColumns = (data?: boolean | GetMemberColumnsProps) => {
       format: (d, _) => prettyDate(new Date(d), { msLong: true, ms: true }),
       numeral: true,
     },
-    ...(props.profile ? [] : [{
+    ...(!props.profile ? [] : [{
       header: _("active"),
       accessor: "active",
       format: BooleanIndicator(),

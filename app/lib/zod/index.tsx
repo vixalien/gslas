@@ -4,7 +4,7 @@
 // import { util, ZodParsedType } from "./helpers/util.ts";
 
 import type { ZodErrorMap } from "zod";
-import { jsonStringifyReplacer, ZodIssueCode, ZodParsedType } from "zod";
+import { ZodIssueCode, ZodParsedType } from "zod";
 
 const util = {
   joinValues<T extends any[]>(
@@ -17,6 +17,12 @@ const util = {
   },
   assertNever(_x: never): never {
     throw new Error();
+  },
+  jsonStringifyReplacer: (_: string, value: any): any => {
+    if (typeof value === "bigint") {
+      return value.toString();
+    }
+    return value;
   },
 };
 
@@ -37,7 +43,7 @@ export const customErrorMap: ZodErrorMap = (
       message = `Invalid literal value, expected ${
         JSON.stringify(
           issue.expected,
-          jsonStringifyReplacer,
+          util.jsonStringifyReplacer,
         )
       }`;
       break;

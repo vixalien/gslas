@@ -33,10 +33,14 @@ const Members = () => {
         direction="column"
         wrap
       >
-        <h1>Members</h1>
+        <h1>
+          {searchParams.has("show_deleted")
+            ? "Deleted member accounts"
+            : "Members"}
+        </h1>
       </Stack>
       <Spacer />
-      <MemberTable members={data.members} />
+      <MemberTable members={data.members} leader={true} showGroup={false} />
       <Spacer />
       <details>
         <summary>
@@ -44,7 +48,7 @@ const Members = () => {
         </summary>
         <Spacer />
         <Card>
-          <Form method="get" action="/admin/members">
+          <Form method="get" action="/leader/members">
             <Stack column gap={14}>
               <Checkbox
                 name="show_deleted"

@@ -12,13 +12,14 @@ import Stack from "~/components/atoms/stack";
 import Spacer from "~/components/atoms/spacer";
 import Button from "~/components/molecules/button";
 import Icons from "~/components/atoms/icons";
-import Checkbox from "~/components/atoms/checkbox";
-import Spinner from "~/components/atoms/spinner";
-import Card from "~/components/organisms/card";
-import type { Group } from "~/components/templates/group";
-import { groupFields, GroupsTable } from "~/components/templates/group";
 
-const Groups = () => {
+import Checkbox from "~/components/atoms/checkbox";
+import Card from "~/components/organisms/card";
+import Spinner from "~/components/atoms/spinner";
+import type { MemberWithGroup } from "~/components/templates/member";
+import { MemberTable } from "~/components/templates/member";
+
+const Members = () => {
   const data = useLoaderData<LoaderData>();
   const [searchParams] = useSearchParams();
   const transition = useTransition();
@@ -32,17 +33,14 @@ const Groups = () => {
         direction="column"
         wrap
       >
-        <h1>Groups</h1>
-        <Button
-          to="/admin/groups/new"
-          prefix={<Icons.PlusInline />}
-          size="small"
-        >
-          New Group
-        </Button>
+        <h1>
+          {searchParams.has("show_deleted")
+            ? "Deleted member accounts"
+            : "Members"}
+        </h1>
       </Stack>
       <Spacer />
-      <GroupsTable groups={data.groups} />
+      <MemberTable members={data.members} />
       <Spacer />
       <details>
         <summary>
@@ -50,14 +48,14 @@ const Groups = () => {
         </summary>
         <Spacer />
         <Card>
-          <Form method="get" action="/admin/groups">
+          <Form method="get" action="/supervisor/members">
             <Stack column gap={14}>
               <Checkbox
                 name="show_deleted"
                 defaultChecked={searchParams.has("show_deleted")}
                 disabled={submitting}
               >
-                Show deleted groups
+                Show deleted member accounts
               </Checkbox>
               <Button
                 prefix={submitting ? <Spinner /> : <Icons.Pass /> as any}
@@ -74,21 +72,21 @@ const Groups = () => {
 };
 
 interface LoaderData {
-  groups: Group[];
+  members: MemberWithGroup[];
 }
 
 export const loader: LoaderFunction = async ({ request }) => {
   const terminated = new URL(request.url).searchParams.has("show_deleted");
 
   const { data, error } = await supabase
-    .from("group")
-    .select(groupFields.join(","))
+    .from("member")
+    .select("id,names,phone,email,idcard,gender,active,group!group_id(name,id)")
     .eq("terminated", terminated);
 
   if (error) throw error;
   return {
-    groups: data,
+    members: data,
   };
 };
 
-export default Groups;
+export default Members;

@@ -47,13 +47,13 @@ export const GroupPage = ({ group }: { group: GroupWithMembers }) => {
         actions={
           <Stack direction="row" gap={12}>
             <Button
-              to={`/admin/groups/${group.id}/edit`}
+              to={`/supervisor/groups/${group.id}/edit`}
               prefix={<Icons.Edit />}
             >
               Edit
             </Button>
             <Button
-              to={`/admin/groups/${group.id}/delete${
+              to={`/supervisor/groups/${group.id}/delete${
                 group.terminated ? "?reactivate" : ""
               }`}
               prefix={group.terminated ? <Icons.Replay /> : <Icons.Delete />}

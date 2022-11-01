@@ -32,7 +32,7 @@ export const groupColumns: Column[] = [
       return (
         <Link
           className="text text-link"
-          to={`/admin/groups/${group.id}`}
+          to={`/supervisor/groups/${group.id}`}
         >
           {name}
         </Link>
@@ -141,19 +141,19 @@ export const GroupsTable = ({ groups }: { groups: Group[] }) => {
         return (
           <Menu.Menu>
             <Menu.Item
-              to={`/admin/groups/${group.id}`}
+              to={`/supervisor/groups/${group.id}`}
               prefix={<Icons.Show />}
             >
               View
             </Menu.Item>
             <Menu.Item
-              to={`/admin/groups/${group.id}/edit`}
+              to={`/supervisor/groups/${group.id}/edit`}
               prefix={<Icons.Edit />}
             >
               Edit
             </Menu.Item>
             <Menu.Item
-              to={`/admin/groups/${group.id}/delete`}
+              to={`/supervisor/groups/${group.id}/delete`}
               prefix={<Icons.Delete />}
             >
               Delete

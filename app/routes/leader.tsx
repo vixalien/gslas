@@ -22,12 +22,16 @@ export default function Admin() {
             to: "/leader/dashboard",
           },
           {
-            text: _("groups"),
-            to: "/leader/groups",
-          },
-          {
             text: _("members"),
             to: "/leader/members",
+          },
+          {
+            text: _("contributions"),
+            to: "/leader/contributions",
+          },
+          {
+            text: _("loans"),
+            to: "/leader/loans",
           },
           {
             text: _("notifications"),

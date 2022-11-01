@@ -6945,6 +6945,11 @@ shell-quote@^1.6.1:
   resolved "https://registry.yarnpkg.com/shell-quote/-/shell-quote-1.7.3.tgz#aa40edac170445b9a431e17bb62c0b881b9c4123"
   integrity sha512-Vpfqwm4EnqGdlsBFNmHhxhElJYrdfcxPThu+ryKS5J8L/fhAwLazFZtq+S+TWZ9ANj2piSQLGj6NQg+lKPmxrw==
 
+shown@^0.3.1:
+  version "0.3.1"
+  resolved "https://registry.yarnpkg.com/shown/-/shown-0.3.1.tgz#4305f943c54cc3d73ef9f1172784e65bf2bd5111"
+  integrity sha512-5SYvLsFthjedpbPVz8rT+BV1jkJyei9JRTmW8xoyqpy84QHBeHidaZtcxWgB7bSNYfRG6aWCTgTXFJnfx3Sghg==
+
 side-channel@^1.0.4:
   version "1.0.4"
   resolved "https://registry.yarnpkg.com/side-channel/-/side-channel-1.0.4.tgz#efce5c8fdc104ee751b25c58d4290011fa5ea2cf"

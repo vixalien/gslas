@@ -117,7 +117,7 @@ export const action: ActionFunction = async ({ request, params }) => {
       .match({ id });
 
     if (error || groupErrors) throw error || groupErrors;
-    return redirect(`/admin/members/${data[0].id!}`);
+    return redirect(`/supervisor/members/${data[0].id!}`);
   } catch (errors) {
     return json({
       errors: normalizeErrors<keyof MemberWithGroup>(errors),

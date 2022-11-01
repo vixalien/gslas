@@ -19,5 +19,5 @@ export const loader: LoaderFunction = async ({ request, params }) => {
 
   if (error) throw error;
 
-  return redirect(`/admin/groups`);
+  return redirect(`/supervisor/groups`);
 };

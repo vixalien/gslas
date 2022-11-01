@@ -64,7 +64,6 @@ const Decorator = ({ children }: { children: any }) => {
   };
 
   const load = async () => {
-    /// @ts-expect-error
     const { RemixEntryContext, RemixRoute } = await import(
       /// @ts-expect-error
       "@remix-run/react/dist/esm/components"

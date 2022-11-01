@@ -57,7 +57,7 @@ export const action: ActionFunction = async ({ request }) => {
       .from<InsertGroup>("group")
       .insert([group]);
     if (error) throw error;
-    return redirect(`/admin/groups/${data[0].id!}`);
+    return redirect(`/supervisor/groups/${data[0].id!}`);
   } catch (errors) {
     return json({ errors: normalizeErrors<keyof InsertGroup>(errors), values });
   }

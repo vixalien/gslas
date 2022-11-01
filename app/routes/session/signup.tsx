@@ -84,7 +84,7 @@ export const action: ActionFunction = async ({ request, params }) => {
 
     const { id } = await signUp(values as Record<string, string>);
 
-    return redirect(`/admin/members/${id}`);
+    return redirect(`/session/login`);
   } catch (errors) {
     return json({
       errors: normalizeErrors<keyof MemberWithGroup>(errors),
@@ -92,7 +92,6 @@ export const action: ActionFunction = async ({ request, params }) => {
         ...values,
         // types aren't equal
         group: groups?.find(({ id }) => id == values.group_id),
-        hello: "hola",
       },
       groups,
     });
