@@ -1,7 +1,7 @@
 import type { ActionFunction, LoaderFunction } from "@remix-run/node";
 import { redirect } from "@remix-run/node";
 import { json } from "@remix-run/node";
-import { Link, useLoaderData } from "@remix-run/react";
+import { Link, useLoaderData, useLocation } from "@remix-run/react";
 import { z } from "zod";
 import Icons from "~/components/atoms/icons";
 
@@ -24,6 +24,17 @@ interface ILogin {
   password: string;
 }
 
+const useNext = () => {
+  const url = useLocation();
+  const params = new URLSearchParams(url.search);
+
+  if (params.has("next")) {
+    return decodeURIComponent(params.get("next")!);
+  } else {
+    return null;
+  }
+}
+
 export default function Login() {
   const { user } = useLoaderData<{ user: AuthMember }>();
   const parsedData = useParsedActionData<ILogin>();
@@ -31,6 +42,8 @@ export default function Login() {
   const anyErrors = errors as any;
 
   const { _ } = useFluent();
+
+  const next = useNext();
 
   return (
     <div style={{ maxWidth: 600 }}>
@@ -69,7 +82,7 @@ export default function Login() {
                   User <b>{user.names}</b> is already logged in.{" "}
                 </>
               </T>
-              <Link to="/" className="link-text text">Go to dashboard</Link>
+              <Link to={next ? next : "/"} className="link-text text">Go to {next ? "page" : "dashboard"}</Link>
             </Note>
             <Spacer />
           </>
