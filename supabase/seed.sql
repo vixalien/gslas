@@ -88,7 +88,8 @@ do $$
         IDCARD,
         GENDER,
         ACTIVE,
-        GROUP_ID
+        GROUP_ID,
+        LEADER
       )
     VALUES (
         uid,
@@ -98,7 +99,8 @@ do $$
         '1999980000000000',
         'male',
         true,
-        1
+        1,
+        true
       );
 end;
 $$ language plpgsql;
