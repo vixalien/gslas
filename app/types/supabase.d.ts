@@ -26,6 +26,7 @@ export interface Database {
           reviewed: boolean
           deleted: boolean
           created_at: string
+          needs_review: boolean | null
         }
         Insert: {
           id?: number
@@ -43,6 +44,7 @@ export interface Database {
           reviewed?: boolean
           deleted?: boolean
           created_at?: string
+          needs_review?: boolean | null
         }
         Update: {
           id?: number
@@ -60,6 +62,7 @@ export interface Database {
           reviewed?: boolean
           deleted?: boolean
           created_at?: string
+          needs_review?: boolean | null
         }
       }
       group: {

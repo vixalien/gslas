@@ -80,7 +80,10 @@ export const action: ActionFunction = async ({ request, params }) => {
     const contribution = contributionSchema.parse(values);
     const { data, error } = await supabase
       .from<Contribution>("contribution")
-      .update(contribution)
+      .update({
+        ...contribution,
+        needs_review: true,
+      })
       .not("confirmed", "is", true)
       .eq("deleted", false)
       .eq("id", parseNumber(params.contributionId))

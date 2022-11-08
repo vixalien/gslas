@@ -42,6 +42,7 @@ export const action: ActionFunction = async ({ request }) => {
         initiator_id: user.id,
         group_id: user.group_id,
         ...contribution,
+        needs_review: true,
       });
 
     if (error) throw error;
