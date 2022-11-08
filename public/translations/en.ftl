@@ -231,8 +231,8 @@ no-loan-state = {$state ->
    [pending] No pending {-loans-lowercase}
    [declined] No declined {-loans-lowercase}
 }
-loan-summary = Contributions summary
-loan-summary-month = Your past contributions for this year grouped by month
+loan-summary = Loans summary
+loan-summary-month = Your past loans for this year grouped by month
 
 # leader
 
