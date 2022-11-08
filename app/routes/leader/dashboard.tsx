@@ -45,6 +45,7 @@ const Admin = () => {
         Information about members
       </Description>
       <StatusCards
+        keyProp="subtitle"
         cards={[
           {
             title: "10",

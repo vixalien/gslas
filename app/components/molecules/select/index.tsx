@@ -354,9 +354,9 @@ const Select = (
               className="select select-input input"
               defaultValue={selectedValue}
             >
-              {managedGroups?.map((group) => {
+              {managedGroups?.map((group, index) => {
                 return (
-                  <optgroup key={group.title} label={group.title}>
+                  <optgroup key={group.title || index} label={group.title}>
                     {(group.options
                       .filter((option) => !isDivider(option)) as OptionProps[])
                       .map((option) => {
