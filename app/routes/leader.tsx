@@ -48,7 +48,9 @@ export default function Admin() {
 
 const logCheck = async ({ request }: { request: Request }) => {
   // TODO: Check if user is admin
-  await getAuthenticatedUser(request);
+  await getAuthenticatedUser(request, {
+    leader: true,
+  });
 
   return null;
 };

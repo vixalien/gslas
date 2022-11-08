@@ -96,13 +96,14 @@ export const getRawUser = async (access_token: string) => {
 interface GetUserProps {
   group?: boolean;
   showTerminated?: boolean;
+  leader?: boolean;
   /** Redirect to login page if unauthenticated */
   login?: boolean;
 }
 
 export const getUser = async (
   access_token: string,
-  { group = false, showTerminated = false }: GetUserProps = {},
+  { group = false, showTerminated = false, leader }: GetUserProps = {},
 ) => {
   const rawUser = await getRawUser(access_token);
 
@@ -115,6 +116,10 @@ export const getUser = async (
     .select(str)
     .eq("id", rawUser.id)
     .limit(1);
+
+  if (leader !== undefined) {
+    query.eq("leader", leader);
+  }
 
   if (showTerminated == false) {
     query.eq("terminated", false);
@@ -142,15 +147,19 @@ type IsAuthenticated =
     request: Request,
     validateAndReturnUser?: false,
   ) => Promise<boolean>);
+
 // @ts-ignore works
 export const isAuthenticated: IsAuthenticated = async (
   request,
-  validateAndReturnUser = false,
+  options = false,
 ) => {
   const token = await getToken(request);
   if (token) {
-    if (validateAndReturnUser) {
-      const user = await getUser(token)
+    if (options) {
+      const user = await getUser(
+        token,
+        typeof options === "object" ? options : {},
+      )
         .catch(() => false);
       return user;
     } else {
