@@ -1,12 +1,12 @@
 import { LoaderFunction } from "@remix-run/node";
 import { useLoaderData } from "@remix-run/react";
-import { prettyPrice } from "written";
+
 import Icons from "~/components/atoms/icons";
 import Spacer from "~/components/atoms/spacer";
 import Stack from "~/components/atoms/stack";
 import Button from "~/components/molecules/button";
 import Description from "~/components/molecules/description";
-import { StatusCards } from "~/components/organisms/card";
+
 import {
   Contribution,
   ContributionDashCards,

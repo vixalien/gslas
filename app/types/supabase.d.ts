@@ -26,7 +26,7 @@ export interface Database {
           reviewed: boolean
           deleted: boolean
           created_at: string
-          needs_review: boolean | null
+          needs_review: boolean
         }
         Insert: {
           id?: number
@@ -44,7 +44,7 @@ export interface Database {
           reviewed?: boolean
           deleted?: boolean
           created_at?: string
-          needs_review?: boolean | null
+          needs_review?: boolean
         }
         Update: {
           id?: number
@@ -62,7 +62,7 @@ export interface Database {
           reviewed?: boolean
           deleted?: boolean
           created_at?: string
-          needs_review?: boolean | null
+          needs_review?: boolean
         }
       }
       group: {
@@ -133,6 +133,7 @@ export interface Database {
           reviewed: boolean
           deleted: boolean
           created_at: string | null
+          needs_review: boolean
         }
         Insert: {
           id?: number
@@ -148,6 +149,7 @@ export interface Database {
           reviewed?: boolean
           deleted?: boolean
           created_at?: string | null
+          needs_review?: boolean
         }
         Update: {
           id?: number
@@ -163,6 +165,7 @@ export interface Database {
           reviewed?: boolean
           deleted?: boolean
           created_at?: string | null
+          needs_review?: boolean
         }
       }
       member: {

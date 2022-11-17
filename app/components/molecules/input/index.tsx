@@ -54,6 +54,8 @@ const Input = (
     else setClearVisible(true);
   }, [value]);
 
+  if (props.type === "hidden") return <input name={name} {...props} />;
+
   return (
     <label className="input-area" style={{ width }}>
       {datalist

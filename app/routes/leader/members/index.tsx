@@ -24,6 +24,7 @@ const Members = () => {
   const [searchParams] = useSearchParams();
   const transition = useTransition();
   const submitting = transition.state === "submitting";
+  const show_param = searchParams.get("show");
 
   return (
     <Stack column align="stretch" style={{ maxWidth: 1300 }}>
@@ -34,9 +35,13 @@ const Members = () => {
         wrap
       >
         <h1>
-          {searchParams.has("show_deleted")
+          {show_param === "deleted"
             ? "Deleted member accounts"
-            : "Members"}
+            : show_param === "active"
+            ? "Active member accounts"
+            : show_param === "inactive"
+            ? "Inactive member accounts"
+            : "All member accounts"}
         </h1>
       </Stack>
       <Spacer />
@@ -51,11 +56,40 @@ const Members = () => {
           <Form method="get" action="/leader/members">
             <Stack column gap={14}>
               <Checkbox
-                name="show_deleted"
-                defaultChecked={searchParams.has("show_deleted")}
+                name="show"
+                value=""
+                type="radio"
+                defaultChecked={!show_param || show_param === ""}
                 disabled={submitting}
               >
-                Show deleted member accounts
+                Show all member accounts
+              </Checkbox>
+              <Checkbox
+                name="show"
+                value="deleted"
+                type="radio"
+                defaultChecked={show_param === "deleted"}
+                disabled={submitting}
+              >
+                Show only deleted member accounts
+              </Checkbox>
+              <Checkbox
+                name="show"
+                value="active"
+                type="radio"
+                defaultChecked={show_param === "active"}
+                disabled={submitting}
+              >
+                Show only active accounts
+              </Checkbox>
+              <Checkbox
+                name="show"
+                value="inactive"
+                type="radio"
+                defaultChecked={show_param === "inactive"}
+                disabled={submitting}
+              >
+                Show only inactive accounts
               </Checkbox>
               <Button
                 prefix={submitting ? <Spinner /> : <Icons.Pass /> as any}
@@ -76,12 +110,20 @@ interface LoaderData {
 }
 
 export const loader: LoaderFunction = async ({ request }) => {
-  const terminated = new URL(request.url).searchParams.has("show_deleted");
+  const show = new URL(request.url).searchParams.get("show");
 
-  const { data, error } = await supabase
+  let query = supabase
     .from("member")
     .select("id,names,phone,email,idcard,gender,active,group!group_id(name,id)")
-    .eq("terminated", terminated);
+    .eq("terminated", show === "deleted" ? true : false);
+
+  if (show === "active" || show === "inactive") {
+    query = query.eq(
+      "active",
+      show === "active" ? true : false,
+    );
+  }
+  const { data, error } = await query;
 
   if (error) throw error;
   return {

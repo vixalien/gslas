@@ -52,6 +52,7 @@ const Button = (
     flex,
     prefix,
     suffix,
+    className,
     ...props
   }: ButtonProps,
 ) => {
@@ -75,6 +76,7 @@ const Button = (
         size === "medium" ? undefined : size,
         type,
         variant,
+        className,
       ]),
       style: {
         flex: (flex === true ? 1 : flex) || undefined,

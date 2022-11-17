@@ -1,3 +1,4 @@
+import { Form, Outlet } from "@remix-run/react";
 import { prettyPrice } from "written";
 
 import BooleanIndicator from "~/components/atoms/boolean-indicator";
@@ -73,10 +74,14 @@ export const useContributionColumns: () => Column<Contribution>[] = () => {
 };
 
 export const ContributionPage = (
-  { contribution }: { contribution: Contribution },
+  { contribution, leader = false }: {
+    contribution: Contribution;
+    leader?: boolean;
+  },
 ) => {
   const disabled = contribution.confirmed === true;
   const contributionColumns = useContributionColumns();
+  const to = leader ? "leader" : "member";
 
   return (
     <div style={{ maxWidth: 600 }}>
@@ -87,18 +92,40 @@ export const ContributionPage = (
       <Card
         actions={
           <Stack direction="row" gap={8}>
-            <T id="edit">
-              <Button
-                to={`/member/contributions/${contribution.id}/edit`}
-                prefix={<Icons.Edit />}
-                disabled={disabled}
-              >
-                Edit
-              </Button>
-            </T>
+            {leader !== true
+              ? (
+                <T id="edit">
+                  <Button
+                    to={`/member/contributions/${contribution.id}/edit`}
+                    prefix={<Icons.Edit />}
+                    disabled={disabled}
+                  >
+                    Edit
+                  </Button>
+                </T>
+              )
+              : (
+                <>
+                  <Button
+                    to={`/leader/contributions/${contribution.id}/edit/approve`}
+                    prefix={<Icons.TickInline />}
+                    disabled={contribution.confirmed === true}
+                  >
+                    Approve
+                  </Button>
+                  <Button
+                    to={`/leader/contributions/${contribution.id}/edit/reject`}
+                    prefix={<Icons.CrossInline />}
+                    disabled={contribution.confirmed === false}
+                    variant="inline"
+                  >
+                    Reject
+                  </Button>
+                </>
+              )}
             <T id="delete">
               <Button
-                to={`/member/contributions/${contribution.id}/delete`}
+                to={`/${to}/contributions/${contribution.id}/delete`}
                 prefix={<Icons.Delete />}
                 disabled={disabled}
                 color="error"
@@ -116,6 +143,7 @@ export const ContributionPage = (
         />
       </Card>
       <style>{`.red {color: var(--error-color);}`}</style>
+      <Outlet />
     </div>
   );
 };

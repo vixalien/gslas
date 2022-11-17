@@ -1,0 +1,32 @@
+.modal-wrapper {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 100vw;
+  height: 100vh;
+  border: 0;
+  background: rgba(0, 0, 0, 0.3);
+  display: flex;
+
+  .modal {
+    background-color: var(--background-color);
+    margin: auto;
+    padding: 10px;
+    border-radius: 10px;
+    max-width: 600px;
+    width: 100%;
+    box-shadow: 5px 5px 10px 0px rgba(0, 0, 0, 0.1);
+
+    .modal-title {
+      display: flex;
+
+      h3 {
+        margin-bottom: 0;
+      }
+
+      .close {
+        margin: auto 0 auto auto;
+      }
+    }
+  }
+}
