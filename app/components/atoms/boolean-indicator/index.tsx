@@ -1,6 +1,6 @@
 import Icons from "~/components/atoms/icons";
 
-const BooleanIndicator = (reversed = false) => {
+const BooleanIndicator = (reversed = false, text = true) => {
   return (value: string) => {
     let adjustedValue = reversed ? !value : !!value;
 
@@ -15,12 +15,12 @@ const BooleanIndicator = (reversed = false) => {
         {value
           ? (
             <>
-              <Icons.Pass /> Yes
+              <Icons.Pass /> {text ? "Yes" : null}
             </>
           )
           : (
             <>
-              <Icons.Fail /> No
+              <Icons.Fail /> {text ? "No" : null}
             </>
           )}
       </span>

@@ -1,4 +1,4 @@
-import { ReactNode, useMemo, useState } from "react";
+import { ReactNode, useEffect, useMemo, useState } from "react";
 import fs from "fs";
 import { join } from "path";
 
@@ -275,9 +275,11 @@ export function AppLocalizationProvider(
   const [count, setUpdateCount] = useState(l10nHelper.update_count);
   const [reset, setReset] = useState(false);
 
-  l10nHelper.addEventListener("update", () => {
-    setUpdateCount(l10nHelper.update_count);
-  });
+  useEffect(() => {
+    l10nHelper.addEventListener("update", () => {
+      setUpdateCount(l10nHelper.update_count);
+    });
+  }, []);
 
   const helper = useMemo(() => {
     const languages = initialLanguages

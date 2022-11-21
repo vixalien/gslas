@@ -17,6 +17,7 @@ export const EditMember = (
     editing = false,
     profile = false,
     password = false,
+    leader = false,
   }: {
     data?: ParsedData<MemberWithGroup>;
     button?: string;
@@ -25,6 +26,7 @@ export const EditMember = (
     editing?: boolean;
     profile?: boolean;
     password?: boolean;
+    leader?: boolean;
   },
 ) => {
   const ifCondition = (
@@ -179,11 +181,20 @@ export const EditMember = (
                 defaultValue: data?.values.group_id?.toString(),
               },
             ]),
+
             ...ifCondition(editing === true && profile === false, [
               {
                 component: "toggle",
                 label: "Active",
                 name: "active",
+              },
+            ]),
+
+            ...ifCondition(leader === true, [
+              {
+                component: "toggle",
+                label: "Group Leader",
+                name: "leader",
               },
             ]),
             {

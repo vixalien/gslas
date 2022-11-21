@@ -4,88 +4,45 @@ import {
   LoaderFunction,
   redirect,
 } from "@remix-run/node";
-import { Link, useLoaderData } from "@remix-run/react";
 import { parseNumber } from "written";
 
-import Button, { ButtonProps } from "~/components/molecules/button";
-import Icons from "~/components/atoms/icons";
-import {
-  Contribution,
-  contributionSchema,
-} from "~/components/templates/contribution";
+import { Contribution } from "~/components/templates/contribution";
+import Modal from "~/components/organisms/modal";
 
 import { getAuthenticatedUser, supabase } from "~/lib/supabase";
-import Spacer from "~/components/atoms/spacer";
 import Form from "~/components/organisms/form";
-import {
-  getFormObject,
-  normalizeErrors,
-  useParsedActionData,
-} from "~/lib/data";
-import { z } from "zod";
-
-interface ActionProps {
-  text: string;
-  icon?: React.ReactNode;
-  to?: string;
-  onClick?: () => void;
-}
-
-interface ModalProps {
-  title: string;
-  children?: React.ReactNode;
-  onClose?: () => void;
-  closeTo?: string;
-  actions?: Record<string, ActionProps>;
-}
-
-const Modal = ({ title, closeTo, onClose, children }: ModalProps) => {
-  return (
-    <dialog open className="modal-wrapper">
-      <div className="modal">
-        <div className="modal-title">
-          <h3>{title}</h3>
-          {closeTo
-            ? (
-              <Button
-                className="close"
-                to={closeTo}
-                size="small"
-                color="warning"
-                variant="inline"
-              >
-                <Icons.Cancel />
-              </Button>
-            )
-            : onClose
-            ? (
-              <div className="close" onClick={onClose}>
-                <Icons.Cancel />
-              </div>
-            )
-            : null}
-        </div>
-        <Spacer />
-        <div className="content">
-          {children}
-        </div>
-      </div>
-    </dialog>
-  );
-};
+import { normalizeErrors } from "~/lib/data";
 
 const ApproveContribution = () => {
   return (
     <Modal title="Approve this contribution" closeTo="./..">
+      <p>
+        Are you sure you want to approve this contribution?
+      </p>
       <Form
         method="post"
         schema={[
           {
-            component: "button",
-            type: "submit",
-            name: "submit",
-            children: "Approve",
-            submitting: "Approving...",
+            component: "schema",
+            name: "container",
+            align: "flex-start",
+            row: true,
+            schema: [
+              {
+                component: "button",
+                type: "submit",
+                name: "submit",
+                children: "Approve",
+                submitting: "Approving...",
+              },
+              {
+                component: "button",
+                to: "./.." as any,
+                children: "Cancel",
+                name: "cancel",
+                variant: "inline",
+              },
+            ],
           },
         ]}
       />

@@ -1,6 +1,8 @@
 import { ActionFunction, LoaderFunction, redirect } from "@remix-run/node";
 import { Outlet } from "@remix-run/react";
+
 import Badge from "~/components/atoms/badge";
+import Icons from "~/components/atoms/icons";
 import { Sidebar } from "~/components/organisms/navbar";
 import LanguageSwitcher from "~/components/templates/nav/language-switcher";
 
@@ -18,6 +20,15 @@ export default function Admin() {
         subtitle={_("leader")}
         links={[
           {
+            text: "Switch to member",
+            to: "/member/dashboard",
+            badge: (
+              <Badge>
+                <Icons.Refresh />
+              </Badge>
+            ),
+          },
+          {
             text: _("dashboard"),
             to: "/leader/dashboard",
           },
@@ -33,11 +44,11 @@ export default function Admin() {
             text: _("loans"),
             to: "/leader/loans",
           },
-          {
-            text: _("notifications"),
-            to: "/leader/notifications",
-            badge: <Badge type="secondary" variant="outline">30</Badge>,
-          },
+          // {
+          //   text: _("notifications"),
+          //   to: "/leader/notifications",
+          //   badge: <Badge type="secondary" variant="outline">30</Badge>,
+          // },
         ]}
         content={<Outlet />}
         extra={<LanguageSwitcher />}

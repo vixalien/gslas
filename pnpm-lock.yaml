@@ -16,6 +16,7 @@ specifiers:
   '@supabase/supabase-js': ^1.35.7
   '@types/cookie': ^0.5.1
   '@types/lodash': ^4.14.188
+  '@types/ms': ^0.7.31
   '@types/react': ^18.0.25
   '@types/react-dom': ^18.0.8
   '@types/uuid': ^8.3.4
@@ -73,6 +74,7 @@ devDependencies:
   '@remix-run/eslint-config': 1.7.5_u5s2ztivgin3yy4srvdhm3tgpm
   '@types/cookie': 0.5.1
   '@types/lodash': 4.14.188
+  '@types/ms': 0.7.31
   '@types/react': 18.0.25
   '@types/react-dom': 18.0.8
   '@types/uuid': 8.3.4

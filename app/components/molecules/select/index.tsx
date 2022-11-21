@@ -193,7 +193,7 @@ const Select = (
       if (ismulti) {
         if (value && value === option.value) {
           updatedSelected = selected;
-          selectedValues.push(option.value);
+          if (selected) selectedValues.push(option.value);
         } else if (option.selected === true) {
           selectedValues.push(option.value!);
         }

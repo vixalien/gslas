@@ -47,9 +47,9 @@ export const Keyset = <T extends Row>(
         .filter((column) => column.details !== false)
         .map((column, index) => {
           let value = getValue(column, row);
-          value = column.format ? column.format(value, row, true) : value;
 
           if (!value && column.details === "present") return null;
+          value = column.format ? column.format(value, row, true) : value;
 
           return (
             <Description

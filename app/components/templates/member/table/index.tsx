@@ -193,6 +193,15 @@ export const useMemberColumns = (
         },
       }]
       : []),
+    ...(leader
+      ? [
+        {
+          header: "Group Leader",
+          accessor: "leader",
+          format: BooleanIndicator(),
+        },
+      ]
+      : []),
     {
       header: _("registered-at"),
       accessor: "created_at",

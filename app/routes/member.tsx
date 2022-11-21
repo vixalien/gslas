@@ -1,5 +1,7 @@
 import { ActionFunction, LoaderFunction } from "@remix-run/node";
-import { Outlet } from "@remix-run/react";
+import { Outlet, useLoaderData } from "@remix-run/react";
+import Badge from "~/components/atoms/badge";
+import Icons from "~/components/atoms/icons";
 import { Sidebar } from "~/components/organisms/navbar";
 import LanguageSwitcher from "~/components/templates/nav/language-switcher";
 
@@ -9,6 +11,7 @@ import { getAuthenticatedUser } from "~/lib/supabase";
 
 export default function Admin() {
   const { _ } = useFluent();
+  const leader = useLoaderData<boolean>();
 
   return (
     <>
@@ -16,6 +19,17 @@ export default function Admin() {
         title={name}
         subtitle={_("member")}
         links={[
+          ...(leader
+            ? [{
+              text: "Switch to leader",
+              to: "/leader/dashboard",
+              badge: (
+                <Badge>
+                  <Icons.Refresh />
+                </Badge>
+              ),
+            }]
+            : []),
           {
             text: _("dashboard"),
             to: "/member/dashboard",
@@ -47,9 +61,9 @@ export default function Admin() {
 }
 
 const logCheck = async ({ request }: { request: Request }) => {
-  await getAuthenticatedUser(request);
+  const user = await getAuthenticatedUser(request);
 
-  return null;
+  return user.leader;
 };
 
 export const loader: LoaderFunction = logCheck;

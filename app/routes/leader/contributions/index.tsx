@@ -66,6 +66,34 @@ export const getColumns = (error_message?: boolean) => {
       accessor: "tx",
       format: OrBlankComponent(),
     },
+    {
+      header: "status",
+      accessor: "confirmed",
+      format: (value, row) => {
+        if (!row.reviewed) return "Not yet reviewed";
+        return (
+          <div
+            style={{
+              color: value
+                ? "var(--success-color-dark)"
+                : "var(--warning-color-dark)",
+            }}
+          >
+            {value
+              ? (
+                <>
+                  <Icons.Pass /> Approved
+                </>
+              )
+              : (
+                <>
+                  <Icons.Fail /> Rejected
+                </>
+              )}
+          </div>
+        );
+      },
+    },
     ...(error_message
       ? [{
         header: "error-message",

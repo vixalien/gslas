@@ -51,7 +51,7 @@ export const prettyDateTime = (
   date: Date,
   options?: PrettyDateOptions,
 ) => {
-  return _prettyDateTo("toLocaleString", date, options);
+  return _prettyDateTo("toLocaleString", date, {});
 };
 
 export const getMonthName = (date: Date, lang = userLocale()) => {
@@ -59,11 +59,11 @@ export const getMonthName = (date: Date, lang = userLocale()) => {
 };
 
 const userLocale = () => {
-  if (typeof navigator !== "undefined") {
-    return navigator.language;
-  }
   if (typeof Intl !== "undefined") {
     return Intl.DateTimeFormat().resolvedOptions().locale;
+  }
+  if (typeof navigator !== "undefined") {
+    return navigator.language;
   }
   return "en-US";
 };

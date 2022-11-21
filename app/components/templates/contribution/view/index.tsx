@@ -52,22 +52,38 @@ export const useContributionColumns: () => Column<Contribution>[] = () => {
       format: OrBlankComponent(),
     },
     {
-      header: _("reviewed"),
-      accessor: "reviewed",
-      format: BooleanIndicator(),
-    },
-    {
-      header: _("confirmed"),
+      header: _("status"),
       accessor: "confirmed",
-      format: (e, row) => {
+      format: (value, row) => {
         if (!row.reviewed) return _("not-yet-reviewed");
-        return BooleanIndicator()(e);
+        return (
+          <div
+            style={{
+              color: value
+                ? "var(--success-color-dark)"
+                : "var(--warning-color-dark)",
+            }}
+          >
+            {value
+              ? (
+                <>
+                  <Icons.Pass /> Approved
+                </>
+              )
+              : (
+                <>
+                  <Icons.Fail /> Rejected
+                </>
+              )}
+          </div>
+        );
       },
     },
     {
       header: _("error-message"),
       accessor: "message",
       columnClassName: "red",
+      details: "present",
       format: OrBlankComponent(),
     },
   ];

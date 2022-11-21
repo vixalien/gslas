@@ -56,6 +56,7 @@ const MemberView = () => {
         submitting="Updating Member..."
         groups={actionData.raw?.groups || loaderData.raw?.groups || []}
         editing={true}
+        leader={true}
       />
     </Stack>
   );
@@ -96,6 +97,7 @@ const memberSchema = z.object({
   idcard: z.string().length(16, "must be 16 digits").transform(Number),
   group_id: z.string().transform(Number),
   active: z.preprocess((val) => !!val, z.boolean()).default(false),
+  leader: z.preprocess((val) => !!val, z.boolean()).default(false),
   terminated: z.preprocess((val) => !!val, z.boolean()).default(false),
 });
 
@@ -125,7 +127,6 @@ export const action: ActionFunction = async ({ request, params }) => {
         ...values,
         // types aren't equal
         group: groups?.find(({ id }) => id == values.group_id),
-        hello: "hola",
       },
       groups,
     });
