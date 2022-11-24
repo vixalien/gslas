@@ -1,4 +1,5 @@
 import { ReactNode } from "react";
+import Icons from "~/components/atoms/icons";
 import Spacer from "~/components/atoms/spacer";
 import Note from "~/components/molecules/note";
 import Card from "~/components/organisms/card";

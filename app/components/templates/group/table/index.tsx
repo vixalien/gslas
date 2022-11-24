@@ -187,7 +187,7 @@ export const GroupsTable = ({ groups }: { groups: Group[] }) => {
             })),
           ]}
           defaultValue={province}
-          onChange={(e) => e && setProvince(e)}
+          onChange={(e) => setProvince(e.currentTarget.value)}
         />
         <Select
           placeholder="District"
@@ -203,7 +203,7 @@ export const GroupsTable = ({ groups }: { groups: Group[] }) => {
             })),
           ]}
           defaultValue={district}
-          onChange={(e) => e && setDistrict(e!)}
+          onChange={(e) => setDistrict(e.currentTarget.value)}
         />
         <Button
           size="small"

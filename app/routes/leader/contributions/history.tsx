@@ -4,11 +4,8 @@ import { useCallback, useState } from "react";
 import Spacer from "~/components/atoms/spacer";
 import Stack from "~/components/atoms/stack";
 import Button from "~/components/molecules/button";
-import Input from "~/components/molecules/input";
 import Select from "~/components/molecules/select";
 import Table from "~/components/organisms/table";
-import { Contribution } from "~/components/templates/contribution";
-import { MemberTable } from "~/components/templates/member";
 import { T } from "~/lib/l10n";
 import { getAuthenticatedUser, supabase } from "~/lib/supabase";
 
@@ -22,7 +19,8 @@ const statusMap = new Map([
 ]);
 
 const ContributionHistory = () => {
-  const contributions = useLoaderData<IContribution[] | null>();
+  const contributions =
+    (useLoaderData<IContribution[] | null>() ?? []) as IContribution[];
   const [searchparams] = useSearchParams([
     ["year", new Date().getFullYear().toString()],
     ["month", (new Date().getMonth() + 1).toString()],
@@ -122,7 +120,7 @@ const ContributionHistory = () => {
               })),
             ]}
             multiple={true}
-            onChange={(e) => e && setMembers(e)}
+            onChange={(e) => setMembers(e.currentTarget.value as any)}
           />
           <Select
             size="small"
@@ -132,7 +130,7 @@ const ContributionHistory = () => {
               text: statusMap.get(e)!,
               value: e,
             }))}
-            onChange={(e) => e && setStatus(e as any)}
+            onChange={(e) => setStatus(e.currentTarget.value as any)}
             defaultValue="all"
           />
         </Stack>

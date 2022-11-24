@@ -10,9 +10,13 @@ import type { RadioGroupProps, RadioItemProps } from "~/components/atoms/radio";
 import RadioItem, { RadioGroup } from "~/components/atoms/radio";
 import type { StackProps } from "~/components/atoms/stack";
 import Stack from "~/components/atoms/stack";
-import { InputProps, Textarea, TextareaProps } from "~/components/molecules/input";
+import {
+  InputProps,
+  Textarea,
+  TextareaProps,
+} from "~/components/molecules/input";
 import Input from "~/components/molecules/input";
-import type { SingleOrMultiSelectProps } from "~/components/molecules/select";
+import type { SelectProps } from "~/components/molecules/select";
 import Select from "~/components/molecules/select";
 import type { SwitchProps } from "~/components/molecules/switch";
 import Switch from "~/components/molecules/switch";
@@ -41,7 +45,7 @@ export type TextareaSchemaItem = BaseSchemaItem & TextareaProps & {
   component: "textarea";
 };
 
-export type SelectSchemaItem = BaseSchemaItem & SingleOrMultiSelectProps & {
+export type SelectSchemaItem = BaseSchemaItem & SelectProps & {
   component: "select";
 };
 
@@ -150,14 +154,14 @@ const RenderItem = <Data extends {}>(
           {...getProps<InputProps>(props)}
         />
       );
-      case "textarea":
-        return (
-          <Textarea
-            error={error?.message}
-            defaultValue={value}
-            {...getProps<TextareaProps>(props)}
-          />
-        );
+    case "textarea":
+      return (
+        <Textarea
+          error={error?.message}
+          defaultValue={value}
+          {...getProps<TextareaProps>(props)}
+        />
+      );
     case "radio-group":
       return (
         <RadioGroup value={value} {...getProps(props, ["radios"])}>
@@ -174,7 +178,6 @@ const RenderItem = <Data extends {}>(
       );
     case "select":
       return (
-        /// @ts-expect-error typings
         <Select
           defaultValue={value}
           error={error?.message}

@@ -128,7 +128,7 @@ const CustomFilters = () => {
           size="small"
           placeholder="Select Project"
           defaultValue="all"
-          onChange={(e) => setProject(e ?? "")}
+          onChange={(e) => setProject(e.currentTarget.value ?? "")}
           options={[
             { text: "All Projects", value: "all" },
             ...data.map((row) => ({
@@ -159,20 +159,20 @@ const CustomFilters = () => {
   );
 };
 
-const headerActions: HeaderActions = (rows, _allRows, arrowProps) => {
+const headerActions: HeaderActions = (rows, _allRows) => {
   if (rows.length === 0) return;
   return (
-    <Menu.Menu arrow={arrowProps}>
+    <Menu.Menu>
       <Menu.Item>
         Delete All ({rows.length})
       </Menu.Item>
     </Menu.Menu>
   );
 };
-const rowActions: RowActions = (row: Row, arrowProps) => {
+const rowActions: RowActions = (row: Row) => {
   if (row.first === "Dorothy") return;
   return (
-    <Menu.Menu arrow={arrowProps}>
+    <Menu.Menu>
       <Menu.Item>Delete {row.name}</Menu.Item>
     </Menu.Menu>
   );

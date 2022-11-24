@@ -6,6 +6,40 @@
   .select-input {
     cursor: pointer;
     outline: none;
+    padding: 0;
+    justify-content: stretch;
+
+    select {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      flex: 1;
+      padding: 10px;
+      cursor: pointer;
+      color: inherit;
+    }
+
+    &.has-prefix select {
+      padding-inline-start: 39px;
+    }
+
+    &.has-suffix select {
+      padding-inline-end: 39px;
+    }
+
+    .prefix, .suffix {
+      position: absolute;
+      pointer-events: none;
+    }
+
+    .prefix {
+      padding-inline-start: 10px;
+    }
+
+    .suffix {
+      padding-inline-end: 10px;
+      right: 0;
+    }
 
     .navbar & {
       background-color: inherit;
@@ -24,7 +58,7 @@
       display: flex;
     }
 
-    &[data-show] {
+    &:focus, &:focus-within {
       .down-arrow {
         transform: rotate(180deg);
       }

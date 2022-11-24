@@ -16,13 +16,11 @@ const cars = {
     { value: "benz", text: "Mercedes-Benz" },
     { value: "audi", text: "Audi" },
     { value: "porsche", text: "Porsche" },
-    { divider: true },
     { value: "honda", text: "Honda" },
     { value: "nissan", text: "Nissan" },
     { value: "toyota", text: "Toyota" },
     { value: "mazda", text: "Mazda" },
     { value: "suzuki", text: "Suzuki", disabled: true },
-    { divider: true },
     { value: "gm", text: "General Motors" },
     { value: "ford", text: "Ford" },
     { value: "tesla", text: "Tesla" },
@@ -178,7 +176,6 @@ export default {
       <Select
         label="Choose a single option"
         options={colors}
-        clearable
       />
     </Container>
   ),

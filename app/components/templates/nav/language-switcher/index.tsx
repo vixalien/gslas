@@ -6,7 +6,7 @@ export const LanguageSwitcher = () => {
   return (
     <Stack flex={1} align="end" row className="language-switcher">
       <Select
-        onChange={(value) => value && l10nHelper.changeLocales([value])}
+        onChange={(e) => l10nHelper.changeLocales([e.currentTarget.value])}
         defaultValue={l10nHelper.currentLocales[0]}
         options={Object.entries(l10nHelper.AVAILABLE_LOCALES).map((
           [code, name],
