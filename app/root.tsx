@@ -6,11 +6,15 @@ import {
   Outlet,
   Scripts,
   ScrollRestoration,
+  useFetchers,
   useLoaderData,
+  useTransition,
 } from "@remix-run/react";
 import { Toaster } from "react-hot-toast";
 import { z } from "zod";
 import { parse } from "cookie";
+import NProgress from "nprogress";
+import nProgressStyles from "nprogress/nprogress.css";
 
 import styles from "~/styles/app.css";
 import micronsStyle from "~/../public/css/microns.css";
@@ -27,11 +31,13 @@ import {
   LOCALE_KEY_NAME,
 } from "./lib/l10n";
 import { negotiateLanguages } from "@fluent/langneg";
+import { useEffect, useMemo } from "react";
 
 export function links() {
   return [
     { rel: "stylesheet", href: styles },
     { rel: "stylesheet", href: micronsStyle },
+    { rel: "stylesheet", href: nProgressStyles },
   ];
 }
 
@@ -56,9 +62,30 @@ export const CustomApp = ({ children }: { children: any }) => {
 };
 
 export default function App() {
-  let { languages, messages } = useLoaderData<
+  const { languages, messages } = useLoaderData<
     { languages: string[]; messages: [string, string][] }
   >();
+
+  const transition = useTransition();
+
+  const fetchers = useFetchers();
+
+  const state = useMemo<"idle" | "loading">(
+    function getGlobalState() {
+      let states = [
+        transition.state,
+        ...fetchers.map((fetcher) => fetcher.state),
+      ];
+      if (states.every((state) => state === "idle")) return "idle";
+      return "loading";
+    },
+    [transition.state, fetchers],
+  );
+
+  useEffect(() => {
+    if (state === "loading") NProgress.start();
+    if (state === "idle") NProgress.done();
+  }, [transition.state]);
 
   return (
     <html lang="en">
