@@ -1,4 +1,5 @@
 import { prettyPrice } from "written";
+import BooleanIndicator from "~/components/atoms/boolean-indicator";
 
 import Icons from "~/components/atoms/icons";
 import Spacer from "~/components/atoms/spacer";
@@ -11,7 +12,7 @@ import Table, { Column } from "~/components/organisms/table";
 import { getMonthName, prettyDateTime } from "~/lib/date";
 import { T, useFluent } from "~/lib/l10n";
 import { OrBlankComponent } from "~/lib/util/string";
-import { GroupedLoan, Loan } from "../data";
+import { GroupedLoan, Loan, LoanWithDeposits } from "../data";
 
 export const LoanActions = (row: Pick<Loan, "id" | "confirmed">) => {
   return (
@@ -56,6 +57,11 @@ export const useDeclinedLoanColumns: () => Column<Loan>[] = () => {
 
   return [
     {
+      header: _("name"),
+      accessor: "name",
+      format: OrBlankComponent(),
+    },
+    {
       header: _("time"),
       accessor: "created_at",
       format: (date) => prettyDateTime(new Date(date)),
@@ -67,15 +73,34 @@ export const useDeclinedLoanColumns: () => Column<Loan>[] = () => {
       numeral: true,
     },
     {
-      header: _("details"),
-      accessor: "reason",
-      format: OrBlankComponent(),
+      header: "monthly",
+      accessor: "monthly",
+      format: BooleanIndicator(),
     },
     {
-      header: _("error-message"),
-      accessor: "message",
-      columnClassName: "red",
-      format: OrBlankComponent(),
+      header: "actions",
+      accessor: "actions",
+      getValue: (row) => {
+        return (
+          <Stack>
+            <Button
+              size="small"
+              to={`/member/loans/${row.id}`}
+              prefix={<Icons.Info />}
+            >
+              Details
+            </Button>
+            <Button
+              size="small"
+              to={`/member/loans/${row.id}/edit`}
+              prefix={<Icons.Edit />}
+              variant="inline"
+            >
+              Edit
+            </Button>
+          </Stack>
+        );
+      },
     },
   ];
 };
@@ -85,6 +110,11 @@ export const usePendingLoanColumns: () => Column<Loan>[] = () => {
 
   return [
     {
+      header: _("name"),
+      accessor: "name",
+      format: OrBlankComponent(),
+    },
+    {
       header: _("time"),
       accessor: "created_at",
       format: (date) => prettyDateTime(new Date(date)),
@@ -96,9 +126,34 @@ export const usePendingLoanColumns: () => Column<Loan>[] = () => {
       numeral: true,
     },
     {
-      header: _("details"),
-      accessor: "reason",
-      format: OrBlankComponent(),
+      header: "monthly",
+      accessor: "monthly",
+      format: BooleanIndicator(),
+    },
+    {
+      header: "actions",
+      accessor: "actions",
+      getValue: (row) => {
+        return (
+          <Stack>
+            <Button
+              size="small"
+              to={`/member/loans/${row.id}`}
+              prefix={<Icons.Info />}
+            >
+              Details
+            </Button>
+            <Button
+              size="small"
+              to={`/member/loans/${row.id}/edit`}
+              prefix={<Icons.Edit />}
+              variant="inline"
+            >
+              Edit
+            </Button>
+          </Stack>
+        );
+      },
     },
   ];
 };
@@ -123,25 +178,102 @@ export const useGroupedLoansColumns: () => Column<GroupedLoan>[] = () => {
   ];
 };
 
-export const LoanDashCards = (
-  { pending, declined, grouped_loans }: LoansDashProps,
-) => {
-  const current_month = grouped_loans.find(({ created_month }) => {
-    if (!created_month) return;
-    const created_date = new Date(created_month);
-    const current_date = new Date();
-    return (
-      created_date.getMonth() === current_date.getMonth() &&
-      created_date.getFullYear() === current_date.getFullYear()
-    );
-  });
+export const useOutstandingLoansColumns: () => Column<LoanWithDeposits>[] =
+  () => {
+    const { _ } = useFluent();
 
+    return [
+      {
+        header: _("name"),
+        accessor: "name",
+        format: OrBlankComponent(),
+      },
+      {
+        header: _("time"),
+        accessor: "created_at",
+        format: (date) => prettyDateTime(new Date(date)),
+      },
+      {
+        header: "Paid / Total amount",
+        accessor: "paid",
+        numeral: true,
+        getValue: (row: LoanWithDeposits) => {
+          const total_paid = row.deposits.reduce((acc, deposit) => {
+            return acc + deposit.amount;
+          }, 0);
+          return (
+            <>
+              {prettyPrice(total_paid, {
+                currency: "",
+                decimals: 0,
+              })}/{prettyPrice(row.amount, { currency: "", decimals: 0 })}
+            </>
+          );
+        },
+      },
+      {
+        header: "monthly",
+        accessor: "monthly",
+        format: BooleanIndicator(),
+      },
+      {
+        header: "actions",
+        accessor: "actions",
+        getValue: (row) => {
+          return (
+            <Stack>
+              <Button
+                size="small"
+                to={`/member/loans/${row.id}/pay`}
+                prefix={<Icons.Pass />}
+              >
+                Pay
+              </Button>
+              <Button
+                size="small"
+                to={`/member/loans/${row.id}`}
+                prefix={<Icons.Info />}
+                variant="inline"
+              >
+                Details
+              </Button>
+            </Stack>
+          );
+        },
+      },
+    ];
+  };
+
+export const LoanDashCards = (
+  { pending, declined, grouped_loans, outstanding }: LoansDashProps,
+) => {
   const { _ } = useFluent();
 
   return (
     <StatusCards
       keyProp="subtitle"
       cards={[
+        {
+          title: (outstanding?.length ?? 0).toString(),
+          subtitle: "Outstanding loans",
+        },
+        {
+          title: outstanding?.length
+            ? prettyPrice(
+              outstanding.reduce((acc, loan) => {
+                return acc +
+                  (loan.amount - loan.deposits.reduce((acc, deposit) => {
+                    return acc + deposit.amount;
+                  }, 0));
+              }, 0),
+              {
+                decimals: 0,
+                currency: "RWF ",
+              },
+            )
+            : "0 RWF",
+          subtitle: "Outstanding balance",
+        },
         {
           title: (declined?.length ?? 0).toString(),
           subtitle: _("loan-state", {
@@ -154,38 +286,27 @@ export const LoanDashCards = (
             state: "pending",
           }),
         },
-        {
-          title: (current_month?.loans_number ?? 0).toString(),
-          subtitle: _("loans-month"),
-        },
-        {
-          title: current_month?.total_amount
-            ? prettyPrice(current_month?.total_amount, {
-              decimals: 0,
-              currency: "RWF",
-            })
-            : "0 RWF",
-          subtitle: _("lent-money-month"),
-        },
       ]}
     />
   );
 };
 
 interface LoansDashProps {
-  pending: Loan[];
-  declined: Loan[];
+  pending: LoanWithDeposits[];
+  declined: LoanWithDeposits[];
+  outstanding: LoanWithDeposits[];
   grouped_loans: GroupedLoan[];
 }
 
 export const LoansDash = (
-  { pending, declined, grouped_loans }: LoansDashProps,
+  { pending, declined, grouped_loans, outstanding = [] }: LoansDashProps,
 ) => {
   const { _ } = useFluent();
 
   const declinedLoanColumns = useDeclinedLoanColumns();
   const pendingLoanColumns = usePendingLoanColumns();
   const groupedLoansColumns = useGroupedLoansColumns();
+  const outstandingLoansColumns = useOutstandingLoansColumns();
 
   return (
     <Stack
@@ -226,7 +347,26 @@ export const LoansDash = (
         </Stack>
         <Spacer x={0.25} />
       </Stack>
-      <LoanDashCards {...{ pending, declined, grouped_loans }} />
+      <LoanDashCards {...{ pending, declined, grouped_loans, outstanding }} />
+      <Spacer />
+      <h3>Outstanding Loans</h3>
+      {outstanding?.length > 0
+        ? (
+          <Table
+            keyColumn="id"
+            columns={outstandingLoansColumns}
+            rows={outstanding}
+          >
+            <style>{`.red {color: var(--error-color)}`}</style>
+          </Table>
+        )
+        : (
+          <T id="no-loan-state" vars={{ state: "outstanding" }}>
+            <Card>
+              These are loans that you haven't paid yet.
+            </Card>
+          </T>
+        )}
       <Spacer />
       <T id="loan-state" vars={{ state: "declined" }}>
         <h3>Declined loans</h3>
@@ -243,7 +383,6 @@ export const LoansDash = (
             keyColumn="id"
             columns={declinedLoanColumns}
             rows={declined}
-            rowActions={LoanActions}
           >
             <style>{`.red {color: var(--error-color)}`}</style>
           </Table>
@@ -272,7 +411,6 @@ export const LoansDash = (
             keyColumn="id"
             columns={pendingLoanColumns}
             rows={pending}
-            rowActions={LoanActions}
           >
             <style>{`.red {color: var(--error-color)}`}</style>
           </Table>

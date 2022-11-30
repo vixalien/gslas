@@ -39,6 +39,7 @@ export const action: ActionFunction = async ({ request }) => {
         initiator_id: user.id,
         group_id: user.group_id,
         ...loan,
+        currency: "rwf",
       });
 
     if (error) throw error;

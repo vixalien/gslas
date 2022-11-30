@@ -1,4 +1,4 @@
-import Form from "~/components/organisms/form";
+import Form, { FormSchemaItem } from "~/components/organisms/form";
 import Spacer from "~/components/atoms/spacer";
 import Note from "~/components/molecules/note";
 import Card from "~/components/organisms/card";
@@ -6,7 +6,9 @@ import Card from "~/components/organisms/card";
 import { ParsedData } from "~/lib/data";
 import { Loan } from "../data";
 import { useFluent } from "~/lib/l10n";
-import { ReactNode } from "react";
+import { ReactNode, useState } from "react";
+import Description from "~/components/molecules/description";
+import Stack from "~/components/atoms/stack";
 
 export const EditLoan = (
   {
@@ -22,6 +24,12 @@ export const EditLoan = (
   },
 ) => {
   const { _ } = useFluent();
+
+  const rate = 15;
+
+  const [amount, setAmount] = useState(data.values?.amount || 0);
+  const [monthlyAmount, setMonthlyAmount] = useState(data.values?.amount || 0);
+  const [monthly, setMonthly] = useState(false);
 
   return (
     <>
@@ -46,30 +54,27 @@ export const EditLoan = (
           data={data}
           schema={[
             {
-              component: "schema",
-              direction: "row",
-              name: "amount-and-currency",
-              schema: [
-                {
-                  component: "input",
-                  name: "amount",
-                  label: _("amount"),
-                  type: "number",
-                  required: true,
-                },
-                {
-                  component: "select",
-                  name: "currency",
-                  label: _("currency"),
-                  defaultValue: "rwf",
-                  options: [{
-                    text: "RWF",
-                    value: "rwf",
-                  }],
-                  width: "min-content",
-                  required: true,
-                },
-              ],
+              component: "input",
+              name: "name",
+              label: "Name of loan",
+              required: true,
+            },
+            {
+              component: "input",
+              name: "deadline",
+              label: "Repayment date",
+              required: true,
+              type: "date",
+              min: new Date().toISOString().split("T")[0],
+            },
+            {
+              component: "input",
+              name: "amount",
+              label: _("amount"),
+              type: "number",
+              value: amount ?? undefined,
+              onChange: (e) => setAmount(parseFloat(e.target.value)),
+              required: true,
             },
             {
               component: "textarea",
@@ -79,9 +84,49 @@ export const EditLoan = (
               placeholder: _("if-applicable"),
             },
             {
+              component: "toggle",
+              label: "Will you pay monthly?",
+              name: "monthly",
+              checked: monthly,
+              onChange: () => setMonthly(!monthly),
+            },
+            ...(monthly
+              ? [{
+                component: "input",
+                name: "monthly_amount",
+                label: "Amount you will pay each month",
+                type: "number",
+                required: true,
+                value: monthlyAmount ?? undefined,
+                onChange: (e) => setMonthlyAmount(parseFloat(e.target.value)),
+              } as FormSchemaItem]
+              : []),
+            {
               component: "spacer",
               name: "button-spacer",
               block: 0.5,
+            },
+            {
+              component: "children",
+              name: "loan-details",
+              children: (
+                <Stack column gap={0}>
+                  <Description title="Max loan amount">
+                    RWF 50,000
+                  </Description>
+                  <Description title="Interest rate">
+                    10%
+                  </Description>
+                  {monthly
+                    ? (
+                      <Description title="Months to repay">
+                        {Math.ceil((amount || 0) / (monthlyAmount || 0))
+                          .toLocaleString()}
+                      </Description>
+                    )
+                    : null}
+                </Stack>
+              ),
             },
             {
               component: "button",

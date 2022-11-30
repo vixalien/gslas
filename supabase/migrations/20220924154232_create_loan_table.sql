@@ -45,6 +45,7 @@ BEGIN
   WHERE initiator_id = iid
   AND date_part('year', created_at) = date_part('year', "date")
   AND confirmed = true
+  AND paid = true
   GROUP BY created_month;
 END
 $$;

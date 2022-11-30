@@ -1,7 +1,12 @@
 import { LoaderFunction } from "@remix-run/node";
 import { useLoaderData } from "@remix-run/react";
 
-import { GroupedLoan, Loan, LoansDash } from "~/components/templates/loan";
+import {
+  GroupedLoan,
+  Loan,
+  LoansDash,
+  LoanWithDeposits,
+} from "~/components/templates/loan";
 
 import { getAuthenticatedUser, supabase } from "~/lib/supabase";
 
@@ -14,9 +19,10 @@ const Loans = () => {
 export default Loans;
 
 interface LoaderData {
-  pending: Loan[];
-  declined: Loan[];
+  pending: LoanWithDeposits[];
+  declined: LoanWithDeposits[];
   grouped_loans: GroupedLoan[];
+  outstanding: LoanWithDeposits[];
 }
 
 export const loader: LoaderFunction = async ({ request }) => {
@@ -24,11 +30,11 @@ export const loader: LoaderFunction = async ({ request }) => {
 
   const { data, error } = await supabase
     .from<Loan>("loan")
-    .select("*")
-    .not("confirmed", "is", true)
+    .select("*,deposits:deposit (id,amount,created_at)")
+    .eq("deposit.confirmed" as any, true)
+    .eq("paid", false)
     .eq("deleted", false)
-    .eq("initiator_id", user.id)
-    .or("reviewed.eq.false,confirmed.eq.false");
+    .eq("initiator_id", user.id);
 
   const { data: grouped_loans, error: rpc_error } = await supabase
     .rpc("loans_by_month", {
@@ -38,6 +44,9 @@ export const loader: LoaderFunction = async ({ request }) => {
 
   if (error || rpc_error) throw error || rpc_error;
 
+  const outstanding = data?.filter((c) =>
+    c.reviewed === true && c.confirmed === true
+  );
   const pending = data?.filter((c) => !c.reviewed);
   const declined = data?.filter((c) =>
     c.confirmed === false &&
@@ -48,5 +57,6 @@ export const loader: LoaderFunction = async ({ request }) => {
     pending,
     declined,
     grouped_loans,
-  };
+    outstanding,
+  } as LoaderData;
 };

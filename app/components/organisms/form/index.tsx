@@ -87,6 +87,10 @@ export type SchemaSchemaItem =
     data?: ParsedData<any>;
   };
 
+export type ChildrenSchemaItem = Omit<BaseSchemaItem, "label"> & {
+  component: "children";
+  children: any;
+};
 export type FormSchemaItem =
   | SchemaSchemaItem
   | InputSchemaItem
@@ -97,7 +101,8 @@ export type FormSchemaItem =
   | SwitchSchemaItem
   | ButtonSchemaItem
   | SpacerSchemaItem
-  | ToggleSchemaItem;
+  | ToggleSchemaItem
+  | ChildrenSchemaItem;
 
 const RenderItem = <Data extends {}>(
   { data, ...props }: FormSchemaItem & {
@@ -105,6 +110,10 @@ const RenderItem = <Data extends {}>(
   },
 ) => {
   const transition = useTransition();
+
+  if (props.component === "children") {
+    return props.children;
+  }
 
   const value =
     (data?.hasValues ? data.values?.[props.name as keyof Data] : undefined) as
@@ -208,7 +217,7 @@ const RenderItem = <Data extends {}>(
     case "toggle":
       return (
         <Toggle
-          defaultChecked={!!value}
+          defaultChecked={props.hasOwnProperty("checked") ? undefined : !!value}
           error={error?.message}
           {...getProps(props)}
         />

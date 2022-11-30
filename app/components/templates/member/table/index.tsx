@@ -209,7 +209,7 @@ export const useMemberColumns = (
       format: (d, _) => prettyDate(new Date(d), { msLong: true, ms: true }),
       numeral: true,
     },
-    ...(!props.profile ? [] : [{
+    ...(props.profile ? [] : [{
       header: _("active"),
       accessor: "active",
       format: BooleanIndicator(),

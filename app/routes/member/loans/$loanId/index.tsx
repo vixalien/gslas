@@ -1,12 +1,12 @@
 import { json, LoaderFunction } from "@remix-run/node";
 import { useLoaderData } from "@remix-run/react";
 
-import { Loan, LoanPage } from "~/components/templates/loan";
+import { Loan, LoanPage, LoanWithDeposits } from "~/components/templates/loan";
 
 import { getAuthenticatedUser, supabase, Tables } from "~/lib/supabase";
 
 export const ViewLoan = () => {
-  const loan = useLoaderData<Loan>();
+  const loan = useLoaderData<LoanWithDeposits>();
 
   return <LoanPage loan={loan} />;
 };
@@ -24,8 +24,8 @@ export const loader: LoaderFunction = async ({ request, params }) => {
 
   const { data, error } = await supabase
     .from<Loan>("loan")
-    .select("*")
-    .not("confirmed", "is", true)
+    .select("*,deposits:deposit (id,amount,created_at)")
+    .eq("deposit.confirmed" as any, true)
     .eq("deleted", false)
     .eq("id", params.loanId)
     .eq("initiator_id", user.id);

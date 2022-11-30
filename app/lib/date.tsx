@@ -1,5 +1,11 @@
+import dayjs from "dayjs";
 import { capitalize } from "lodash";
 import ms from "ms";
+
+// load dayjs plugins
+dayjs.extend(require("dayjs/plugin/relativeTime"));
+dayjs.extend(require("dayjs/plugin/advancedFormat"));
+dayjs.extend(require("dayjs/plugin/localizedFormat"));
 
 export type DateTimeStyle = "full" | "long" | "medium" | "short";
 
@@ -9,6 +15,7 @@ export interface PrettyDateOptions {
   ms?: boolean;
   lang?: string;
   msLong?: boolean;
+  locale?: string;
 }
 
 export const _prettyDateTo = (
@@ -37,6 +44,9 @@ export const prettyDate = (
   date: Date,
   options?: PrettyDateOptions,
 ) => {
+  return dayjs(date)
+    .locale(options?.locale || userLocale())
+    .format("L");
   return _prettyDateTo("toLocaleDateString", date, options);
 };
 
@@ -44,6 +54,9 @@ export const prettyTime = (
   date: Date,
   options?: PrettyDateOptions,
 ) => {
+  return dayjs(date)
+    .locale(options?.locale || userLocale())
+    .format("LT");
   return _prettyDateTo("toLocaleTimeString", date, options);
 };
 
@@ -51,6 +64,9 @@ export const prettyDateTime = (
   date: Date,
   options?: PrettyDateOptions,
 ) => {
+  return dayjs(date)
+    .locale(options?.locale || userLocale())
+    .format("L LT");
   return _prettyDateTo("toLocaleString", date, {});
 };
 
