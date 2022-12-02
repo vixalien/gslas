@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { Tables } from "~/lib/supabase";
+import { Member } from "../member";
 
 export interface GroupedLoan {
   created_month: string | null;
@@ -45,4 +46,8 @@ export type Loan = Tables["loan"]["Row"];
 
 export type LoanWithDeposits = Tables["loan"]["Row"] & {
   deposits: Pick<Tables["deposit"]["Row"], "id" | "amount" | "created_at">[];
+};
+
+export type LoanWithInitiatorAndDeposits = LoanWithDeposits & {
+  initiator: Pick<Member, "id" | "names" | "terminated">;
 };

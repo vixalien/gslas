@@ -15,7 +15,8 @@ import { prettyDate, prettyDateTime } from "~/lib/date";
 import { T, useFluent } from "~/lib/l10n";
 import { OrBlankComponent } from "~/lib/util/string";
 
-import { Loan, LoanWithDeposits } from "../data";
+import { Loan, LoanWithDeposits, LoanWithInitiatorAndDeposits } from "../data";
+import { Link } from "@remix-run/react";
 
 export const useBriefLoanColumns: (
   props?: GetLoanColumnProps,
@@ -56,8 +57,7 @@ export const useBriefLoanColumns: (
 export const useLoanColumns: (
   props?: GetLoanColumnProps,
 ) => Column<LoanWithDeposits>[] = (
-  props = {},
-  details = false,
+  { details = false } = {},
 ) => {
   const { _ } = useFluent();
 
@@ -75,7 +75,7 @@ export const useLoanColumns: (
     {
       header: "Repayment date",
       accessor: "deadline",
-      format: (date) => prettyDateTime(new Date(date)),
+      format: (date) => prettyDate(new Date(date)),
     },
     {
       header: "Paid / Total amount",
@@ -155,6 +155,154 @@ export const useLoanColumns: (
   ];
 };
 
+interface GetLoaderColumnProps {
+  showStatus?: boolean;
+  details?: boolean;
+  calcPaid?: boolean;
+}
+
+export const useLeaderLoanColumns: (
+  props?: GetLoaderColumnProps,
+) => Column<LoanWithDeposits>[] = (
+  { details = false, showStatus = true, calcPaid = true } = {},
+) => {
+  const { _ } = useFluent();
+
+  return [
+    {
+      header: "Member",
+      accessor: "initiator",
+      format: (initiator: LoanWithInitiatorAndDeposits["initiator"]) => {
+        return (
+          <Link
+            className="text link-text"
+            to={`/leader/members/${initiator.id}`}
+          >
+            {initiator.names}
+          </Link>
+        );
+      },
+    },
+    {
+      header: "Name of loan",
+      accessor: "name",
+      format: OrBlankComponent(),
+    },
+    {
+      header: "Application Date",
+      accessor: "created_at",
+      format: (date) => prettyDateTime(new Date(date)),
+    },
+    {
+      header: "Repayment date",
+      accessor: "deadline",
+      format: (date) => prettyDateTime(new Date(date)),
+    },
+    {
+      header: calcPaid ? "Paid / Total amount" : "Amount",
+      accessor: "paid",
+      numeral: true,
+      getValue: (row: LoanWithDeposits) => {
+        if (calcPaid === false) {
+          return prettyPrice(row.amount, { currency: "", decimals: 0 });
+        }
+
+        const total_paid = row.deposits.reduce((acc, deposit) => {
+          return acc + deposit.amount;
+        }, 0);
+        return (
+          <>
+            {prettyPrice(total_paid, {
+              currency: "",
+              decimals: 0,
+            })}/{prettyPrice(row.amount, { currency: "", decimals: 0 })}
+          </>
+        );
+      },
+    },
+    {
+      header: "Monthly loan",
+      accessor: "monthly",
+      format: BooleanIndicator(),
+    },
+    {
+      header: "Amount paid monthly",
+      accessor: "monthly_amount",
+      format: (amount, row) =>
+        row.monthly
+          ? prettyPrice(amount, {
+            currency: row.currency.toUpperCase(),
+            decimals: 0,
+          })
+          : "",
+      numeral: true,
+      details: "present",
+    },
+    ...(showStatus
+      ? [
+        {
+          header: _("status"),
+          accessor: "confirmed",
+          format: (value: boolean, row: any) => {
+            if (!row.reviewed) return _("not-yet-reviewed");
+            return (
+              <div
+                style={{
+                  color: value
+                    ? "var(--success-color-dark)"
+                    : "var(--warning-color-dark)",
+                }}
+              >
+                {value
+                  ? (
+                    <>
+                      <Icons.Pass /> Approved
+                    </>
+                  )
+                  : (
+                    <>
+                      <Icons.Fail /> Declined
+                    </>
+                  )}
+              </div>
+            );
+          },
+        },
+      ]
+      : []),
+
+    ...(details
+      ? [
+        {
+          header: _("error-message"),
+          accessor: "message",
+          columnClassName: "red",
+          format: OrBlankComponent(),
+          details: "present",
+        },
+      ] as const
+      : []),
+    {
+      header: "actions",
+      accessor: "actions",
+      details: false,
+      getValue: (row) => {
+        return (
+          <Stack>
+            <Button
+              size="small"
+              to={`/leader/loans/${row.id}/edit`}
+              prefix={<Icons.Edit />}
+            >
+              Edit
+            </Button>
+          </Stack>
+        );
+      },
+    },
+  ];
+};
+
 interface GetLoanColumnProps {
   profile?: boolean;
   details?: boolean;
@@ -162,20 +310,21 @@ interface GetLoanColumnProps {
 
 interface LoanProps extends GetLoanColumnProps {
   loan: LoanWithDeposits;
+  leader?: boolean;
 }
 
 export const LoanPage = (
-  { loan, ...props }: LoanProps,
+  { loan, leader = false, ...props }: LoanProps,
 ) => {
   const disabled = loan.confirmed === true;
-  const loanColumns = useLoanColumns();
+  const loanColumns = leader
+    ? useLeaderLoanColumns({ details: true })
+    : useLoanColumns({ details: true });
   const balancedDepositsColumns = useBalancedDepositsColumns();
 
+  const to = leader ? "leader" : "member";
+
   const { last_date, groups, total_balance } = groupDeposits(loan);
-
-  console.log("data", loan.deposits);
-
-  console.table({ last_date, groups, total_balance });
 
   return (
     <>
@@ -187,29 +336,53 @@ export const LoanPage = (
         <Card
           actions={
             <Stack direction="row" gap={8}>
-              {loan.confirmed
+              {leader !== true
                 ? (
-                  <Button
-                    to={`/member/loans/${loan.id}/pay`}
-                    prefix={<Icons.Pass />}
-                  >
-                    Pay
-                  </Button>
+                  <>
+                    {loan.confirmed
+                      ? (
+                        <Button
+                          to={`/member/loans/${loan.id}/pay`}
+                          prefix={<Icons.Pass />}
+                        >
+                          Pay
+                        </Button>
+                      )
+                      : null}
+                    <T id="edit">
+                      <Button
+                        to={`/member/loans/${loan.id}/edit`}
+                        prefix={<Icons.Edit />}
+                        disabled={disabled}
+                      >
+                        Edit
+                      </Button>
+                    </T>
+                  </>
                 )
-                : null}
-              <T id="edit">
-                <Button
-                  to={`/member/loans/${loan.id}/edit`}
-                  prefix={<Icons.Edit />}
-                  disabled={disabled}
-                >
-                  Edit
-                </Button>
-              </T>
+                : (
+                  <>
+                    <Button
+                      to={`/leader/loans/${loan.id}/edit/approve`}
+                      prefix={<Icons.TickInline />}
+                      disabled={loan.confirmed === true}
+                    >
+                      Approve
+                    </Button>
+                    <Button
+                      to={`/leader/loans/${loan.id}/edit/reject`}
+                      prefix={<Icons.CrossInline />}
+                      disabled={loan.confirmed === false}
+                      variant="inline"
+                    >
+                      Reject
+                    </Button>
+                  </>
+                )}
 
               <T id="delete">
                 <Button
-                  to={`/member/loans/${loan.id}/delete`}
+                  to={`/${to}/loans/${loan.id}/delete`}
                   prefix={<Icons.Delete />}
                   disabled={disabled}
                   color="error"

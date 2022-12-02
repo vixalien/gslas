@@ -1,11 +1,10 @@
 import { ActionFunction, json, LoaderFunction } from "@remix-run/node";
-import { useLoaderData } from "@remix-run/react";
+import { Outlet, useLoaderData } from "@remix-run/react";
 import { parseNumber } from "written";
 import Icons from "~/components/atoms/icons";
 import Spacer from "~/components/atoms/spacer";
 import Stack from "~/components/atoms/stack";
 import Button from "~/components/molecules/button";
-import Form from "~/components/organisms/form";
 
 import {
   Contribution,
@@ -32,6 +31,7 @@ export const ViewContribution = () => {
       <Spacer />
       <ContributionPage contribution={contribution} leader={true} />
       <Spacer />
+      <Outlet />
     </>
   );
 };

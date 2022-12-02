@@ -38,7 +38,7 @@ export const getColumns = (error_message?: boolean) => {
         return (
           <Link
             className="text link-text"
-            to={`/member/${initiator.id}`}
+            to={`/leader/members/${initiator.id}`}
           >
             {initiator.names}
           </Link>

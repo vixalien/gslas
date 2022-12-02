@@ -6,9 +6,10 @@ import Card from "~/components/organisms/card";
 import { ParsedData } from "~/lib/data";
 import { Loan } from "../data";
 import { useFluent } from "~/lib/l10n";
-import { ReactNode, useState } from "react";
+import { ReactNode, useMemo, useState } from "react";
 import Description from "~/components/molecules/description";
 import Stack from "~/components/atoms/stack";
+import dayjs from "dayjs";
 
 export const EditLoan = (
   {
@@ -30,6 +31,17 @@ export const EditLoan = (
   const [amount, setAmount] = useState(data.values?.amount || 0);
   const [monthlyAmount, setMonthlyAmount] = useState(data.values?.amount || 0);
   const [monthly, setMonthly] = useState(false);
+
+  const minDate = useMemo(() => {
+    if (monthly && monthlyAmount) {
+      return dayjs()
+        .add(Math.floor((amount || 0) / (monthlyAmount || 0)), "month")
+        .toDate();
+    } else {
+      return dayjs()
+        .toDate();
+    }
+  }, [monthly, monthlyAmount]);
 
   return (
     <>
@@ -65,7 +77,7 @@ export const EditLoan = (
               label: "Repayment date",
               required: true,
               type: "date",
-              min: new Date().toISOString().split("T")[0],
+              min: minDate.toISOString().split("T")[0],
             },
             {
               component: "input",
@@ -97,6 +109,7 @@ export const EditLoan = (
                 label: "Amount you will pay each month",
                 type: "number",
                 required: true,
+                min: 1,
                 value: monthlyAmount ?? undefined,
                 onChange: (e) => setMonthlyAmount(parseFloat(e.target.value)),
               } as FormSchemaItem]
@@ -120,7 +133,7 @@ export const EditLoan = (
                   {monthly
                     ? (
                       <Description title="Months to repay">
-                        {Math.ceil((amount || 0) / (monthlyAmount || 0))
+                        {Math.ceil((amount || 0) / (monthlyAmount || 1))
                           .toLocaleString()}
                       </Description>
                     )

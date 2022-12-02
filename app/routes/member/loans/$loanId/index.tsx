@@ -3,7 +3,7 @@ import { useLoaderData } from "@remix-run/react";
 
 import { Loan, LoanPage, LoanWithDeposits } from "~/components/templates/loan";
 
-import { getAuthenticatedUser, supabase, Tables } from "~/lib/supabase";
+import { getAuthenticatedUser, supabase } from "~/lib/supabase";
 
 export const ViewLoan = () => {
   const loan = useLoaderData<LoanWithDeposits>();
@@ -18,7 +18,7 @@ export const loader: LoaderFunction = async ({ request, params }) => {
     status: 404,
   });
 
-  if (!params.loanId) {
+  if (!params.loanId || Number.isNaN(Number(params.loanId))) {
     throw notFound;
   }
 

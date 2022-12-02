@@ -1,7 +1,6 @@
-import { Form, Outlet } from "@remix-run/react";
+import { Outlet } from "@remix-run/react";
 import { prettyPrice } from "written";
 
-import BooleanIndicator from "~/components/atoms/boolean-indicator";
 import Icons from "~/components/atoms/icons";
 import Spacer from "~/components/atoms/spacer";
 import Stack from "~/components/atoms/stack";

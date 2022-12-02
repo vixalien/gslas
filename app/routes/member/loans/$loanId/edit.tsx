@@ -55,12 +55,9 @@ export const loader: LoaderFunction = async ({ request, params }) => {
   const { data, error, body } = await supabase
     .from<Loan>("loan")
     .select("*")
-    // can only edit non-confirmed loans
     .eq("deleted", false)
     .eq("id", params.loanId)
     .eq("initiator_id", user.id);
-
-  console.log("got data", data, body);
 
   if (error) throw error;
   if (data.length <= 0) throw notFound;

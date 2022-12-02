@@ -49,6 +49,10 @@ export const groupDeposits = (loan: LoanWithDeposits) => {
       .set("month", new Date().getMonth() + 1);
   }
 
+  if (last_date.isAfter(loan.deadline)) {
+    last_date = dayjs(loan.deadline);
+  }
+
   const groups: BalancedDeposits[] = [];
   let cumulative_balance = 0;
 
