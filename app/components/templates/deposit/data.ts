@@ -1,7 +1,8 @@
 import dayjs from "dayjs";
 import { z } from "zod";
 import { Tables } from "~/lib/supabase";
-import { LoanWithDeposits } from "../loan";
+import { Loan, LoanWithDeposits } from "../loan";
+import { Member } from "../member";
 
 export const depositSchema = z.object({
   amount: z.preprocess(
@@ -106,4 +107,9 @@ export const groupDeposits = (loan: LoanWithDeposits) => {
     total_balance: cumulative_balance,
     last_date,
   };
+};
+
+export type DepositWithInitiatorAndLoan = Deposit & {
+  initiator: Pick<Member, "id" | "names" | "terminated">;
+  loan: Pick<Loan, "id" | "amount" | "deleted" | "name">;
 };

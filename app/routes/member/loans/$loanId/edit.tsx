@@ -57,7 +57,8 @@ export const loader: LoaderFunction = async ({ request, params }) => {
     .select("*")
     .eq("deleted", false)
     .eq("id", params.loanId)
-    .eq("initiator_id", user.id);
+    .eq("initiator_id", user.id)
+    .not("confirmed", "is", true);
 
   if (error) throw error;
   if (data.length <= 0) throw notFound;
@@ -81,6 +82,11 @@ export const action: ActionFunction = async ({ request, params }) => {
       .eq("deleted", false)
       .eq("id", parseNumber(params.loanId))
       .eq("initiator_id", user.id);
+
+    console.log("loan", loan);
+    console.log("params.loanId", params.loanId);
+    console.log("user.id", user.id);
+    console.log("loan", loan);
 
     if (error) throw error;
     return redirect(`/member/loans/${data[0].id!}`);

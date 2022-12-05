@@ -111,6 +111,7 @@ const ContributionHistory = () => {
           <Select
             size="small"
             width={200}
+            label="Filter by member"
             placeholder="Filter by member"
             options={[
               { text: "All", value: "all" },
@@ -119,12 +120,12 @@ const ContributionHistory = () => {
                 value: e.id,
               })),
             ]}
-            multiple={true}
             onChange={(e) => setMembers(e.currentTarget.value as any)}
           />
           <Select
             size="small"
             width={200}
+            label="Filter by status"
             placeholder="Filter by status"
             options={Array.from(statusMap.keys()).map((e) => ({
               text: statusMap.get(e)!,

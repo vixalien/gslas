@@ -44,6 +44,10 @@ export default function Admin() {
             text: _("loans"),
             to: "/leader/loans",
           },
+          {
+            text: _("deposits"),
+            to: "/leader/deposits",
+          },
           // {
           //   text: _("notifications"),
           //   to: "/leader/notifications",
