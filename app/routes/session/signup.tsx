@@ -17,13 +17,15 @@ import type { Group, MemberWithGroup } from "~/components/templates/member";
 import { EditMember } from "~/components/templates/member";
 import { T, useFluent } from "~/lib/l10n";
 
-type WithGroups = { groups: Pick<Group, "id" | "name">[] };
+type WithGroups = { groups: Pick<Group, "id" | "name" | "province">[] };
 
 export default function Login() {
   const loaderData = useLoaderData<LoaderData>();
   const actionData = useParsedActionData<MemberWithGroup, WithGroups>();
 
   const { _ } = useFluent();
+
+  console.log("groups", loaderData);
 
   return (
     <div style={{ maxWidth: 600 }}>
@@ -44,7 +46,7 @@ export default function Login() {
       <Spacer />
       <EditMember
         data={actionData}
-        groups={loaderData.groups.sort((a, b) => a.name.localeCompare(b.name))}
+        groups={loaderData.groups}
         editing={false}
         password={true}
         button={_("signup-action")}
@@ -55,13 +57,13 @@ export default function Login() {
 }
 
 interface LoaderData {
-  groups: Pick<Group, "name" | "id">[];
+  groups: Pick<Group, "name" | "id" | "province">[];
 }
 
 export const loader: LoaderFunction = async () => {
   const { data, error } = await supabase
     .from("group")
-    .select("name,id")
+    .select("name,id,province")
     .eq("terminated", false);
 
   if (error) throw error;
@@ -76,7 +78,7 @@ export const action: ActionFunction = async ({ request, params }) => {
 
   const { data: groups, error: groupErrors } = await supabase
     .from("group")
-    .select("id,name")
+    .select("id,name,province")
     .eq("terminated", false);
 
   try {

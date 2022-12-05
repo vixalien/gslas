@@ -35,6 +35,7 @@ export interface BaseSchemaItem {
   required?: boolean;
   component?: string;
   disabled?: boolean;
+  noDefault?: true;
 }
 
 export type InputSchemaItem = BaseSchemaItem & InputProps & {
@@ -159,7 +160,7 @@ const RenderItem = <Data extends {}>(
       return (
         <Input
           error={error?.message}
-          defaultValue={value}
+          defaultValue={props?.noDefault ? undefined : value}
           {...getProps<InputProps>(props)}
         />
       );
@@ -167,7 +168,7 @@ const RenderItem = <Data extends {}>(
       return (
         <Textarea
           error={error?.message}
-          defaultValue={value}
+          defaultValue={props?.noDefault ? undefined : value}
           {...getProps<TextareaProps>(props)}
         />
       );
@@ -188,7 +189,7 @@ const RenderItem = <Data extends {}>(
     case "select":
       return (
         <Select
-          defaultValue={value}
+          defaultValue={props?.noDefault ? undefined : value}
           error={error?.message}
           {...getProps(props)}
         />

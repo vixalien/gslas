@@ -48,7 +48,7 @@ export default function Login() {
 }
 
 interface LoaderData {
-  groups: Pick<Group, "name" | "id">[];
+  groups: Pick<Group, "name" | "id" | "province">[];
 }
 
 export const loader: LoaderFunction = async ({ params }) => {
@@ -60,9 +60,11 @@ export const loader: LoaderFunction = async ({ params }) => {
 
   const { data: groups, error } = await supabase
     .from<Group>("group")
-    .select("id,name")
+    .select("id,name,province")
     .eq("id", id)
     .eq("terminated", false);
+
+  if (error) throw error;
 
   return {
     groups,
@@ -84,7 +86,7 @@ export const action: ActionFunction = async ({ request, params }) => {
 
   const { data: groups, error } = await supabase
     .from<Group>("group")
-    .select("id,name")
+    .select("id,name,province")
     .eq("id", id)
     .eq("terminated", false);
 

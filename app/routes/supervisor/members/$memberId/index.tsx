@@ -9,7 +9,7 @@ import { supabase } from "~/lib/supabase";
 const MemberView = () => {
   const data = useLoaderData<LoaderData>();
 
-  return <MemberPage member={data.member} profile={true} />;
+  return <MemberPage member={data.member} />;
 };
 
 export default MemberView;

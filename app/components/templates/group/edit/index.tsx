@@ -78,33 +78,42 @@ export const EditGroup = (
   }, []);
 
   const update: (
-    prop: "country" | "province" | "district" | "sector" | "cell",
-  ) => ChangeEventHandler<HTMLSelectElement | HTMLInputElement> =
-    (prop: "country" | "province" | "district" | "sector" | "cell") => (e) => {
-      const value = e.currentTarget.value ?? undefined;
-      const newValues = {
-        ...values,
-        [prop]: value,
-      };
-      const options = getAllData(newValues);
-      flushSync(() => {
-        setValues(newValues);
-        setOptions(options);
-      });
+    prop: "country" | "province" | "district" | "sector" | "cell" | "village",
+  ) => ChangeEventHandler<HTMLSelectElement | HTMLInputElement> = (
+    prop: "country" | "province" | "district" | "sector" | "cell" | "village",
+  ) =>
+  (e) => {
+    const value = e.currentTarget.value ?? undefined;
+    const newValues = {
+      ...values,
+      [prop]: value,
     };
+    const options = getAllData(newValues);
+    flushSync(() => {
+      setValues(newValues);
+      setOptions(options);
+    });
+  };
 
   const Option = (
     key: "province" | "district" | "sector" | "cell" | "village",
   ): FormSchemaItem => {
-    if (options[key + "s" as keyof typeof options]) {
+    const ownOptions = options[key + "s" as keyof typeof options];
+
+    if (ownOptions) {
+      const options = getOptions(ownOptions);
+
       return {
         component: "select",
         name: key,
         label: capitalize(key),
         required: true,
-        options: getOptions(options[key + "s" as keyof typeof options]),
-        onChange: key !== "village" ? update(key) : undefined,
-        defaultValue: data?.values[key] || "",
+        options,
+        onChange: update(key),
+        value: (values[key] && ownOptions.includes(values[key]!))
+          ? values[key]
+          : "",
+        noDefault: true,
       };
     } else {
       return {

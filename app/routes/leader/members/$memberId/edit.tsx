@@ -21,7 +21,7 @@ import {
   Warnings,
 } from "~/components/templates/member";
 
-type WithGroups = { groups: Pick<Group, "id" | "name">[] };
+type WithGroups = { groups: Pick<Group, "id" | "name" | "province">[] };
 
 const MemberView = () => {
   const loaderData = useParsedLoaderData<MemberWithGroup, WithGroups>();
@@ -73,7 +73,7 @@ export const loader: LoaderFunction = async ({ params }) => {
     .eq("id", id);
   const { data: groups, error: groupErrors } = await supabase
     .from("group")
-    .select("id,name");
+    .select("id,name,province");
 
   if (error || groupErrors) throw error || groupErrors;
   const member = data[0];
@@ -109,7 +109,7 @@ export const action: ActionFunction = async ({ request, params }) => {
 
   const { data: groups, error: groupErrors } = await supabase
     .from("group")
-    .select("id,name");
+    .select("id,name,province");
 
   try {
     const member = memberSchema.parse(values);

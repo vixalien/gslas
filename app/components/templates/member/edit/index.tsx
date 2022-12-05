@@ -23,7 +23,7 @@ export const EditMember = (
     data?: ParsedData<MemberWithGroup>;
     button?: string;
     submitting?: string;
-    groups?: Pick<Group, "id" | "name">[];
+    groups?: Pick<Group, "id" | "name" | "province">[];
     editing?: boolean;
     profile?: boolean;
     password?: boolean;
@@ -42,6 +42,36 @@ export const EditMember = (
   };
 
   const { _ } = useFluent();
+
+  // groups must be grouped into relevant provinces
+  // groups must be sorted alphabetically
+
+  const grouped = groups?.reduce((acc, group) => {
+    if (acc[group.province]) {
+      acc[group.province].push(group);
+    } else {
+      acc[group.province] = [group];
+    }
+    return acc;
+  }, {} as { [key: string]: Pick<Group, "id" | "name">[] });
+
+  const provinces = groups?.reduce((acc, group) => {
+    if (group.province) {
+      if (acc[group.province]) {
+        acc[group.province].push(group);
+      } else {
+        acc[group.province] = [group];
+      }
+    }
+    return acc;
+  }, {} as { [key: string]: Pick<Group, "id" | "name">[] });
+
+  // sort
+  for (const province in provinces) {
+    provinces[province].sort((a, b) => {
+      return a.name.localeCompare(b.name);
+    });
+  }
 
   return (
     <>
@@ -174,9 +204,21 @@ export const EditMember = (
                 component: "select",
                 name: "group_id",
                 label: _("group"),
-                options: groups?.map((group) => {
-                  return { text: group.name, value: group.id.toString() };
-                }) ?? [],
+                groups: Object.entries(provinces || {}).map(
+                  ([province, groups]) => {
+                    return {
+                      title: province,
+                      options: groups.map((group) => {
+                        return {
+                          text: group.name,
+                          value: group.id.toString(),
+                        };
+                      }),
+                    };
+                  },
+                ).sort((a, b) => {
+                  return a.title.localeCompare(b.title);
+                }),
                 required: true,
                 defaultValue: data?.values.group_id?.toString(),
               },

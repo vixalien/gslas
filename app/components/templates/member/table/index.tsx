@@ -19,14 +19,16 @@ import { OrBlankComponent } from "~/lib/util/string";
 import type { MemberWithGroup, MemberWithOptGroup } from "../data";
 
 export interface MemberTableProps {
-  children: any;
-}
-
-export const MemberTable = ({ members, showGroup = true, leader = false }: {
   members: MemberWithGroup[];
   showGroup?: boolean;
   leader?: boolean;
-}) => {
+  supervisor?: boolean;
+}
+
+export const MemberTable = (
+  { members, showGroup = true, leader = false, supervisor = false }:
+    MemberTableProps,
+) => {
   const [search, setSearch] = useState("");
   const [activated, setActivated] = useState<"all" | true | false>("all");
 
@@ -42,7 +44,7 @@ export const MemberTable = ({ members, showGroup = true, leader = false }: {
     return members.filter((member) => member.active === activated);
   }, [activated]);
 
-  const memberColumns = useMemberColumns(showGroup, leader);
+  const memberColumns = useMemberColumns(showGroup, leader, supervisor);
 
   return (
     <>
@@ -53,30 +55,6 @@ export const MemberTable = ({ members, showGroup = true, leader = false }: {
         rows={rows}
         filters={[searchFilter, activatedFilter]}
         defaultRows={5}
-        rowActions={(member) => {
-          return (
-            <Menu.Menu>
-              <Menu.Item
-                to={`/supervisor/members/${member.id}`}
-                prefix={<Icons.Show />}
-              >
-                View
-              </Menu.Item>
-              <Menu.Item
-                to={`/supervisor/members/${member.id}/edit`}
-                prefix={<Icons.Edit />}
-              >
-                Edit
-              </Menu.Item>
-              <Menu.Item
-                to={`/supervisor/members/${member.id}/delete`}
-                prefix={<Icons.Delete />}
-              >
-                Delete
-              </Menu.Item>
-            </Menu.Menu>
-          );
-        }}
         empty={search ? "Your search didn't match any members" : "No members"}
       >
         <Stack row align="start" justify="flex-start" gap={12} wrap>
@@ -133,6 +111,7 @@ interface GetMemberColumnsProps {
 export const useMemberColumns = (
   data?: boolean | GetMemberColumnsProps,
   leader = false,
+  supervisor = false,
 ) => {
   const props: GetMemberColumnsProps = {};
   if (typeof data === "boolean") props.showGroup = data;
@@ -195,15 +174,11 @@ export const useMemberColumns = (
         },
       }]
       : []),
-    ...(leader
-      ? [
-        {
-          header: "Group Leader",
-          accessor: "leader",
-          format: BooleanIndicator(),
-        },
-      ]
-      : []),
+    {
+      header: "Group Leader",
+      accessor: "leader",
+      format: BooleanIndicator(),
+    },
     {
       header: _("registered-at"),
       accessor: "created_at",

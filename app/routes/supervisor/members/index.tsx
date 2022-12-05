@@ -40,7 +40,7 @@ const Members = () => {
         </h1>
       </Stack>
       <Spacer />
-      <MemberTable members={data.members} />
+      <MemberTable members={data.members} supervisor={true} />
       <Spacer />
       <details>
         <summary>
@@ -80,7 +80,7 @@ export const loader: LoaderFunction = async ({ request }) => {
 
   const { data, error } = await supabase
     .from("member")
-    .select("id,names,phone,email,idcard,gender,active,group!group_id(name,id)")
+    .select("id,names,phone,email,idcard,gender,active,leader,group!group_id(name,id)")
     .eq("terminated", terminated);
 
   if (error) throw error;
