@@ -292,6 +292,53 @@ export interface Database {
           leader?: boolean
         }
       }
+      supervisor: {
+        Row: {
+          id: string
+          names: string
+          email: string | null
+          phone: string
+          gender: string
+          idcard: number
+          active: boolean
+          activated_at: string | null
+          activated_by_id: string | null
+          terminated: boolean
+          terminated_at: string | null
+          terminated_by_id: string | null
+          created_at: string | null
+        }
+        Insert: {
+          id?: string
+          names: string
+          email?: string | null
+          phone: string
+          gender: string
+          idcard: number
+          active?: boolean
+          activated_at?: string | null
+          activated_by_id?: string | null
+          terminated?: boolean
+          terminated_at?: string | null
+          terminated_by_id?: string | null
+          created_at?: string | null
+        }
+        Update: {
+          id?: string
+          names?: string
+          email?: string | null
+          phone?: string
+          gender?: string
+          idcard?: number
+          active?: boolean
+          activated_at?: string | null
+          activated_by_id?: string | null
+          terminated?: boolean
+          terminated_at?: string | null
+          terminated_by_id?: string | null
+          created_at?: string | null
+        }
+      }
     }
     Views: {
       [_ in never]: never

@@ -90,8 +90,6 @@ export const action: ActionFunction = async ({ request, params }) => {
     .eq("id", id)
     .eq("terminated", false);
 
-  console.log("groups", groups);
-
   if (error) throw error;
 
   try {

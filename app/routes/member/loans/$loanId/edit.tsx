@@ -83,11 +83,6 @@ export const action: ActionFunction = async ({ request, params }) => {
       .eq("id", parseNumber(params.loanId))
       .eq("initiator_id", user.id);
 
-    console.log("loan", loan);
-    console.log("params.loanId", params.loanId);
-    console.log("user.id", user.id);
-    console.log("loan", loan);
-
     if (error) throw error;
     return redirect(`/member/loans/${data[0].id!}`);
   } catch (errors) {

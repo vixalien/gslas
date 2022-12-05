@@ -168,11 +168,11 @@ export const loader: LoaderFunction = async ({ request }) => {
     }`,
   ).toISOString();
 
-  console.log("gte", gte, "lte", lte);
-
   const { data, error } = await supabase
     .from<LoanWithInitiatorAndDeposits>("loan")
-    .select("*,initiator:initiator_id(id,names,terminated),deposits:deposit (id,amount,created_at)")
+    .select(
+      "*,initiator:initiator_id(id,names,terminated),deposits:deposit (id,amount,created_at)",
+    )
     .eq("group_id", user.group_id)
     .eq("deleted", false)
     .gte("created_at", gte)

@@ -25,8 +25,6 @@ export default function Login() {
 
   const { _ } = useFluent();
 
-  console.log("groups", loaderData);
-
   return (
     <div style={{ maxWidth: 600 }}>
       <T id="signup">

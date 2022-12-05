@@ -160,8 +160,6 @@ export const loader: LoaderFunction = async ({ request }) => {
     }`,
   ).toISOString();
 
-  console.log("gte", gte, "lte", lte);
-
   const { data, error } = await supabase
     .from<IContribution>("contribution")
     .select("*,initiator:initiator_id(id,names,terminated)")

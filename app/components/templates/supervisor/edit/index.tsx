@@ -1,0 +1,213 @@
+import { ReactNode } from "react";
+import Icons from "~/components/atoms/icons";
+import Spacer from "~/components/atoms/spacer";
+import Note from "~/components/molecules/note";
+import Card from "~/components/organisms/card";
+import type { FormSchemaItem } from "~/components/organisms/form";
+import Form from "~/components/organisms/form";
+import type { ParsedData } from "~/lib/data";
+import { useFluent } from "~/lib/l10n";
+import type { Supervisor } from "../data";
+
+export const EditSupervisor = (
+  {
+    data,
+    button,
+    submitting,
+    editing = false,
+    profile = false,
+    password = false,
+    leader = false,
+  }: {
+    data?: ParsedData<Supervisor>;
+    button?: string;
+    submitting?: string;
+    editing?: boolean;
+    profile?: boolean;
+    password?: boolean;
+    leader?: boolean;
+  },
+) => {
+  const ifCondition = (
+    condition: boolean,
+    data: FormSchemaItem[],
+  ): FormSchemaItem[] => {
+    if (condition) {
+      return data;
+    } else {
+      return [];
+    }
+  };
+
+  const { _ } = useFluent();
+
+  return (
+    <>
+      {data?.hasErrors
+        ? (
+          <>
+            {console.log("invalid data", data.errors)}
+            <Note type="error">
+              {data.errorType === "validation"
+                ? "The data you provided is invalid. Please double check and try again."
+                : `An unexpected error occured: ${
+                  (data.errors as any)?.message?.toString()
+                } (Code: ${(data.errors as any)?.code})`}
+            </Note>
+            <Spacer block={0.5} />
+          </>
+        )
+        : null}
+      <Card>
+        <Form
+          data={data}
+          method="post"
+          schema={[
+            {
+              component: "input",
+              name: "names",
+              label: _("names"),
+              required: true,
+              minLength: 4,
+              maxLength: 100,
+            },
+            ...ifCondition(password === true, [{
+              component: "schema",
+              name: "password_group",
+              direction: {
+                sm: "column",
+                md: "row",
+                lg: "row",
+              },
+              schema: [{
+                component: "input",
+                type: "password",
+                name: "password",
+                label: _("enter-new-password"),
+                autoComplete: "new-password",
+                required: true,
+                minLength: 8,
+                maxLength: 100,
+              }, {
+                component: "input",
+                type: "password",
+                name: "password_confirmation",
+                label: _("confirm-password"),
+                autoComplete: "new-password",
+                required: true,
+                minLength: 8,
+                maxLength: 100,
+              }],
+            }]),
+            {
+              component: "spacer",
+              name: "contacts-spacer",
+              block: 0.5,
+            },
+            {
+              component: "schema",
+              name: "contacts",
+              direction: {
+                sm: "column",
+                md: "row",
+                lg: "row",
+              },
+              schema: [
+                {
+                  component: "input",
+                  name: "email",
+                  label: _("email"),
+                  type: "email",
+                },
+                {
+                  component: "input",
+                  name: "phone",
+                  label: _("phone"),
+                  required: true,
+                  type: "tel",
+                  min: 10,
+                },
+              ],
+            },
+            {
+              component: "schema",
+              name: "details",
+              direction: {
+                sm: "column",
+                md: "row",
+                lg: "row",
+              },
+              schema: [
+                {
+                  component: "input",
+                  name: "idcard",
+                  label: _("idcard"),
+                  required: true,
+                  type: "number",
+                  maxLength: 16,
+                  minLength: 16,
+                },
+                {
+                  component: "switch",
+                  name: "gender",
+                  label: _("gender"),
+                  required: true,
+                  type: "tel",
+                  min: 10,
+                  items: [
+                    { name: _("male"), value: "male" },
+                    { name: _("female"), value: "female" },
+                    { name: _("other"), value: "other" },
+                  ],
+                },
+              ],
+            },
+
+            ...ifCondition(editing === true && profile === false, [
+              {
+                component: "toggle",
+                label: "Active",
+                name: "active",
+              },
+            ]),
+
+            ...ifCondition(leader === true, [
+              {
+                component: "toggle",
+                label: "Group Leader",
+                name: "leader",
+              },
+            ]),
+            {
+              component: "spacer",
+              name: "button-spacer",
+              block: 0.5,
+            },
+            {
+              component: "button",
+              type: "submit",
+              name: "submit",
+              children: button || _("create-supervisor") as ReactNode,
+              submitting: submitting || _("submitting-supervisor"),
+              to: undefined,
+            },
+            ...ifCondition(profile === true, [
+              {
+                component: "button",
+                type: "button",
+                name: "change-password",
+                children: _("change-password"),
+                to: "/supervisor/account/change-password",
+                variant: "inline",
+              },
+            ]),
+          ]}
+        >
+          <Spacer block={0.5} />
+        </Form>
+      </Card>
+    </>
+  );
+};
+
+export * from "./change-password";

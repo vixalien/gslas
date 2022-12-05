@@ -100,15 +100,6 @@ const Admin = () => {
       <Description title="Contributions">
         <p>Information about contributions</p>
         <Spacer block={0.25} />
-        <Stack gap={8} row wrap>
-          <Button
-            to="/supervisor/contributions"
-            prefix={<Icons.Matrix />}
-            size="small"
-          >
-            Contributions dashboard
-          </Button>
-        </Stack>
       </Description>
       <StatusCards
         keyProp="subtitle"
@@ -117,25 +108,12 @@ const Admin = () => {
             title: prettyNumber(count.contributionsThisMonth),
             subtitle: "Contributions this month",
           },
-          {
-            title: "2,234,234 RWF",
-            subtitle: "Contributed money this month",
-          },
         ]}
       />
       <Spacer />
       <Description title="Loans">
         <p>Information about loans</p>
         <Spacer block={0.25} />
-        <Stack gap={8} row wrap>
-          <Button
-            to="/supervisor/loans"
-            prefix={<Icons.Matrix />}
-            size="small"
-          >
-            Loan dashboard
-          </Button>
-        </Stack>
       </Description>
       <StatusCards
         keyProp="subtitle"
@@ -143,10 +121,6 @@ const Admin = () => {
           {
             title: prettyNumber(count.loansThisMonth),
             subtitle: "Loans this month",
-          },
-          {
-            title: "693,485 RWF",
-            subtitle: "Lent money this month",
           },
         ]}
       />

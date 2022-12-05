@@ -1,12 +1,11 @@
-import { ActionFunction, LoaderFunction, redirect } from "@remix-run/node";
+import { ActionFunction, LoaderFunction } from "@remix-run/node";
 import { Outlet } from "@remix-run/react";
-import Badge from "~/components/atoms/badge";
 import { Sidebar } from "~/components/organisms/navbar";
 import LanguageSwitcher from "~/components/templates/nav/language-switcher";
 
 import { name } from "~/constants/app.json";
 import { useFluent } from "~/lib/l10n";
-import { getAuthenticatedUser } from "~/lib/supabase";
+import { getAuthenticatedSupervisor } from "~/lib/supabase/supervisorAuth";
 
 export default function Admin() {
   const { _ } = useFluent();
@@ -30,17 +29,9 @@ export default function Admin() {
             to: "/supervisor/members",
           },
           {
-            text: _("loans"),
-            to: "/supervisor/loans",
-          },
-          {
-            text: _("contributions"),
-            to: "/supervisor/contributions",
-          },
-          {
             text: "Account",
             to: "/supervisor/account",
-          }
+          },
         ]}
         content={<Outlet />}
         extra={<LanguageSwitcher />}
@@ -51,7 +42,7 @@ export default function Admin() {
 
 const logCheck = async ({ request }: { request: Request }) => {
   // TODO: Check if user is admin
-  await getAuthenticatedUser(request);
+  await getAuthenticatedSupervisor(request);
 
   return null;
 };

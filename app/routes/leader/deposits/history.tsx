@@ -24,9 +24,8 @@ const statusMap = new Map([
 const DepositHistory = () => {
   const columns = useDepositColumns();
 
-  const deposits =
-    (useLoaderData<DepositWithInitiatorAndLoan[] | null>() ??
-      []) as DepositWithInitiatorAndLoan[];
+  const deposits = (useLoaderData<DepositWithInitiatorAndLoan[] | null>() ??
+    []) as DepositWithInitiatorAndLoan[];
   const [searchparams] = useSearchParams([
     ["year", new Date().getFullYear().toString()],
     ["month", (new Date().getMonth() + 1).toString()],
@@ -165,8 +164,6 @@ export const loader: LoaderFunction = async ({ request }) => {
       ).getDate()
     }`,
   ).toISOString();
-
-  console.log("gte", gte, "lte", lte);
 
   const { data, error } = await supabase
     .from<DepositWithInitiatorAndLoan>("deposit")

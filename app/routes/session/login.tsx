@@ -126,14 +126,6 @@ export default function Login() {
           },
         ]}
       >
-        <Spacer block={.5} />
-        <div>
-          <T id="forgot-password">
-            <Button color="secondary" to="/session/forgot" flex>
-              Forgot password
-            </Button>
-          </T>
-        </div>
         <Spacer block={2} />
         <div>
           <T id="no-account-yet">
@@ -166,7 +158,8 @@ export const action: ActionFunction = async ({ request }) => {
 
     const { data, error } = await supabase
       .from<Tables["member"]["Row"]>("member")
-      .select("terminated");
+      .select("terminated")
+      .eq("email", login.username);
 
     if (error) throw error;
 
