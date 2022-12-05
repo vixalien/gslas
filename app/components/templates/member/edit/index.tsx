@@ -119,7 +119,6 @@ export const EditMember = (
                   component: "input",
                   name: "email",
                   label: _("email"),
-                  required: true,
                   type: "email",
                 },
                 {

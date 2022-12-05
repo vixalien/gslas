@@ -75,6 +75,16 @@ export const GroupPage = ({ group }: { group: GroupWithMembers }) => {
         ? (
           <>
             <h3>Members</h3>
+            <Stack>
+              <Button
+                size="small"
+                to={`/supervisor/groups/${group.id}/new`}
+                prefix={<Icons.PlusInline />}
+              >
+                New Member
+              </Button>
+            </Stack>
+            <Spacer block={0.5} />
             <MemberTable
               members={members}
               showGroup={false}
@@ -83,8 +93,7 @@ export const GroupPage = ({ group }: { group: GroupWithMembers }) => {
           </>
         )
         : null}
-      <Stack row gap={12}>
-      </Stack>
+      <Spacer block={10} />
     </div>
   );
 };

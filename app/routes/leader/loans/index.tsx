@@ -173,10 +173,6 @@ const Loans = () => {
             title: prettyNumber(this_month),
             subtitle: "Loans this month",
           },
-          {
-            title: prettyNumber(this_month),
-            subtitle: "Loans this month",
-          },
         ]}
       />
       <Spacer />

@@ -39,7 +39,7 @@ export default function Login() {
 const groupSchema = z.object({
   name: z.string().min(4).max(100),
   phone: z.string().min(9),
-  email: z.string().min(1).email(),
+  email: z.preprocess((e) => e || undefined, z.string().email().optional()),
   country: z.string().trim().min(1).transform(capitalize),
   province: z.string().trim().min(1).transform(capitalize),
   district: z.string().trim().min(1).transform(capitalize),

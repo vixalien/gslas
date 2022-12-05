@@ -70,11 +70,12 @@ const Decorator = ({ children }: { children: any }) => {
     ) as typeof RemixComponents;
 
     setResult(
-      <MemoryRouter>
-        <RemixEntryContext.Provider value={context}>
+      <RemixEntryContext.Provider value={context}>
+        <MemoryRouter>
+          hello
           <RemixRoute id="idk" />
-        </RemixEntryContext.Provider>,
-      </MemoryRouter>,
+        </MemoryRouter>,
+      </RemixEntryContext.Provider>,
     );
   };
 

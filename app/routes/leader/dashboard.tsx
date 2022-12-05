@@ -95,10 +95,6 @@ const Admin = () => {
             title: prettyNumber(contributions.this_month),
             subtitle: "Contributions this month",
           },
-          {
-            title: "2,234,234 RWF",
-            subtitle: "Contributed money this month",
-          },
         ]}
       />
       <Spacer />
@@ -129,10 +125,6 @@ const Admin = () => {
           {
             title: prettyNumber(loans.this_month),
             subtitle: "Loans this month",
-          },
-          {
-            title: "693,485 RWF",
-            subtitle: "Lent money this month",
           },
         ]}
       />

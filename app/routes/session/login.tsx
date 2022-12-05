@@ -16,7 +16,7 @@ import {
   useParsedActionData,
 } from "~/lib/data";
 import { T, useFluent } from "~/lib/l10n";
-import { _getNextURL, AuthMember } from "~/lib/supabase";
+import { _getNextURL, AuthMember, supabase, Tables } from "~/lib/supabase";
 import { isAuthenticated, logIn, serialize } from "~/lib/supabase";
 
 interface ILogin {
@@ -33,7 +33,7 @@ const useNext = () => {
   } else {
     return null;
   }
-}
+};
 
 export default function Login() {
   const { user } = useLoaderData<{ user: AuthMember }>();
@@ -82,7 +82,9 @@ export default function Login() {
                   User <b>{user.names}</b> is already logged in.{" "}
                 </>
               </T>
-              <Link to={next ? next : "/"} className="link-text text">Go to {next ? "page" : "dashboard"}</Link>
+              <Link to={next ? next : "/"} className="link-text text">
+                Go to {next ? "page" : "dashboard"}
+              </Link>
             </Note>
             <Spacer />
           </>
@@ -161,6 +163,18 @@ export const action: ActionFunction = async ({ request }) => {
       login.username,
       login.password,
     );
+
+    const { data, error } = await supabase
+      .from<Tables["member"]["Row"]>("member")
+      .select("terminated");
+
+    if (error) throw error;
+
+    const terminated = data?.find((m) => m.terminated);
+
+    if (terminated) {
+      throw new Error("Your account has been deleted.");
+    }
 
     const next = _getNextURL(request);
 

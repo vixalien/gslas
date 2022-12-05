@@ -6,13 +6,13 @@ import Spacer from "~/components/atoms/spacer";
 import { Type } from "~/components/atoms/variables";
 import ErrorComponent from "../error";
 
-interface ListOption {
+export interface ListOption {
   value?: string;
   text: any;
   disabled?: boolean;
 }
 
-interface GroupOption {
+export interface GroupOption {
   title?: any;
   options: ListOption[];
 }

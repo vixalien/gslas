@@ -44,7 +44,7 @@ export default function Login() {
       <Spacer />
       <EditMember
         data={actionData}
-        groups={loaderData.groups}
+        groups={loaderData.groups.sort((a, b) => a.name.localeCompare(b.name))}
         editing={false}
         password={true}
         button={_("signup-action")}

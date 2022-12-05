@@ -9,9 +9,12 @@ import Text from "~/components/atoms/text";
 import Button from "~/components/molecules/button";
 import Description from "~/components/molecules/description";
 import { StatusCards } from "~/components/organisms/card";
+
 import { T, useFluent } from "~/lib/l10n";
+import { count } from "~/lib/db";
 
 import { supabase } from "~/lib/supabase";
+import dayjs from "dayjs";
 
 const WithWarning = (
   { text, showIcon = true }: { text: string; showIcon?: boolean },
@@ -58,11 +61,11 @@ const Admin = () => {
       <StatusCards
         cards={[
           {
-            title: "34",
+            title: prettyNumber(count.groups),
             subtitle: "All Groups",
           },
           {
-            title: parseInt((798 / 34).toString()),
+            title: prettyNumber(count.members / count.groups, undefined, 0),
             subtitle: "Average members per group",
           },
         ]}
@@ -84,11 +87,11 @@ const Admin = () => {
       <StatusCards
         cards={[
           {
-            title: "798",
+            title: prettyNumber(count.members),
             subtitle: "Total Members",
           },
           {
-            title: "612",
+            title: prettyNumber(count.activeMembers),
             subtitle: "Active Members",
           },
         ]}
@@ -111,7 +114,7 @@ const Admin = () => {
         keyProp="subtitle"
         cards={[
           {
-            title: "15",
+            title: prettyNumber(count.contributionsThisMonth),
             subtitle: "Contributions this month",
           },
           {
@@ -138,16 +141,8 @@ const Admin = () => {
         keyProp="subtitle"
         cards={[
           {
-            title: "96",
-            subtitle: "Total loans applied",
-          },
-          {
-            title: "74",
-            subtitle: "Loans granted",
-          },
-          {
-            title: prettyPercent(74, 96),
-            subtitle: "Loan approval ratio",
+            title: prettyNumber(count.loansThisMonth),
+            subtitle: "Loans this month",
           },
           {
             title: "693,485 RWF",
@@ -161,14 +156,6 @@ const Admin = () => {
 
 export default Admin;
 
-const count = async (table: string) => {
-  const { data, error } = await supabase
-    .from(table)
-    .select("*", { count: "estimated" });
-  if (error) throw error;
-  return data.length;
-};
-
 // const select = async (table: string, statement: string) => {
 //   const { data, error } = await supabase
 //     .from(table)
@@ -181,6 +168,9 @@ interface LoaderData {
   count: {
     groups: number;
     members: number;
+    activeMembers: number;
+    contributionsThisMonth: number;
+    loansThisMonth: number;
   };
 }
 
@@ -189,6 +179,22 @@ export const loader: LoaderFunction = async () => {
     count: {
       groups: await count("group"),
       members: await count("member"),
+      activeMembers: await count(
+        "member",
+        (member) => member.eq("active", true),
+      ),
+      contributionsThisMonth: await count(
+        "contribution",
+        (contribution) =>
+          contribution
+            .gt("created_at", dayjs().set("date", 1).toISOString()),
+      ),
+      loansThisMonth: await count(
+        "loan",
+        (loan) =>
+          loan
+            .gt("created_at", dayjs().set("date", 1).toISOString()),
+      ),
     },
   } as LoaderData;
 };

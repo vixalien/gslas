@@ -12,7 +12,7 @@ import {
   ContributionDashCards,
   GroupedContribution,
 } from "~/components/templates/contribution";
-import { GroupedLoan, Loan, LoanDashCards } from "~/components/templates/loan";
+import { GroupedLoan, Loan, LoanDashCards, LoanWithDeposits } from "~/components/templates/loan";
 import { T, useFluent } from "~/lib/l10n";
 import { getAuthenticatedUser, supabase } from "~/lib/supabase";
 
@@ -128,7 +128,7 @@ export const loader: LoaderFunction = async ({ request }) => {
 
   const { data: loan_data, error: loan_error } = await supabase
     .from<Loan>("loan")
-    .select("*")
+    .select("*,deposits:deposit (id,amount,created_at)")
     .eq("deleted", false)
     .eq("initiator_id", user.id)
     .or("reviewed.eq.false,confirmed.eq.false");
@@ -160,6 +160,9 @@ export const loader: LoaderFunction = async ({ request }) => {
         c.confirmed === false && c.reviewed === true
       ),
       grouped_loans,
+      outstanding: loan_data?.filter((c) =>
+        c.reviewed === true && c.confirmed === true
+      ),
     },
   };
 };
@@ -171,8 +174,9 @@ interface LoaderData {
     grouped_contributions: GroupedContribution[];
   };
   loans: {
-    pending: Loan[];
-    declined: Loan[];
+    pending: LoanWithDeposits[];
+    declined: LoanWithDeposits[];
+    outstanding: LoanWithDeposits[];
     grouped_loans: GroupedLoan[];
   };
 }

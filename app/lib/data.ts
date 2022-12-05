@@ -20,7 +20,11 @@ export const normalizeErrors = <T extends string = string>(errors: unknown) => {
   } else {
     return {
       type: "unknown",
-      errors,
+      name: (errors as any)?.message ?? "Unknown Error",
+      errors: {
+        message: (errors as any)?.message ?? "Unknown Error",
+        errors,
+      },
     };
   }
 };

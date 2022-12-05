@@ -168,10 +168,6 @@ const Contributions = () => {
             title: prettyNumber(this_month),
             subtitle: "Contributions this month",
           },
-          {
-            title: prettyNumber(this_month),
-            subtitle: "Contributions this month",
-          },
         ]}
       />
       <Spacer />

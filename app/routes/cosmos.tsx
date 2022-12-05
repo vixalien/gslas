@@ -33,6 +33,14 @@ function Cosmos() {
   const loadRenderer = useCallback(async () => {
     /// @ts-ignore - works
     const { mountDomRenderer } = (await import("react-cosmos/dom")).default;
+    console.log("options", {
+      decorators,
+      fixtures,
+      rendererConfig: {
+        ...rendererConfig,
+        containerQuerySelector: "body",
+      },
+    });
     mountDomRenderer({
       decorators,
       fixtures,

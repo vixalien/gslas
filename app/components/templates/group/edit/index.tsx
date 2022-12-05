@@ -1,4 +1,4 @@
-import type { ChangeEvent } from "react";
+import type { ChangeEvent, ChangeEventHandler } from "react";
 import { useEffect, useState } from "react";
 import { flushSync } from "react-dom";
 import { capitalize } from "written";
@@ -22,12 +22,19 @@ import type { Group } from "../data";
 
 const getOptions = (data?: string[]): ListOption[] | undefined => {
   if (!data) return undefined;
-  return data.map((item) => {
-    return {
-      text: capitalize(item),
-      value: item,
-    };
-  });
+  return [
+    {
+      text: "Select...",
+      value: "",
+      disabled: true,
+    },
+    ...data.map((item) => {
+      return {
+        text: capitalize(item),
+        value: item,
+      };
+    }),
+  ];
 };
 
 const getAllData = (
@@ -60,24 +67,21 @@ export const EditGroup = (
       editing?: boolean;
     },
 ) => {
-  const [values, setValues] = useState(data.values);
+  const [values, setValues] = useState({ country: "Rwanda", ...data.values });
   const [options, setOptions] = useState<ReturnType<typeof getAllData>>(
-    {} as any,
+    getAllData({ country: "Rwanda" }),
   );
 
   // only run this when JavaScript is enabled
   useEffect(() => {
-    setOptions(getAllData(data.values));
+    setOptions(getAllData({ country: "Rwanda", ...data.values }));
   }, []);
 
-  const update =
-    (prop: "country" | "province" | "district" | "sector" | "cell") =>
-    (e: ChangeEvent<HTMLInputElement> | string | undefined) => {
-      const value = typeof e === "string"
-        ? e
-        : typeof e === "object"
-        ? e.currentTarget.value
-        : undefined;
+  const update: (
+    prop: "country" | "province" | "district" | "sector" | "cell",
+  ) => ChangeEventHandler<HTMLSelectElement | HTMLInputElement> =
+    (prop: "country" | "province" | "district" | "sector" | "cell") => (e) => {
+      const value = e.currentTarget.value ?? undefined;
       const newValues = {
         ...values,
         [prop]: value,
@@ -100,6 +104,7 @@ export const EditGroup = (
         required: true,
         options: getOptions(options[key + "s" as keyof typeof options]),
         onChange: key !== "village" ? update(key) : undefined,
+        defaultValue: data?.values[key] || "",
       };
     } else {
       return {
@@ -144,7 +149,6 @@ export const EditGroup = (
             component: "input",
             name: "email",
             label: "E-mail",
-            required: true,
             type: "email",
           },
           {
@@ -175,7 +179,7 @@ export const EditGroup = (
                 label: "Country",
                 required: true,
                 datalist: ["Rwanda"],
-
+                defaultValue: "Rwanda",
                 onChange: update("country"),
               },
 

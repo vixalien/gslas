@@ -23,7 +23,9 @@ export const loader: LoaderFunction = async ({ params }) => {
   const { data, error } = await supabase
     .from("group")
     .select(groupFields.join(",") + `,members:member!group_id(*)`)
-    .eq("id", id);
+    .eq("id", id)
+    .eq("terminated", false)
+    .eq("member.terminated", false);
 
   if (error) throw error;
   const group = data[0];

@@ -37,6 +37,10 @@ export default function Admin() {
             text: _("contributions"),
             to: "/supervisor/contributions",
           },
+          {
+            text: "Account",
+            to: "/supervisor/account",
+          }
         ]}
         content={<Outlet />}
         extra={<LanguageSwitcher />}

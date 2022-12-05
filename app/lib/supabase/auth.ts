@@ -8,7 +8,7 @@ import { supabaseToken } from "./cookie";
 const memberSchema = z.object({
   names: z.string().min(4).max(100),
   phone: z.string().min(9),
-  email: z.string().min(1).email(),
+  email: z.preprocess((e) => e || undefined, z.string().email().optional()),
   gender: z.enum(["male", "female", "other"], {
     errorMap: () => {
       return { message: "is not in the list of valid options" };
@@ -112,9 +112,10 @@ export const getUser = async (
   }`;
 
   const query = supabase
-    .from("member")
+    .from<Tables["member"]["Row"]>("member")
     .select(str)
     .eq("id", rawUser.id)
+    .eq("terminated", false)
     .limit(1);
 
   if (leader !== undefined) {
@@ -123,7 +124,7 @@ export const getUser = async (
 
   if (showTerminated == false) {
     query.eq("terminated", false);
-    query.eq("group.terminated", false);
+    query.eq("group.terminated" as any, false);
   }
 
   const { data, error } = await query;
