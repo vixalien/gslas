@@ -1,9 +1,9 @@
 import { LoaderFunction, redirect } from "@remix-run/node";
-import { Contribution } from "~/components/templates/contribution";
-import { getAuthenticatedUser, supabase } from "~/lib/supabase";
+import { getAuthenticatedUser, supabaseClient } from "~/lib/supabase";
 
 export const loader: LoaderFunction = async ({ request, params }) => {
-  const user = await getAuthenticatedUser(request);
+  const { supabase } = supabaseClient(request);
+  const user = await getAuthenticatedUser(request, supabase);
 
   const notFound = new Response("Not Found", {
     status: 404,
@@ -14,7 +14,7 @@ export const loader: LoaderFunction = async ({ request, params }) => {
   }
 
   const { error } = await supabase
-    .from<Contribution>("contribution")
+    .from("contribution")
     .update({
       deleted: true,
     })

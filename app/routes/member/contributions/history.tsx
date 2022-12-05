@@ -8,7 +8,7 @@ import {
   useContributionColumns,
 } from "~/components/templates/contribution";
 import { T, useFluent } from "~/lib/l10n";
-import { getAuthenticatedUser, supabase } from "~/lib/supabase";
+import { getAuthenticatedUser, supabaseClient } from "~/lib/supabase";
 
 const ContributionHistory = () => {
   const contributions = useLoaderData<Contribution[]>();
@@ -36,10 +36,11 @@ const ContributionHistory = () => {
 export default ContributionHistory;
 
 export const loader: LoaderFunction = async ({ request }) => {
-  const user = await getAuthenticatedUser(request);
+  const { supabase } = supabaseClient(request);
+  const user = await getAuthenticatedUser(request, supabase);
 
   const { data, error } = await supabase
-    .from<Contribution>("contribution")
+    .from("contribution")
     .select("*")
     .eq("deleted", false)
     .eq("initiator_id", user.id);

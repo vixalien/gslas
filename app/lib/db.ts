@@ -1,12 +1,26 @@
-import { supabase } from "./supabase";
+import { Database, supabase, SupabaseClient } from "./supabase";
+import { PostgrestFilterBuilder } from "@supabase/postgrest-js";
+import { GetResult } from "@supabase/postgrest-js/dist/module/select-query-parser";
+import {
+  GenericTable,
+  GenericView,
+} from "@supabase/postgrest-js/dist/module/types";
 
-export const count = async <T extends any = any>(
-  table: string,
-  addQueries?: (query: any) => any,
+type Schema = Database["public"];
+
+export const count = async <
+  Relation extends GenericTable | GenericView,
+  Query extends string,
+  Result extends GetResult<Schema, GenericTable, Query>,
+  Builder extends PostgrestFilterBuilder<Schema, Relation["Row"], Result>,
+>(
+  supabase: SupabaseClient,
+  table: Query,
+  addQueries?: (query: Builder) => any,
   select = "*",
 ) => {
   let query = supabase
-    .from<T>(table)
+    .from(table)
     .select(select, { count: "estimated" });
 
   if (addQueries) query = addQueries(query as any);

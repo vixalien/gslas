@@ -3,7 +3,7 @@ import { useLoaderData } from "@remix-run/react";
 
 import { Loan, LoanPage, LoanWithDeposits } from "~/components/templates/loan";
 
-import { getAuthenticatedUser, supabase } from "~/lib/supabase";
+import { getAuthenticatedUser, supabaseClient } from "~/lib/supabase";
 
 export const ViewLoan = () => {
   const loan = useLoaderData<LoanWithDeposits>();
@@ -12,7 +12,8 @@ export const ViewLoan = () => {
 };
 
 export const loader: LoaderFunction = async ({ request, params }) => {
-  const user = await getAuthenticatedUser(request);
+  const { supabase } = supabaseClient(request);
+  const user = await getAuthenticatedUser(request, supabase);
 
   const notFound = new Response("Not Found", {
     status: 404,
@@ -23,7 +24,7 @@ export const loader: LoaderFunction = async ({ request, params }) => {
   }
 
   const { data, error } = await supabase
-    .from<Loan>("loan")
+    .from("loan")
     .select("*,deposits:deposit (id,amount,created_at)")
     .eq("deposit.confirmed" as any, true)
     .eq("deleted", false)

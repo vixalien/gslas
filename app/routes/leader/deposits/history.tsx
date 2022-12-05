@@ -7,7 +7,7 @@ import Button from "~/components/molecules/button";
 import Select from "~/components/molecules/select";
 import Table from "~/components/organisms/table";
 import { T } from "~/lib/l10n";
-import { getAuthenticatedUser, supabase } from "~/lib/supabase";
+import { getAuthenticatedUser, supabaseClient } from "~/lib/supabase";
 
 import {
   DepositWithInitiatorAndLoan,
@@ -149,7 +149,8 @@ const DepositHistory = () => {
 export default DepositHistory;
 
 export const loader: LoaderFunction = async ({ request }) => {
-  const user = await getAuthenticatedUser(request);
+  const { supabase } = await supabaseClient(request);
+  const user = await getAuthenticatedUser(request, supabase);
   const searchparams = new URL(request.url).searchParams;
   const month = searchparams.get("month") ??
     (new Date().getMonth() + 1).toString();
@@ -166,7 +167,7 @@ export const loader: LoaderFunction = async ({ request }) => {
   ).toISOString();
 
   const { data, error } = await supabase
-    .from<DepositWithInitiatorAndLoan>("deposit")
+    .from("deposit")
     .select(
       "*,initiator:initiator_id(id,names,terminated,group_id),loan:loan_id(id,amount,name)",
     )

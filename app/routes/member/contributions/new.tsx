@@ -5,7 +5,7 @@ import {
   normalizeErrors,
   useParsedActionData,
 } from "~/lib/data";
-import { getAuthenticatedUser, supabase, Tables } from "~/lib/supabase";
+import { getAuthenticatedUser, supabaseClient, Tables } from "~/lib/supabase";
 import {
   contributionSchema,
   EditContribution,
@@ -31,13 +31,14 @@ export default NewContribution;
 type InsertContribution = Tables["contribution"]["Insert"];
 
 export const action: ActionFunction = async ({ request }) => {
+  const { supabase } = supabaseClient(request);
   const values = await getFormObject(request);
-  const user = await getAuthenticatedUser(request);
+  const user = await getAuthenticatedUser(request, supabase);
 
   try {
     const contribution = contributionSchema.parse(values);
     const { error } = await supabase
-      .from<InsertContribution>("contribution")
+      .from("contribution")
       .insert({
         initiator_id: user.id,
         group_id: user.group_id,

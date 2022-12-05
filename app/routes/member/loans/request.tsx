@@ -5,7 +5,7 @@ import {
   normalizeErrors,
   useParsedActionData,
 } from "~/lib/data";
-import { getAuthenticatedUser, supabase, Tables } from "~/lib/supabase";
+import { getAuthenticatedUser, supabaseClient, Tables } from "~/lib/supabase";
 import { EditLoan, loanSchema } from "~/components/templates/loan";
 import { T } from "~/lib/l10n";
 
@@ -28,13 +28,14 @@ export default NewLoan;
 type InsertLoan = Tables["loan"]["Insert"];
 
 export const action: ActionFunction = async ({ request }) => {
+  const { supabase } = await supabaseClient(request);
   const values = await getFormObject(request);
-  const user = await getAuthenticatedUser(request);
+  const user = await getAuthenticatedUser(request, supabase);
 
   try {
     const loan = loanSchema.parse(values);
     const { error } = await supabase
-      .from<InsertLoan>("loan")
+      .from("loan")
       .insert({
         initiator_id: user.id,
         group_id: user.group_id,

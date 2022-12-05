@@ -11,7 +11,7 @@ import {
   ContributionPage,
 } from "~/components/templates/contribution";
 
-import { getAuthenticatedUser, supabase, Tables } from "~/lib/supabase";
+import { getAuthenticatedUser, supabaseClient, Tables } from "~/lib/supabase";
 
 export const ViewContribution = () => {
   const contribution = useLoaderData<Contribution>();
@@ -37,7 +37,8 @@ export const ViewContribution = () => {
 };
 
 export const loader: LoaderFunction = async ({ request, params }) => {
-  const user = await getAuthenticatedUser(request);
+  const { supabase } = await supabaseClient(request);
+  const user = await getAuthenticatedUser(request, supabase);
 
   const notFound = new Response("Not Found", {
     status: 404,
@@ -48,7 +49,7 @@ export const loader: LoaderFunction = async ({ request, params }) => {
   }
 
   const { data, error } = await supabase
-    .from<Contribution>("contribution")
+    .from("contribution")
     .select("*")
     .eq("deleted", false)
     .eq("id", parseNumber(params.contributionId))

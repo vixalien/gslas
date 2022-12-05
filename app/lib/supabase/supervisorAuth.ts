@@ -1,14 +1,12 @@
 import { redirect } from "@remix-run/node";
 import { omit } from "lodash";
 import { z } from "zod";
-import type { Tables } from ".";
-import { supabase } from ".";
-import { supabaseToken } from "./cookie";
+import type { SupabaseClient, Tables } from ".";
 
 const supervisorSchema = z.object({
   names: z.string().min(4).max(100),
   phone: z.string().min(9),
-  email: z.preprocess((e) => e || undefined, z.string().email().optional()),
+  email: z.string().email(),
   gender: z.enum(["male", "female", "other"], {
     errorMap: () => {
       return { message: "is not in the list of valid options" };
@@ -24,10 +22,13 @@ const supervisorSchema = z.object({
 
 export type SignupSupervisor = typeof supervisorSchema._type;
 
-export const signUp = async (values: Record<string, string>) => {
+export const signUp = async (
+  supabase: SupabaseClient,
+  values: Record<string, string>,
+) => {
   const supervisor = supervisorSchema.parse(values);
 
-  const { user, error: signupError } = await supabase
+  const { data: { user }, error: signupError } = await supabase
     .auth
     .signUp({
       email: supervisor.email,
@@ -48,7 +49,7 @@ export const signUp = async (values: Record<string, string>) => {
 
   if (error) {
     try {
-      supabase.auth.api.deleteUser(user?.id!);
+      supabase.auth.admin.deleteUser(user?.id!);
     } catch {}
     throw error;
   }
@@ -56,15 +57,19 @@ export const signUp = async (values: Record<string, string>) => {
   return supervisor;
 };
 
-export const logIn = async (email: string, password: string) => {
-  const { session, error } = await supabase
+export const logIn = async (
+  supabase: SupabaseClient,
+  email: string,
+  password: string,
+) => {
+  const { data: { session }, error } = await supabase
     .auth
-    .signIn({
+    .signInWithPassword({
       email: email,
       password: password,
     });
 
-  if (error && error.status !== 400) {
+  if (error) {
     // @ts-expect-error custom
     error.original_message = error.message;
     error.message = "Couldn't log you in. An unexpected error happened";
@@ -80,12 +85,11 @@ export const logIn = async (email: string, password: string) => {
   return session;
 };
 
-export const getRawSupervisor = async (access_token: string) => {
-  await supabase.auth.setAuth(access_token);
-  const { user, error } = await supabase
+export const getRawSupervisor = async (supabase: SupabaseClient) => {
+  // await supabase.auth.setAuth(access_token);
+  const { data: { user }, error } = await supabase
     .auth
-    .api
-    .getUser(access_token);
+    .getUser();
 
   if (error) throw error;
   if (!user) throw new Error("Not logged in!");
@@ -101,17 +105,18 @@ interface GetSupervisorProps {
 }
 
 export const getSupervisor = async (
-  access_token: string,
-  { group = false, showTerminated = false, leader }: GetSupervisorProps = {},
+  supabase: SupabaseClient,
+  { showTerminated = false }: GetSupervisorProps = {},
 ) => {
-  const rawSupervisor = await getRawSupervisor(access_token);
+  const rawSupervisor = await getRawSupervisor(supabase);
 
   const str = `*`;
 
   const query = supabase
-    .from<Tables["supervisor"]["Row"]>("supervisor")
+    .from("supervisor")
     .select(str)
     .eq("id", rawSupervisor.id)
+    .eq("terminated", false)
     .limit(1);
 
   if (showTerminated === false) {
@@ -125,40 +130,32 @@ export const getSupervisor = async (
   return data[0] as AuthSupervisor;
 };
 
-const getToken = async (request: Request) => {
-  const cookieHeader = request.headers.get("Cookie");
-  return await supabaseToken.parse(cookieHeader);
-};
-
 type IsAuthenticated =
   & ((
-    request: Request,
+    supabase: SupabaseClient,
     validateAndReturnSupervisor: true | GetSupervisorProps,
   ) => Promise<AuthSupervisor | false>)
   & ((
-    request: Request,
+    supabase: SupabaseClient,
     validateAndReturnSupervisor?: false,
   ) => Promise<boolean>);
 
 // @ts-ignore works
 export const isAuthenticated: IsAuthenticated = async (
-  request,
+  supabase: SupabaseClient,
   options = false,
 ) => {
-  const token = await getToken(request);
-  if (token) {
-    if (options) {
-      const supervisor = await getSupervisor(
-        token,
-        typeof options === "object" ? options : {},
-      )
-        .catch(() => false);
-      return supervisor;
-    } else {
-      return true;
-    }
+  const resp = await supabase.auth.getUser();
+  if (!resp.data?.user) return false;
+  if (options) {
+    const supervisor = await getSupervisor(
+      supabase,
+      typeof options === "object" ? options : {},
+    )
+      .catch(() => false);
+    return supervisor;
   } else {
-    return false;
+    return true;
   }
 };
 
@@ -179,6 +176,7 @@ export const _getNextURL = (
 
 export const getAuthenticatedSupervisor = async (
   request: Request,
+  supabase: SupabaseClient,
   options?: GetSupervisorProps,
 ): Promise<AuthSupervisor> => {
   const redirectToLogin = () => {
@@ -191,7 +189,7 @@ export const getAuthenticatedSupervisor = async (
     );
   };
 
-  const supervisor = await isAuthenticated(request, options ? options : true)
+  const supervisor = await isAuthenticated(supabase, options ? options : true)
     .catch((error) => {
       console.log("got error", error);
       redirectToLogin();

@@ -11,7 +11,7 @@ import {
   useParsedLoaderData,
 } from "~/lib/data";
 import type { Tables } from "~/lib/supabase";
-import { supabase } from "~/lib/supabase";
+import { supabaseClient } from "~/lib/supabase";
 
 import { EditGroup, GroupPage, Warnings } from "~/components/templates/group";
 
@@ -52,7 +52,8 @@ const GroupView = () => {
 
 export default GroupView;
 
-export const loader: LoaderFunction = async ({ params }) => {
+export const loader: LoaderFunction = async ({ request, params }) => {
+  const { supabase } = await supabaseClient(request);
   const id = params.groupId;
   try {
     const { data, error } = await supabase
@@ -89,6 +90,7 @@ const groupSchema = z.object({
 });
 
 export const action: ActionFunction = async ({ request, params }) => {
+  const { supabase } = await supabaseClient(request);
   if (!params.groupId) throw new Response("Not Found", { status: 404 });
 
   const id = parseNumber(params.groupId);
@@ -96,13 +98,13 @@ export const action: ActionFunction = async ({ request, params }) => {
 
   try {
     const group = groupSchema.parse(values);
-    const { data, error } = await supabase
-      .from<Group>("group")
+    const { error } = await supabase
+      .from("group")
       .update(group)
       .match({ id });
 
     if (error) throw error;
-    return redirect(`/supervisor/groups/${data[0].id!}`);
+    return redirect(`/supervisor/groups/${params.groupId}`);
   } catch (errors) {
     return json({ errors: normalizeErrors<keyof Group>(errors), values });
   }

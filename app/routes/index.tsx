@@ -1,8 +1,10 @@
 import { ActionFunction, LoaderFunction, redirect } from "@remix-run/node";
-import { getAuthenticatedUser } from "~/lib/supabase";
+import { getAuthenticatedUser, supabaseClient } from "~/lib/supabase";
 
 const logCheck = async ({ request }: { request: Request }) => {
-  await getAuthenticatedUser(request);
+  const { supabase } = await supabaseClient(request);
+  await getAuthenticatedUser(request, supabase);
+
   return redirect("/member/dashboard");
 };
 

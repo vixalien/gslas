@@ -1,14 +1,15 @@
 import { redirect } from "@remix-run/node";
+import { SupabaseClient as RawSupabaseClient } from "@supabase/supabase-js";
 import { omit } from "lodash";
 import { z } from "zod";
-import type { Tables } from ".";
-import { supabase } from ".";
-import { supabaseToken } from "./cookie";
+import { Database, Tables } from ".";
+
+export type SupabaseClient = RawSupabaseClient<Database>;
 
 const memberSchema = z.object({
   names: z.string().min(4).max(100),
   phone: z.string().min(9),
-  email: z.preprocess((e) => e || undefined, z.string().email().optional()),
+  email: z.string().email(),
   gender: z.enum(["male", "female", "other"], {
     errorMap: () => {
       return { message: "is not in the list of valid options" };
@@ -25,10 +26,13 @@ const memberSchema = z.object({
 
 export type SignupMember = typeof memberSchema._type;
 
-export const signUp = async (values: Record<string, string>) => {
+export const signUp = async (
+  supabase: SupabaseClient,
+  values: Record<string, string>,
+) => {
   const member = memberSchema.parse(values);
 
-  const { user, error: signupError } = await supabase
+  const { data: { user }, error: signupError } = await supabase
     .auth
     .signUp({
       email: member.email,
@@ -49,7 +53,7 @@ export const signUp = async (values: Record<string, string>) => {
 
   if (error) {
     try {
-      supabase.auth.api.deleteUser(user.id);
+      supabase.auth.admin.deleteUser(user.id);
     } catch {}
     throw error;
   }
@@ -57,15 +61,19 @@ export const signUp = async (values: Record<string, string>) => {
   return user;
 };
 
-export const logIn = async (email: string, password: string) => {
-  const { session, error } = await supabase
+export const logIn = async (
+  supabase: SupabaseClient,
+  email: string,
+  password: string,
+) => {
+  const { data: { session }, error } = await supabase
     .auth
-    .signIn({
+    .signInWithPassword({
       email: email,
       password: password,
     });
 
-  if (error && error.status !== 400) {
+  if (error) {
     // @ts-expect-error custom
     error.original_message = error.message;
     error.message = "Couldn't log you in. An unexpected error happened";
@@ -81,13 +89,13 @@ export const logIn = async (email: string, password: string) => {
   return session;
 };
 
-export const getRawUser = async (access_token: string) => {
-  await supabase.auth.setAuth(access_token);
-  const { user, error } = await supabase
+export const getRawUser = async (
+  supabase: SupabaseClient,
+) => {
+  //await supabase.auth.setAuth(access_token);
+  const { data: { user }, error } = await supabase
     .auth
-    .api
-    .getUser(access_token);
-
+    .getUser();
   if (error) throw error;
   if (!user) throw new Error("Not logged in!");
   return user;
@@ -102,21 +110,20 @@ interface GetUserProps {
 }
 
 export const getUser = async (
-  access_token: string,
+  supabase: SupabaseClient,
   { group = false, showTerminated = false, leader }: GetUserProps = {},
 ) => {
-  const rawUser = await getRawUser(access_token);
+  const rawUser = await getRawUser(supabase);
 
   const str = `*${
     (group || showTerminated === false) ? ",group!group_id(name,id)" : ""
-  }`;
+  }` as const;
 
   const query = supabase
-    .from<Tables["member"]["Row"]>("member")
-    .select(str)
+    .from("member")
+    .select(str as "*,group!group_id(name,id)")
     .eq("id", rawUser.id)
-    .eq("terminated", false)
-    .limit(1);
+    .eq("terminated", false);
 
   if (leader !== undefined) {
     query.eq("leader", leader);
@@ -134,40 +141,33 @@ export const getUser = async (
   return data[0] as AuthMember;
 };
 
-const getToken = async (request: Request) => {
-  const cookieHeader = request.headers.get("Cookie");
-  return await supabaseToken.parse(cookieHeader);
-};
-
 type IsAuthenticated =
   & ((
-    request: Request,
+    supabase: SupabaseClient,
     validateAndReturnUser: true | GetUserProps,
   ) => Promise<AuthMember | false>)
   & ((
-    request: Request,
+    supabase: SupabaseClient,
     validateAndReturnUser?: false,
   ) => Promise<boolean>);
 
 // @ts-ignore works
 export const isAuthenticated: IsAuthenticated = async (
-  request,
+  supabase: SupabaseClient,
   options = false,
 ) => {
-  const token = await getToken(request);
-  if (token) {
-    if (options) {
-      const user = await getUser(
-        token,
-        typeof options === "object" ? options : {},
-      )
-        .catch(() => false);
-      return user;
-    } else {
-      return true;
-    }
+  // const token = await getToken(supabase);
+  const resp = await supabase.auth.getUser();
+  if (!resp.data?.user) return false;
+  if (options) {
+    const user = await getUser(
+      supabase,
+      typeof options === "object" ? options : {},
+    )
+      .catch(() => false);
+    return user;
   } else {
-    return false;
+    return true;
   }
 };
 
@@ -188,6 +188,7 @@ export const _getNextURL = (
 
 export const getAuthenticatedUser = async (
   request: Request,
+  supabase: SupabaseClient,
   options?: GetUserProps,
 ): Promise<AuthMember> => {
   const redirectToLogin = () => {
@@ -200,7 +201,7 @@ export const getAuthenticatedUser = async (
     );
   };
 
-  const user = await isAuthenticated(request, options ? options : true)
+  const user = await isAuthenticated(supabase, options ? options : true)
     .catch((error) => {
       console.log("got error", error);
       redirectToLogin();

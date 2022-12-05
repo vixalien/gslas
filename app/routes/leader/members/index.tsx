@@ -6,8 +6,6 @@ import {
   useTransition,
 } from "@remix-run/react";
 
-import { supabase } from "~/lib/supabase";
-
 import Stack from "~/components/atoms/stack";
 import Spacer from "~/components/atoms/spacer";
 import Button from "~/components/molecules/button";
@@ -18,6 +16,8 @@ import Card from "~/components/organisms/card";
 import Spinner from "~/components/atoms/spinner";
 import type { MemberWithGroup } from "~/components/templates/member";
 import { MemberTable } from "~/components/templates/member";
+
+import { supabaseClient } from "~/lib/supabase";
 
 const Members = () => {
   const data = useLoaderData<LoaderData>();
@@ -110,6 +110,7 @@ interface LoaderData {
 }
 
 export const loader: LoaderFunction = async ({ request }) => {
+  const { supabase } = await supabaseClient(request);
   const show = new URL(request.url).searchParams.get("show");
 
   let query = supabase

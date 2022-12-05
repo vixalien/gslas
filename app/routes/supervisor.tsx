@@ -5,6 +5,7 @@ import LanguageSwitcher from "~/components/templates/nav/language-switcher";
 
 import { name } from "~/constants/app.json";
 import { useFluent } from "~/lib/l10n";
+import { supabaseClient } from "~/lib/supabase";
 import { getAuthenticatedSupervisor } from "~/lib/supabase/supervisorAuth";
 
 export default function Admin() {
@@ -41,8 +42,9 @@ export default function Admin() {
 }
 
 const logCheck = async ({ request }: { request: Request }) => {
+  const { supabase } = await supabaseClient(request);
   // TODO: Check if user is admin
-  await getAuthenticatedSupervisor(request);
+  await getAuthenticatedSupervisor(request, supabase);
 
   return null;
 };

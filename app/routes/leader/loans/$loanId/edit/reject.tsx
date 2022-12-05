@@ -17,7 +17,7 @@ import {
   normalizeErrors,
   useParsedActionData,
 } from "~/lib/data";
-import { getAuthenticatedUser, supabase } from "~/lib/supabase";
+import { getAuthenticatedUser, supabaseClient } from "~/lib/supabase";
 
 const RejectLoan = () => {
   const loan = useLoaderData<Loan>();
@@ -77,14 +77,15 @@ const rejectLoanSchema = z.object({
 });
 
 export const loader: LoaderFunction = async ({ request, params }) => {
-  const user = await getAuthenticatedUser(request);
+  const { supabase } = await supabaseClient(request);
+  const user = await getAuthenticatedUser(request, supabase);
 
   if (!params.loanId) {
     throw notFound;
   }
 
   const { data, error } = await supabase
-    .from<Loan>("loan")
+    .from("loan")
     .select("*")
     .eq("deleted", false)
     .eq("id", parseNumber(params.loanId))
@@ -97,7 +98,8 @@ export const loader: LoaderFunction = async ({ request, params }) => {
 };
 
 export const action: ActionFunction = async ({ request, params }) => {
-  const user = await getAuthenticatedUser(request);
+  const { supabase } = await supabaseClient(request);
+  const user = await getAuthenticatedUser(request, supabase);
 
   if (!params.loanId) throw notFound;
 
@@ -106,7 +108,7 @@ export const action: ActionFunction = async ({ request, params }) => {
   try {
     const loan = rejectLoanSchema.parse(values);
     const { data, error } = await supabase
-      .from<Loan>("loan")
+      .from("loan")
       .update({
         confirmed: false,
         confirmed_at: new Date().toISOString(),
@@ -119,7 +121,7 @@ export const action: ActionFunction = async ({ request, params }) => {
       .eq("id", parseNumber(params.loanId));
 
     if (error) throw error;
-    return redirect(`/leader/loans/${data[0].id!}/edit`);
+    return redirect(`/leader/loans/${params.loanId}/edit`);
   } catch (errors) {
     return json({
       errors: normalizeErrors<keyof Loan>(errors),

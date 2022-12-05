@@ -4,7 +4,7 @@ import { useLoaderData } from "@remix-run/react";
 import type { GroupWithMembers } from "~/components/templates/group";
 import { groupFields, GroupPage } from "~/components/templates/group";
 
-import { supabase } from "~/lib/supabase";
+import { supabase, supabaseClient } from "~/lib/supabase";
 
 const GroupView = () => {
   const data = useLoaderData<LoaderData>();
@@ -18,11 +18,12 @@ interface LoaderData {
   group: GroupWithMembers;
 }
 
-export const loader: LoaderFunction = async ({ params }) => {
+export const loader: LoaderFunction = async ({ params, request }) => {
+  const { supabase } = await supabaseClient(request);
   const id = params.groupId;
   const { data, error } = await supabase
     .from("group")
-    .select(groupFields.join(",") + `,members:member!group_id(*)`)
+    .select((groupFields.join(",") + `,members:member!group_id(*)`) as "*")
     .eq("id", id)
     .eq("terminated", false)
     .eq("member.terminated", false);

@@ -12,7 +12,7 @@ import {
   useParsedActionData,
 } from "~/lib/data";
 import { T } from "~/lib/l10n";
-import { supabase } from "~/lib/supabase";
+import { supabaseClient } from "~/lib/supabase";
 
 const Account = () => {
   const data = useParsedActionData<MemberWithGroup>();
@@ -37,13 +37,14 @@ const passwordSchema = z.object({
 });
 
 export const action: ActionFunction = async ({ request }) => {
+  const { supabase } = await supabaseClient(request);
   const values = await getFormObject(request);
 
   try {
     const member = passwordSchema.parse(values);
 
     const { error } = await supabase
-      .auth.update({
+      .auth.updateUser({
         password: member.password,
       });
 

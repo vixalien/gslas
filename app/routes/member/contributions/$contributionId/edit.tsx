@@ -20,7 +20,7 @@ import {
 } from "~/lib/data";
 import { T, useFluent } from "~/lib/l10n";
 
-import { getAuthenticatedUser, supabase, Tables } from "~/lib/supabase";
+import { getAuthenticatedUser, supabaseClient, Tables } from "~/lib/supabase";
 
 const ContributionEdit = () => {
   const loaderData = useParsedLoaderData<Contribution>();
@@ -49,14 +49,15 @@ const notFound = new Response("Not Found", {
 });
 
 export const loader: LoaderFunction = async ({ request, params }) => {
-  const user = await getAuthenticatedUser(request);
+  const { supabase } = supabaseClient(request);
+  const user = await getAuthenticatedUser(request, supabase);
 
   if (!params.contributionId) {
     throw notFound;
   }
 
-  const { data, error, body } = await supabase
-    .from<Contribution>("contribution")
+  const { data, error } = await supabase
+    .from("contribution")
     .select("*")
     // can only edit non-confirmed contributions
     .eq("deleted", false)
@@ -70,7 +71,8 @@ export const loader: LoaderFunction = async ({ request, params }) => {
 };
 
 export const action: ActionFunction = async ({ request, params }) => {
-  const user = await getAuthenticatedUser(request);
+  const { supabase } = supabaseClient(request);
+  const user = await getAuthenticatedUser(request, supabase);
 
   if (!params.contributionId) throw notFound;
 
@@ -79,7 +81,7 @@ export const action: ActionFunction = async ({ request, params }) => {
   try {
     const contribution = contributionSchema.parse(values);
     const { data, error } = await supabase
-      .from<Contribution>("contribution")
+      .from("contribution")
       .update({
         ...contribution,
         needs_review: true,
@@ -90,7 +92,7 @@ export const action: ActionFunction = async ({ request, params }) => {
       .eq("initiator_id", user.id);
 
     if (error) throw error;
-    return redirect(`/member/contributions/${data[0].id!}`);
+    return redirect(`/member/contributions/${params.contributionId}`);
   } catch (errors) {
     return json({
       errors: normalizeErrors<keyof Contribution>(errors),

@@ -7,7 +7,7 @@ import {
   GroupedContribution,
 } from "~/components/templates/contribution";
 
-import { getAuthenticatedUser, supabase } from "~/lib/supabase";
+import { getAuthenticatedUser, supabase, supabaseClient } from "~/lib/supabase";
 
 export const Contributions = () => {
   const data = useLoaderData<
@@ -26,10 +26,11 @@ interface LoaderData {
 }
 
 export const loader: LoaderFunction = async ({ request }) => {
-  const user = await getAuthenticatedUser(request);
+  const { supabase } = supabaseClient(request);
+  const user = await getAuthenticatedUser(request, supabase);
 
   const { data, error } = await supabase
-    .from<Contribution>("contribution")
+    .from("contribution")
     .select("*")
     .not("confirmed", "is", true)
     .eq("deleted", false)

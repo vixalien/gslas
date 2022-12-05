@@ -14,7 +14,7 @@ import {
   useParsedLoaderData,
 } from "~/lib/data";
 import { T, useFluent } from "~/lib/l10n";
-import { supabase } from "~/lib/supabase";
+import { supabase, supabaseClient } from "~/lib/supabase";
 import { getAuthenticatedSupervisor } from "~/lib/supabase/supervisorAuth";
 
 const Account = () => {
@@ -48,20 +48,22 @@ const accountSchema = z.object({
 });
 
 export const loader: LoaderFunction = async ({ request }) => {
-  const supervisor = await getAuthenticatedSupervisor(request);
+  const { supabase } = await supabaseClient(request);
+  const supervisor = await getAuthenticatedSupervisor(request, supabase);
 
   return { values: supervisor };
 };
 
 export const action: ActionFunction = async ({ request, params }) => {
-  const account = await getAuthenticatedSupervisor(request);
+  const { supabase } = await supabaseClient(request);
+  const account = await getAuthenticatedSupervisor(request, supabase);
 
   const values = await getFormObject(request);
 
   try {
     const supervisor = accountSchema.parse(values);
     const { error } = await supabase
-      .from<Supervisor>("supervisor")
+      .from("supervisor")
       .update(supervisor)
       .match({ id: account.id });
 

@@ -8,7 +8,7 @@ import {
   LoanWithDeposits,
 } from "~/components/templates/loan";
 
-import { getAuthenticatedUser, supabase } from "~/lib/supabase";
+import { getAuthenticatedUser, supabaseClient } from "~/lib/supabase";
 
 const Loans = () => {
   const data = useLoaderData<LoaderData>();
@@ -26,12 +26,13 @@ interface LoaderData {
 }
 
 export const loader: LoaderFunction = async ({ request }) => {
-  const user = await getAuthenticatedUser(request);
+  const { supabase } = await supabaseClient(request);
+  const user = await getAuthenticatedUser(request, supabase);
 
   const { data, error } = await supabase
-    .from<Loan>("loan")
+    .from("loan")
     .select("*,deposits:deposit (id,amount,created_at)")
-    .eq("deposit.confirmed" as any, true)
+    .eq("deposit.confirmed", true)
     .eq("paid", false)
     .eq("deleted", false)
     .eq("initiator_id", user.id);
@@ -54,9 +55,9 @@ export const loader: LoaderFunction = async ({ request }) => {
   );
 
   return {
-    pending,
-    declined,
-    grouped_loans,
-    outstanding,
+    pending: pending as LoanWithDeposits[],
+    declined: declined as LoanWithDeposits[],
+    grouped_loans: grouped_loans as unknown as GroupedLoan[],
+    outstanding: outstanding as LoanWithDeposits[],
   } as LoaderData;
 };

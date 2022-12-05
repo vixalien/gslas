@@ -9,13 +9,11 @@ import Text from "~/components/atoms/text";
 import Button from "~/components/molecules/button";
 import Description from "~/components/molecules/description";
 import { StatusCards } from "~/components/organisms/card";
-import { Contribution } from "~/components/templates/contribution";
-import { Member } from "~/components/templates/member";
 import { count } from "~/lib/db";
 
 import { T, useFluent } from "~/lib/l10n";
 
-import { getAuthenticatedUser, supabase } from "~/lib/supabase";
+import { getAuthenticatedUser, supabaseClient } from "~/lib/supabase";
 
 const WithWarning = (
   { text, showIcon = true }: { text: string; showIcon?: boolean },
@@ -161,36 +159,32 @@ interface LoaderData {
 }
 
 export const loader: LoaderFunction = async ({ request }) => {
-  const user = await getAuthenticatedUser(request);
+  const { supabase } = await supabaseClient(request);
+  const user = await getAuthenticatedUser(request, supabase);
 
   return {
     count: {
-      activeMembers: await count("member", (q) =>
+      activeMembers: await count(supabase, "member", (q) =>
         q
           .eq("group_id", user.group_id)
           .eq("active", true)),
-      inActiveMembers: await count("member", (q) =>
+      inActiveMembers: await count(supabase, "member", (q) =>
         q
           .eq("group_id", user.group_id)
           .eq("active", false)),
     },
     contributions: {
-      newer: await count(
-        "contribution",
-        (q) =>
-          q
-            .eq("group_id", user.group_id)
-            .eq("reviewed", false),
-      ),
-      updated: await count(
-        "contribution",
-        (q) =>
-          q
-            .eq("group_id", user.group_id)
-            .eq("reviewed", true)
-            .eq("needs_review", true),
-      ),
+      newer: await count(supabase, "contribution", (q) =>
+        q
+          .eq("group_id", user.group_id)
+          .eq("reviewed", false)),
+      updated: await count(supabase, "contribution", (q) =>
+        q
+          .eq("group_id", user.group_id)
+          .eq("reviewed", true)
+          .eq("needs_review", true)),
       this_month: await count(
+        supabase,
         "contribution",
         (q) =>
           q.eq("group_id", user.group_id)
@@ -206,22 +200,17 @@ export const loader: LoaderFunction = async ({ request }) => {
       ),
     },
     loans: {
-      newer: await count(
-        "loan",
-        (q) =>
-          q
-            .eq("group_id", user.group_id)
-            .eq("reviewed", false),
-      ),
-      updated: await count(
-        "loan",
-        (q) =>
-          q
-            .eq("group_id", user.group_id)
-            .eq("reviewed", true)
-            .eq("needs_review", true),
-      ),
+      newer: await count(supabase, "loan", (q) =>
+        q
+          .eq("group_id", user.group_id)
+          .eq("reviewed", false)),
+      updated: await count(supabase, "loan", (q) =>
+        q
+          .eq("group_id", user.group_id)
+          .eq("reviewed", true)
+          .eq("needs_review", true)),
       this_month: await count(
+        supabase,
         "loan",
         (q) =>
           q.eq("group_id", user.group_id)

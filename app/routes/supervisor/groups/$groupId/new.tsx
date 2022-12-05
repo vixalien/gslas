@@ -11,7 +11,7 @@ import {
   useParsedActionData,
 } from "~/lib/data";
 
-import { signUp, supabase } from "~/lib/supabase";
+import { signUp, supabase, supabaseClient } from "~/lib/supabase";
 
 import type { Group, MemberWithGroup } from "~/components/templates/member";
 import { EditMember } from "~/components/templates/member";
@@ -51,7 +51,8 @@ interface LoaderData {
   groups: Pick<Group, "name" | "id" | "province">[];
 }
 
-export const loader: LoaderFunction = async ({ params }) => {
+export const loader: LoaderFunction = async ({ request, params }) => {
+  const { supabase } = await supabaseClient(request);
   const id = params.groupId;
 
   if (!id || Number.isNaN(Number(id))) {
@@ -59,7 +60,7 @@ export const loader: LoaderFunction = async ({ params }) => {
   }
 
   const { data: groups, error } = await supabase
-    .from<Group>("group")
+    .from("group")
     .select("id,name,province")
     .eq("id", id)
     .eq("terminated", false);
@@ -76,6 +77,7 @@ const notFound = new Response("Not Found", {
 });
 
 export const action: ActionFunction = async ({ request, params }) => {
+  const { supabase } = await supabaseClient(request);
   const values = await getFormObject(request);
 
   const id = params.groupId;
@@ -85,7 +87,7 @@ export const action: ActionFunction = async ({ request, params }) => {
   }
 
   const { data: groups, error } = await supabase
-    .from<Group>("group")
+    .from("group")
     .select("id,name,province")
     .eq("id", id)
     .eq("terminated", false);
@@ -93,7 +95,7 @@ export const action: ActionFunction = async ({ request, params }) => {
   if (error) throw error;
 
   try {
-    const { id } = await signUp(values as Record<string, string>);
+    const { id } = await signUp(supabase, values as Record<string, string>);
 
     return redirect(`/supervisor/members/${id}`);
   } catch (errors) {

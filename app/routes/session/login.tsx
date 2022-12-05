@@ -16,7 +16,13 @@ import {
   useParsedActionData,
 } from "~/lib/data";
 import { T, useFluent } from "~/lib/l10n";
-import { _getNextURL, AuthMember, supabase, Tables } from "~/lib/supabase";
+import {
+  _getNextURL,
+  AuthMember,
+  supabase,
+  supabaseClient,
+  Tables,
+} from "~/lib/supabase";
 import { isAuthenticated, logIn, serialize } from "~/lib/supabase";
 
 interface ILogin {
@@ -147,17 +153,19 @@ const memberSchema = z.object({
 
 export const action: ActionFunction = async ({ request }) => {
   const values = await getFormObject(request);
+  const { supabase, response } = supabaseClient(request);
 
   try {
     const login = memberSchema.parse(values);
 
-    const { access_token, expires_at, expires_in } = await logIn(
+    await logIn(
+      supabase,
       login.username,
       login.password,
     );
 
     const { data, error } = await supabase
-      .from<Tables["member"]["Row"]>("member")
+      .from("member")
       .select("terminated")
       .eq("email", login.username);
 
@@ -172,12 +180,7 @@ export const action: ActionFunction = async ({ request }) => {
     const next = _getNextURL(request);
 
     return redirect(next?.pathname || "/member/account", {
-      headers: {
-        "Set-Cookie": await serialize(access_token, {
-          expires: expires_at ? new Date(expires_at) : undefined,
-          maxAge: expires_in,
-        }),
-      },
+      headers: response.headers,
     });
   } catch (errors) {
     return json({ errors: normalizeErrors<keyof ILogin>(errors), values });
@@ -185,7 +188,8 @@ export const action: ActionFunction = async ({ request }) => {
 };
 
 export const loader: LoaderFunction = async ({ request }) => {
-  const user = await isAuthenticated(request, true);
+  const { supabase } = supabaseClient(request);
+  const user = await isAuthenticated(supabase, true);
 
   return json({
     user,

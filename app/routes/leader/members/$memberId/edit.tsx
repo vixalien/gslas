@@ -11,7 +11,7 @@ import {
   useParsedActionData,
   useParsedLoaderData,
 } from "~/lib/data";
-import { supabase } from "~/lib/supabase";
+import { supabaseClient } from "~/lib/supabase";
 
 import type { Group, MemberWithGroup } from "~/components/templates/member";
 import {
@@ -64,7 +64,8 @@ const MemberView = () => {
 
 export default MemberView;
 
-export const loader: LoaderFunction = async ({ params }) => {
+export const loader: LoaderFunction = async ({ request, params }) => {
+  const { supabase } = await supabaseClient(request);
   const id = params.memberId;
 
   const { data, error } = await supabase
@@ -102,6 +103,7 @@ const memberSchema = z.object({
 });
 
 export const action: ActionFunction = async ({ request, params }) => {
+  const { supabase } = await supabaseClient(request);
   if (!params.memberId) throw new Response("Not Found", { status: 404 });
 
   const id = params.memberId;
@@ -114,19 +116,19 @@ export const action: ActionFunction = async ({ request, params }) => {
   try {
     const member = memberSchema.parse(values);
     const { data, error } = await supabase
-      .from<MemberWithGroup>("member")
+      .from("member")
       .update(member)
       .match({ id });
 
     if (error || groupErrors) throw error || groupErrors;
-    return redirect(`/leader/members/${data[0].id!}`);
+    return redirect(`/leader/members/${params!.memberId}`);
   } catch (errors) {
     return json({
       errors: normalizeErrors<keyof MemberWithGroup>(errors),
       values: {
         ...values,
         // types aren't equal
-        group: groups?.find(({ id }) => id == values.group_id),
+        group: groups?.find(({ id }) => id == Number(values.group_id)),
       },
       groups,
     });

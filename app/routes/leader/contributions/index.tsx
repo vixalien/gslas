@@ -6,7 +6,6 @@ import Icons from "~/components/atoms/icons";
 import Spacer from "~/components/atoms/spacer";
 import Stack from "~/components/atoms/stack";
 import Button from "~/components/molecules/button";
-import error from "~/components/molecules/error";
 import { StatusCards } from "~/components/organisms/card";
 import Table, { Column } from "~/components/organisms/table";
 import { Contribution } from "~/components/templates/contribution";
@@ -15,9 +14,8 @@ import { Member } from "~/components/templates/member";
 import { prettyDateTime } from "~/lib/date";
 import { count } from "~/lib/db";
 import { T } from "~/lib/l10n";
-import { getAuthenticatedUser, supabase } from "~/lib/supabase";
+import { getAuthenticatedUser, supabaseClient } from "~/lib/supabase";
 import { OrBlankComponent } from "~/lib/util/string";
-import request from "~/routes/member/loans/request";
 
 export type IContribution = Contribution & {
   initiator: Pick<Member, "id" | "names" | "terminated">;
@@ -193,10 +191,11 @@ const Contributions = () => {
 export default Contributions;
 
 export const loader: LoaderFunction = async ({ request }) => {
-  const user = await getAuthenticatedUser(request);
+  const { supabase } = await supabaseClient(request);
+  const user = await getAuthenticatedUser(request, supabase);
 
   const { data, error } = await supabase
-    .from<IContribution>("contribution")
+    .from("contribution")
     .select("*,initiator:initiator_id(id,names,terminated)")
     .eq("group_id", user.group_id)
     .eq("deleted", false);
@@ -209,6 +208,7 @@ export const loader: LoaderFunction = async ({ request }) => {
       c.reviewed === true && c.needs_review === true
     ),
     this_month: await count(
+      supabase,
       "contribution",
       (q) =>
         q.eq("group_id", user.group_id)

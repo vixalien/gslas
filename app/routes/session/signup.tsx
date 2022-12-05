@@ -11,7 +11,7 @@ import {
   useParsedActionData,
 } from "~/lib/data";
 
-import { signUp, supabase } from "~/lib/supabase";
+import { signUp, supabaseClient } from "~/lib/supabase";
 
 import type { Group, MemberWithGroup } from "~/components/templates/member";
 import { EditMember } from "~/components/templates/member";
@@ -58,7 +58,8 @@ interface LoaderData {
   groups: Pick<Group, "name" | "id" | "province">[];
 }
 
-export const loader: LoaderFunction = async () => {
+export const loader: LoaderFunction = async ({ request }) => {
+  const { supabase } = await supabaseClient(request);
   const { data, error } = await supabase
     .from("group")
     .select("name,id,province")
@@ -72,6 +73,7 @@ export const loader: LoaderFunction = async () => {
 };
 
 export const action: ActionFunction = async ({ request, params }) => {
+  const { supabase } = supabaseClient(request);
   const values = await getFormObject(request);
 
   const { data: groups, error: groupErrors } = await supabase
@@ -82,7 +84,7 @@ export const action: ActionFunction = async ({ request, params }) => {
   try {
     if (groupErrors) throw groupErrors;
 
-    const { id } = await signUp(values as Record<string, string>);
+    await signUp(supabase, values as Record<string, string>);
 
     return redirect(`/session/login`);
   } catch (errors) {
@@ -91,7 +93,9 @@ export const action: ActionFunction = async ({ request, params }) => {
       values: {
         ...values,
         // types aren't equal
-        group: groups?.find(({ id }) => id == values.group_id),
+        group: groups?.find(({ id }) =>
+          id == Number(values.group_id as string)
+        ),
       },
       groups,
     });

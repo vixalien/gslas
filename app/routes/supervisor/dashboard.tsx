@@ -1,6 +1,6 @@
 import type { LoaderFunction } from "@remix-run/node";
 import { useLoaderData } from "@remix-run/react";
-import { prettyNumber, prettyPercent } from "written";
+import { prettyNumber } from "written";
 import Icons from "~/components/atoms/icons";
 import Spacer from "~/components/atoms/spacer";
 import Stack from "~/components/atoms/stack";
@@ -13,7 +13,7 @@ import { StatusCards } from "~/components/organisms/card";
 import { T, useFluent } from "~/lib/l10n";
 import { count } from "~/lib/db";
 
-import { supabase } from "~/lib/supabase";
+import { supabaseClient } from "~/lib/supabase";
 import dayjs from "dayjs";
 
 const WithWarning = (
@@ -148,22 +148,27 @@ interface LoaderData {
   };
 }
 
-export const loader: LoaderFunction = async () => {
+export const loader: LoaderFunction = async ({ request }) => {
+  const { supabase } = await supabaseClient(request);
+
   return {
     count: {
-      groups: await count("group"),
-      members: await count("member"),
+      groups: await count(supabase, "group"),
+      members: await count(supabase, "member"),
       activeMembers: await count(
+        supabase,
         "member",
         (member) => member.eq("active", true),
       ),
       contributionsThisMonth: await count(
+        supabase,
         "contribution",
         (contribution) =>
           contribution
             .gt("created_at", dayjs().set("date", 1).toISOString()),
       ),
       loansThisMonth: await count(
+        supabase,
         "loan",
         (loan) =>
           loan

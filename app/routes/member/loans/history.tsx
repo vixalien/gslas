@@ -9,7 +9,7 @@ import {
   useLoanColumns,
 } from "~/components/templates/loan";
 import { T, useFluent } from "~/lib/l10n";
-import { getAuthenticatedUser, supabase } from "~/lib/supabase";
+import { getAuthenticatedUser, supabaseClient } from "~/lib/supabase";
 
 const LoanHistory = () => {
   const loans = useLoaderData<LoanWithDeposits[]>();
@@ -37,10 +37,11 @@ const LoanHistory = () => {
 export default LoanHistory;
 
 export const loader: LoaderFunction = async ({ request }) => {
-  const user = await getAuthenticatedUser(request);
+  const { supabase } = supabaseClient(request);
+  const user = await getAuthenticatedUser(request, supabase);
 
   const { data, error } = await supabase
-    .from<Loan>("loan")
+    .from("loan")
     .select("*,deposits:deposit (id,amount,created_at)")
     .eq("deposit.confirmed" as any, true)
     .eq("deleted", false)

@@ -4,7 +4,7 @@ import { useLoaderData } from "@remix-run/react";
 import type { MemberWithGroup } from "~/components/templates/member";
 import { MemberPage, memberSelect } from "~/components/templates/member";
 
-import { supabase } from "~/lib/supabase";
+import { supabaseClient } from "~/lib/supabase";
 
 const MemberView = () => {
   const data = useLoaderData<LoaderData>();
@@ -18,8 +18,9 @@ interface LoaderData {
   member: MemberWithGroup;
 }
 
-export const loader: LoaderFunction = async ({ params }) => {
+export const loader: LoaderFunction = async ({ request, params }) => {
   const id = params.memberId;
+  const { supabase } = await supabaseClient(request);
 
   const { data, error } = await supabase
     .from("member")

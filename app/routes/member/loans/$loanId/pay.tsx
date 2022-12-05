@@ -25,7 +25,7 @@ import {
   ViewBriefLoan,
 } from "~/components/templates/loan";
 
-import { getAuthenticatedUser, supabase } from "~/lib/supabase";
+import { getAuthenticatedUser, supabase, supabaseClient } from "~/lib/supabase";
 import { parseNumber, prettyPrice } from "written";
 import Stack from "~/components/atoms/stack";
 import { prettyDate } from "~/lib/date";
@@ -56,14 +56,15 @@ const notFound = new Response("Not Found", {
 });
 
 export const loader: LoaderFunction = async ({ request, params }) => {
-  const user = await getAuthenticatedUser(request);
+  const { supabase } = supabaseClient(request);
+  const user = await getAuthenticatedUser(request, supabase);
 
   if (!params.loanId) {
     throw notFound;
   }
 
   const { data, error } = await supabase
-    .from<Loan>("loan")
+    .from("loan")
     .select("*,deposits:deposit (id,amount,created_at)")
     .eq("deposit.confirmed" as any, true)
     .eq("deleted", false)
@@ -78,7 +79,8 @@ export const loader: LoaderFunction = async ({ request, params }) => {
 };
 
 export const action: ActionFunction = async ({ request, params }) => {
-  const user = await getAuthenticatedUser(request);
+  const { supabase } = supabaseClient(request);
+  const user = await getAuthenticatedUser(request, supabase);
 
   if (!params.loanId || Number.isNaN(Number(params.loanId))) {
     throw notFound;
@@ -89,7 +91,7 @@ export const action: ActionFunction = async ({ request, params }) => {
   try {
     const loan = depositSchema.parse(values);
     const { data, error } = await supabase
-      .from<Deposit>("deposit")
+      .from("deposit")
       .insert({
         loan_id: Number(params.loanId),
         initiator_id: user.id,

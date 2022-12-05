@@ -17,7 +17,7 @@ import {
 } from "~/lib/data";
 import { T, useFluent } from "~/lib/l10n";
 
-import { getAuthenticatedUser, supabase, Tables } from "~/lib/supabase";
+import { getAuthenticatedUser, supabaseClient, Tables } from "~/lib/supabase";
 
 const LoanEdit = () => {
   const loaderData = useParsedLoaderData<Loan>();
@@ -46,14 +46,15 @@ const notFound = new Response("Not Found", {
 });
 
 export const loader: LoaderFunction = async ({ request, params }) => {
-  const user = await getAuthenticatedUser(request);
+  const { supabase } = supabaseClient(request);
+  const user = await getAuthenticatedUser(request, supabase);
 
   if (!params.loanId) {
     throw notFound;
   }
 
-  const { data, error, body } = await supabase
-    .from<Loan>("loan")
+  const { data, error } = await supabase
+    .from("loan")
     .select("*")
     .eq("deleted", false)
     .eq("id", params.loanId)
@@ -67,7 +68,8 @@ export const loader: LoaderFunction = async ({ request, params }) => {
 };
 
 export const action: ActionFunction = async ({ request, params }) => {
-  const user = await getAuthenticatedUser(request);
+  const { supabase } = supabaseClient(request);
+  const user = await getAuthenticatedUser(request, supabase);
 
   if (!params.loanId) throw notFound;
 
@@ -76,7 +78,7 @@ export const action: ActionFunction = async ({ request, params }) => {
   try {
     const loan = loanSchema.parse(values);
     const { data, error } = await supabase
-      .from<Loan>("loan")
+      .from("loan")
       .update(loan)
       .not("confirmed", "is", true)
       .eq("deleted", false)
@@ -84,7 +86,7 @@ export const action: ActionFunction = async ({ request, params }) => {
       .eq("initiator_id", user.id);
 
     if (error) throw error;
-    return redirect(`/member/loans/${data[0].id!}`);
+    return redirect(`/member/loans/${params.loanId}`);
   } catch (errors) {
     return json({
       errors: normalizeErrors<keyof Loan>(errors),

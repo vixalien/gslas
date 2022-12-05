@@ -17,7 +17,7 @@ import {
   normalizeErrors,
   useParsedActionData,
 } from "~/lib/data";
-import { getAuthenticatedUser, supabase } from "~/lib/supabase";
+import { getAuthenticatedUser, supabaseClient } from "~/lib/supabase";
 
 const RejectDeposit = () => {
   const deposit = useLoaderData<Deposit>();
@@ -77,20 +77,21 @@ const rejectDepositSchema = z.object({
 });
 
 export const loader: LoaderFunction = async ({ request, params }) => {
-  const user = await getAuthenticatedUser(request);
+  const { supabase } = await supabaseClient(request);
+  const user = await getAuthenticatedUser(request, supabase);
 
   if (!params.depositId) {
     throw notFound;
   }
 
   const { data, error } = await supabase
-    .from<Deposit>("deposit")
+    .from("deposit")
     .select(
       "*,initiator:initiator_id(id,names,terminated,group_id),loan:loan_id(id,amount,name)",
     )
-    .eq("initiator.group_id" as any, user.group_id)
+    .eq("initiator.group_id", user.group_id)
     .eq("deleted", false)
-    .eq("initiator.terminated" as any, false)
+    .eq("initiator.terminated", false)
     .eq("id", parseNumber(params.depositId));
 
   if (error) throw error;
@@ -100,7 +101,8 @@ export const loader: LoaderFunction = async ({ request, params }) => {
 };
 
 export const action: ActionFunction = async ({ request, params }) => {
-  const user = await getAuthenticatedUser(request);
+  const { supabase } = await supabaseClient(request);
+  const user = await getAuthenticatedUser(request, supabase);
 
   if (!params.depositId) throw notFound;
 
@@ -109,7 +111,7 @@ export const action: ActionFunction = async ({ request, params }) => {
   try {
     const deposit = rejectDepositSchema.parse(values);
     const { data, error } = await supabase
-      .from<Deposit>("deposit")
+      .from("deposit")
       .update({
         confirmed: false,
         confirmed_at: new Date().toISOString(),
@@ -122,7 +124,7 @@ export const action: ActionFunction = async ({ request, params }) => {
       .eq("id", parseNumber(params.depositId));
 
     if (error) throw error;
-    return redirect(`/leader/deposits/${data[0].id!}/edit`);
+    return redirect(`/leader/deposits/${params.loanId}/edit`);
   } catch (errors) {
     return json({
       errors: normalizeErrors<keyof Deposit>(errors),

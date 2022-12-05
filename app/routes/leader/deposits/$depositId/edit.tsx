@@ -7,12 +7,11 @@ import Stack from "~/components/atoms/stack";
 import Button from "~/components/molecules/button";
 
 import {
-  Deposit,
   DepositPage,
   DepositWithInitiatorAndLoan,
 } from "~/components/templates/deposit";
 
-import { getAuthenticatedUser, supabase } from "~/lib/supabase";
+import { getAuthenticatedUser, supabaseClient } from "~/lib/supabase";
 
 export const ViewDeposit = () => {
   const deposit = useLoaderData<DepositWithInitiatorAndLoan>();
@@ -38,7 +37,8 @@ export const ViewDeposit = () => {
 };
 
 export const loader: LoaderFunction = async ({ request, params }) => {
-  const user = await getAuthenticatedUser(request);
+  const { supabase } = await supabaseClient(request);
+  const user = await getAuthenticatedUser(request, supabase);
 
   const notFound = new Response("Not Found", {
     status: 404,
@@ -49,7 +49,7 @@ export const loader: LoaderFunction = async ({ request, params }) => {
   }
 
   const { data, error } = await supabase
-    .from<Deposit>("deposit")
+    .from("deposit")
     .select(
       "*,initiator:initiator_id(id,names,terminated,group_id),loan:loan_id(id,amount,name)",
     )

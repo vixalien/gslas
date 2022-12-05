@@ -1,4 +1,4 @@
-import { ActionFunction, LoaderFunction, redirect } from "@remix-run/node";
+import { ActionFunction, LoaderFunction } from "@remix-run/node";
 import { Outlet } from "@remix-run/react";
 
 import Badge from "~/components/atoms/badge";
@@ -8,7 +8,7 @@ import LanguageSwitcher from "~/components/templates/nav/language-switcher";
 
 import { name } from "~/constants/app.json";
 import { useFluent } from "~/lib/l10n";
-import { getAuthenticatedUser } from "~/lib/supabase";
+import { getAuthenticatedUser, supabaseClient } from "~/lib/supabase";
 
 export default function Admin() {
   const { _ } = useFluent();
@@ -63,7 +63,8 @@ export default function Admin() {
 
 const logCheck = async ({ request }: { request: Request }) => {
   // TODO: Check if user is admin
-  await getAuthenticatedUser(request, {
+  const { supabase } = await supabaseClient(request);
+  await getAuthenticatedUser(request, supabase, {
     leader: true,
   });
 

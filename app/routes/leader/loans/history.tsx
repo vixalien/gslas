@@ -13,9 +13,7 @@ import {
 } from "~/components/templates/loan";
 
 import { T } from "~/lib/l10n";
-import { getAuthenticatedUser, supabase } from "~/lib/supabase";
-
-import { getColumns } from ".";
+import { getAuthenticatedUser, supabaseClient } from "~/lib/supabase";
 
 const statusMap = new Map([
   ["all", "All"],
@@ -152,7 +150,8 @@ const LoanHistory = () => {
 export default LoanHistory;
 
 export const loader: LoaderFunction = async ({ request }) => {
-  const user = await getAuthenticatedUser(request);
+  const { supabase } = await supabaseClient(request);
+  const user = await getAuthenticatedUser(request, supabase);
   const searchparams = new URL(request.url).searchParams;
   const month = searchparams.get("month") ??
     (new Date().getMonth() + 1).toString();
@@ -169,7 +168,7 @@ export const loader: LoaderFunction = async ({ request }) => {
   ).toISOString();
 
   const { data, error } = await supabase
-    .from<LoanWithInitiatorAndDeposits>("loan")
+    .from("loan")
     .select(
       "*,initiator:initiator_id(id,names,terminated),deposits:deposit (id,amount,created_at)",
     )

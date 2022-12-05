@@ -7,7 +7,7 @@ import LanguageSwitcher from "~/components/templates/nav/language-switcher";
 
 import { name } from "~/constants/app.json";
 import { useFluent } from "~/lib/l10n";
-import { getAuthenticatedUser } from "~/lib/supabase";
+import { getAuthenticatedUser, supabaseClient } from "~/lib/supabase";
 
 export default function Admin() {
   const { _ } = useFluent();
@@ -61,7 +61,8 @@ export default function Admin() {
 }
 
 const logCheck = async ({ request }: { request: Request }) => {
-  const user = await getAuthenticatedUser(request);
+  const { supabase } = await supabaseClient(request);
+  const user = await getAuthenticatedUser(request, supabase);
 
   return user.leader;
 };

@@ -17,7 +17,7 @@ import {
   normalizeErrors,
   useParsedActionData,
 } from "~/lib/data";
-import { getAuthenticatedUser, supabase } from "~/lib/supabase";
+import { getAuthenticatedUser, supabaseClient } from "~/lib/supabase";
 
 const RejectContribution = () => {
   const contribution = useLoaderData<Contribution>();
@@ -77,14 +77,15 @@ const rejectContributionSchema = z.object({
 });
 
 export const loader: LoaderFunction = async ({ request, params }) => {
-  const user = await getAuthenticatedUser(request);
+  const { supabase } = await supabaseClient(request);
+  const user = await getAuthenticatedUser(request, supabase);
 
   if (!params.contributionId) {
     throw notFound;
   }
 
   const { data, error } = await supabase
-    .from<Contribution>("contribution")
+    .from("contribution")
     .select("*")
     .eq("deleted", false)
     .eq("id", parseNumber(params.contributionId))
@@ -97,7 +98,8 @@ export const loader: LoaderFunction = async ({ request, params }) => {
 };
 
 export const action: ActionFunction = async ({ request, params }) => {
-  const user = await getAuthenticatedUser(request);
+  const { supabase } = await supabaseClient(request);
+  const user = await getAuthenticatedUser(request, supabase);
 
   if (!params.contributionId) throw notFound;
 
@@ -106,7 +108,7 @@ export const action: ActionFunction = async ({ request, params }) => {
   try {
     const contribution = rejectContributionSchema.parse(values);
     const { data, error } = await supabase
-      .from<Contribution>("contribution")
+      .from("contribution")
       .update({
         confirmed: false,
         confirmed_at: new Date().toISOString(),
@@ -119,7 +121,7 @@ export const action: ActionFunction = async ({ request, params }) => {
       .eq("id", parseNumber(params.contributionId));
 
     if (error) throw error;
-    return redirect(`/leader/contributions/${data[0].id!}/edit`);
+    return redirect(`/leader/contributions/${params.contributionId}/edit`);
   } catch (errors) {
     return json({
       errors: normalizeErrors<keyof Contribution>(errors),

@@ -6,7 +6,7 @@ import {
   useTransition,
 } from "@remix-run/react";
 
-import { supabase } from "~/lib/supabase";
+import { supabaseClient } from "~/lib/supabase";
 
 import Stack from "~/components/atoms/stack";
 import Spacer from "~/components/atoms/spacer";
@@ -78,6 +78,7 @@ interface LoaderData {
 }
 
 export const loader: LoaderFunction = async ({ request }) => {
+  const { supabase } = await supabaseClient(request);
   const terminated = new URL(request.url).searchParams.has("show_deleted");
 
   const { data, error } = await supabase

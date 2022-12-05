@@ -9,14 +9,13 @@ import Button from "~/components/molecules/button";
 import { StatusCards } from "~/components/organisms/card";
 import Table from "~/components/organisms/table";
 import {
-  Deposit,
   DepositWithInitiatorAndLoan,
   useDepositColumns,
 } from "~/components/templates/deposit";
 
 import { count } from "~/lib/db";
 import { T } from "~/lib/l10n";
-import { getAuthenticatedUser, supabase } from "~/lib/supabase";
+import { getAuthenticatedUser, supabaseClient } from "~/lib/supabase";
 
 interface LoaderData {
   newer: DepositWithInitiatorAndLoan[];
@@ -95,25 +94,27 @@ const Deposits = () => {
 export default Deposits;
 
 export const loader: LoaderFunction = async ({ request }) => {
-  const user = await getAuthenticatedUser(request);
+  const { supabase } = await supabaseClient(request);
+  const user = await getAuthenticatedUser(request, supabase);
 
   const { data, error } = await supabase
-    .from<Deposit>("deposit")
+    .from("deposit")
     .select(
       "*,initiator:initiator_id(id,names,terminated,group_id),loan:loan_id(id,amount,name)",
     )
-    .eq("initiator.group_id" as any, user.group_id)
+    .eq("initiator.group_id", user.group_id)
     .eq("deleted", false)
-    .eq("initiator.terminated" as any, false);
+    .eq("initiator.terminated", false);
 
   if (error) throw error;
 
   return {
-    newer: data?.filter((c) => c.confirmed === null),
+    newer: data?.filter((c) => c.confirmed === null) as any,
     updated: data?.filter((c) =>
       c.confirmed !== false && c.needs_review === true
-    ),
+    ) as any,
     this_month: await count(
+      supabase,
       "deposit",
       (q) =>
         q.eq("initiator.group_id", user.group_id)
@@ -129,6 +130,6 @@ export const loader: LoaderFunction = async ({ request }) => {
           .not("confirmed", "is", null)
           .eq("needs_review", false),
       "*,initiator:initiator_id(group_id,terminated),loan:loan_id(id,amount,name)",
-    ),
+    ) as any,
   } as LoaderData;
 };

@@ -15,6 +15,7 @@ import { signUp } from "~/lib/supabase/supervisorAuth";
 import type { Supervisor } from "~/components/templates/supervisor";
 import { EditSupervisor } from "~/components/templates/supervisor";
 import { T, useFluent } from "~/lib/l10n";
+import { supabaseClient } from "~/lib/supabase";
 
 export default function Signup() {
   const actionData = useParsedActionData<Supervisor>();
@@ -47,11 +48,12 @@ export default function Signup() {
   );
 }
 
-export const action: ActionFunction = async ({ request, params }) => {
+export const action: ActionFunction = async ({ request }) => {
+  const { supabase } = await supabaseClient(request);
   const values = await getFormObject(request);
 
   try {
-    await signUp(values as Record<string, string>);
+    await signUp(supabase, values as Record<string, string>);
 
     return redirect(`/supervisor-auth/login`);
   } catch (errors) {

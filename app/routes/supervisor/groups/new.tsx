@@ -11,7 +11,7 @@ import {
   normalizeErrors,
   useParsedActionData,
 } from "~/lib/data";
-import { supabase } from "~/lib/supabase";
+import { supabaseClient } from "~/lib/supabase";
 
 import type { InsertGroup } from "~/components/templates/group";
 import { EditGroup, GroupPage } from "~/components/templates/group";
@@ -49,15 +49,17 @@ const groupSchema = z.object({
 });
 
 export const action: ActionFunction = async ({ request }) => {
+  const { supabase } = await supabaseClient(request);
   const values = await getFormObject(request);
 
   try {
     const group = groupSchema.parse(values);
     const { data, error } = await supabase
-      .from<InsertGroup>("group")
-      .insert([group]);
+      .from("group")
+      .insert([group])
+      .select();
     if (error) throw error;
-    return redirect(`/supervisor/groups/${data[0].id!}`);
+    return redirect(`/supervisor/groups/${data![0]!.id!}`);
   } catch (errors) {
     return json({ errors: normalizeErrors<keyof InsertGroup>(errors), values });
   }

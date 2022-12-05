@@ -16,7 +16,7 @@ import {
   useParsedActionData,
 } from "~/lib/data";
 import { T, useFluent } from "~/lib/l10n";
-import { serialize, supabase, Tables } from "~/lib/supabase";
+import { serialize, supabaseClient } from "~/lib/supabase";
 import {
   _getNextURL,
   AuthSupervisor,
@@ -151,18 +151,20 @@ const supervisorSchema = z.object({
 });
 
 export const action: ActionFunction = async ({ request }) => {
+  const { supabase } = await supabaseClient(request);
   const values = await getFormObject(request);
 
   try {
     const login = supervisorSchema.parse(values);
 
     const { access_token, expires_at, expires_in } = await logIn(
+      supabase,
       login.username,
       login.password,
     );
 
     const { data, error } = await supabase
-      .from<Tables["supervisor"]["Row"]>("supervisor")
+      .from("supervisor")
       .select("terminated")
       .eq("email", login.username);
 
@@ -191,7 +193,8 @@ export const action: ActionFunction = async ({ request }) => {
 };
 
 export const loader: LoaderFunction = async ({ request }) => {
-  const user = await isAuthenticated(request, true);
+  const { supabase } = await supabaseClient(request);
+  const user = await isAuthenticated(supabase, true);
 
   return json({
     user,

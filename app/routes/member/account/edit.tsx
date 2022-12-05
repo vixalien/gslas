@@ -18,7 +18,7 @@ import {
   useParsedLoaderData,
 } from "~/lib/data";
 import { T, useFluent } from "~/lib/l10n";
-import { getAuthenticatedUser, supabase } from "~/lib/supabase";
+import { getAuthenticatedUser, supabaseClient } from "~/lib/supabase";
 
 const Account = () => {
   const loaderData = useParsedLoaderData<MemberWithGroup>();
@@ -51,20 +51,22 @@ const accountSchema = z.object({
 });
 
 export const loader: LoaderFunction = async ({ request }) => {
-  const member = await getAuthenticatedUser(request);
+  const { supabase } = supabaseClient(request);
+  const member = await getAuthenticatedUser(request, supabase);
 
   return { values: member };
 };
 
-export const action: ActionFunction = async ({ request, params }) => {
-  const account = await getAuthenticatedUser(request);
+export const action: ActionFunction = async ({ request }) => {
+  const { supabase } = supabaseClient(request);
+  const account = await getAuthenticatedUser(request, supabase);
 
   const values = await getFormObject(request);
 
   try {
     const member = accountSchema.parse(values);
     const { error } = await supabase
-      .from<Member>("member")
+      .from("member")
       .update(member)
       .match({ id: account.id });
 

@@ -20,7 +20,7 @@ import { Member } from "~/components/templates/member";
 import { prettyDateTime } from "~/lib/date";
 import { count } from "~/lib/db";
 import { T } from "~/lib/l10n";
-import { getAuthenticatedUser, supabase } from "~/lib/supabase";
+import { getAuthenticatedUser, supabase, supabaseClient } from "~/lib/supabase";
 import { OrBlankComponent } from "~/lib/util/string";
 import request from "~/routes/member/loans/request";
 
@@ -198,10 +198,11 @@ const Loans = () => {
 export default Loans;
 
 export const loader: LoaderFunction = async ({ request }) => {
-  const user = await getAuthenticatedUser(request);
+  const { supabase } = await supabaseClient(request);
+  const user = await getAuthenticatedUser(request, supabase);
 
   const { data, error } = await supabase
-    .from<LoanWithInitiatorAndDeposits>("loan")
+    .from("loan")
     .select(
       "*,initiator:initiator_id(id,names,terminated),deposits:deposit (id,amount,created_at)",
     )
@@ -216,6 +217,7 @@ export const loader: LoaderFunction = async ({ request }) => {
       c.reviewed === true && c.needs_review === true
     ),
     this_month: await count(
+      supabase,
       "loan",
       (q) =>
         q.eq("group_id", user.group_id)

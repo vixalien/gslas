@@ -12,9 +12,13 @@ import {
   ContributionDashCards,
   GroupedContribution,
 } from "~/components/templates/contribution";
-import { GroupedLoan, Loan, LoanDashCards, LoanWithDeposits } from "~/components/templates/loan";
+import {
+  GroupedLoan,
+  LoanDashCards,
+  LoanWithDeposits,
+} from "~/components/templates/loan";
 import { T, useFluent } from "~/lib/l10n";
-import { getAuthenticatedUser, supabase } from "~/lib/supabase";
+import { getAuthenticatedUser, supabaseClient } from "~/lib/supabase";
 
 const MemberDashboard = () => {
   const { contributions, loans } = useLoaderData<LoaderData>();
@@ -110,10 +114,11 @@ const MemberDashboard = () => {
 export default MemberDashboard;
 
 export const loader: LoaderFunction = async ({ request }) => {
-  const user = await getAuthenticatedUser(request);
+  const { supabase } = supabaseClient(request);
+  const user = await getAuthenticatedUser(request, supabase);
 
   const { data: contribution_data, error: contribution_error } = await supabase
-    .from<Contribution>("contribution")
+    .from("contribution")
     .select("*")
     .eq("deleted", false)
     .eq("initiator_id", user.id)
@@ -127,7 +132,7 @@ export const loader: LoaderFunction = async ({ request }) => {
       });
 
   const { data: loan_data, error: loan_error } = await supabase
-    .from<Loan>("loan")
+    .from("loan")
     .select("*,deposits:deposit (id,amount,created_at)")
     .eq("deleted", false)
     .eq("initiator_id", user.id)
