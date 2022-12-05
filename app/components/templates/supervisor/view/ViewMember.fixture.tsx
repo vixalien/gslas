@@ -1,4 +1,4 @@
-import { MemberPage } from ".";
-import { getRandomGroup, getRandomMember } from "../fixture-data";
+import { SupervisorPage } from ".";
+import { getRandomSupervisor } from "../fixture-data";
 
-export default <MemberPage member={getRandomMember(getRandomGroup())} />;
+export default <SupervisorPage supervisor={getRandomSupervisor()} />;

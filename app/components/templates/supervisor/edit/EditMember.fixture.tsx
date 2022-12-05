@@ -1,25 +1,18 @@
 import { parseData } from "~/lib/data";
-import { EditMember } from ".";
+import { EditSupervisor } from ".";
 
-import { dummyGroups, getRandomGroup, getRandomMember } from "../fixture-data";
-
-const randomGroup = dummyGroups[Math.floor(Math.random() * dummyGroups.length)];
+import { getRandomSupervisor } from "../fixture-data";
 
 export default {
-  Create: (
-    <EditMember
-      groups={dummyGroups}
-    />
-  ),
+  Create: <EditSupervisor />,
   Edit: (
-    <EditMember
-      groups={dummyGroups}
+    <EditSupervisor
       data={parseData({
-        values: getRandomMember(randomGroup),
+        values: getRandomSupervisor(),
       })}
       editing={true}
-      button="Update Member"
-      submitting="Updating Member..."
+      button="Update Supervisor"
+      submitting="Updating Supervisor..."
     />
   ),
 };

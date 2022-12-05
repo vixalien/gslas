@@ -1,5 +1,5 @@
-import MemberTable from ".";
+import SupervisorTable from ".";
 
-import { dummyMembers } from "../fixture-data";
+import { dummySupervisors } from "../fixture-data";
 
-export default <MemberTable members={dummyMembers} />;
+export default <SupervisorTable supervisors={dummySupervisors} />;
