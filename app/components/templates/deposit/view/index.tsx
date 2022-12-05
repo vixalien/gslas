@@ -62,9 +62,9 @@ export const useViewDepositColumns = (
       format: (date) => prettyDateTime(new Date(date)),
     },
     {
-      header: "amount",
+      header: "Amount (RWF)",
       accessor: "amount",
-      format: (amount, row) => prettyPrice(amount, row.currency.toUpperCase()),
+      format: (amount, row) => prettyPrice(amount, ""),
       numeral: true,
     },
     {
@@ -111,8 +111,8 @@ export const useViewDepositColumns = (
               </div>
             );
           },
-        } as Column<DepositWithInitiatorAndLoan>,
-      ]
+        },
+      ] as Column<DepositWithInitiatorAndLoan>[]
       : []),
     ...(error_message
       ? [{
@@ -162,9 +162,9 @@ export const useDepositColumns = ({ status = true }: DepositColumns = {}) => {
       format: (date) => prettyDateTime(new Date(date)),
     },
     {
-      header: "amount",
+      header: "Amount (RWF)",
       accessor: "amount",
-      format: (amount, row) => prettyPrice(amount, row.currency.toUpperCase()),
+      format: (amount, row) => prettyPrice(amount, ""),
       numeral: true,
     },
     ...(status

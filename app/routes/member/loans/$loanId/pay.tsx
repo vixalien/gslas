@@ -98,7 +98,7 @@ export const action: ActionFunction = async ({ request, params }) => {
 
     console.log("errors", error);
     if (error) throw error;
-    return redirect(`/member/loans/${data[0].id!}`);
+    return redirect(`/member/loans/${params.loanId}`);
   } catch (errors) {
     return json({
       errors: normalizeErrors<keyof Loan>(errors),

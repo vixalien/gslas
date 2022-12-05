@@ -14,6 +14,7 @@ import type { Column } from "~/components/organisms/table";
 import Table from "~/components/organisms/table";
 import { prettyDate } from "~/lib/date";
 import { useFluent } from "~/lib/l10n";
+import { OrBlankComponent } from "~/lib/util/string";
 
 import type { MemberWithGroup, MemberWithOptGroup } from "../data";
 
@@ -164,6 +165,7 @@ export const useMemberColumns = (
     {
       header: _("email"),
       accessor: "email",
+      format: OrBlankComponent(),
     },
     {
       header: _("idcard"),
