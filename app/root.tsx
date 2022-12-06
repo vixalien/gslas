@@ -130,7 +130,8 @@ export const loader: LoaderFunction = async ({ request }) => {
 
   const messages = currentLocales
     .map((locale) => l10nHelper._readMessagesSync(locale))
-    .filter((item) => !!item) as [string, string][];
+    .filter((item) => !!item)
+    .flat() as [string, string][];
 
   return {
     languages: currentLocales,

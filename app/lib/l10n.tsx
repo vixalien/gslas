@@ -38,6 +38,16 @@ class LocalizationHelper extends EventTarget {
     //   fr: "Français",
   };
 
+  paths = [
+    "deposits",
+    "members",
+    "supervisors",
+    "loans",
+    "contributions",
+    "dashboard",
+    "session",
+  ] as const;
+
   DEFAULT_LOCALE: string;
 
   l10n: ReactLocalization;
@@ -134,7 +144,9 @@ class LocalizationHelper extends EventTarget {
     const fetchedMessages = this.currentLocales.map((locale) =>
       this._readMessagesSync(locale)
     )
-      .filter((m): m is [string, string] => !!m);
+      .filter((m): m is [string, string][] => !!m)
+      .flat()
+      .filter(([_, message]) => !!message);
 
     this.l10n = this._generateLocalization(fetchedMessages);
     this._event("init");
@@ -154,7 +166,11 @@ class LocalizationHelper extends EventTarget {
       this.currentLocales
         .map((locale) => this._fetchMessages(locale)),
     )
-      .then((data) => data.filter(([_, message]) => !!message)) as [
+      .then((data) =>
+        data
+          .flat()
+          .filter(([_, message]) => !!message)
+      ) as [
         string,
         string,
       ][];
@@ -176,27 +192,50 @@ class LocalizationHelper extends EventTarget {
     }
   }
 
-  _readMessagesSync(locale: string): [string, string] | undefined {
+  _readMessagesSync(locale: string): [string, string][] | undefined {
     if (!this.ftl[locale]) return undefined;
-    const messages = fs.readFileSync(
-      join(process.cwd(), "public", this.prefix, this.ftl[locale]),
-    )
-      .toString();
-    return [locale, messages];
+
+    return this.paths.map((path) => {
+      const resource_path = join(
+        process.cwd(),
+        "public",
+        this.prefix,
+        path,
+        this.ftl[locale],
+      );
+      const exists = fs.existsSync(resource_path);
+
+      const messages = exists
+        ? fs.readFileSync(
+          join(resource_path),
+        ).toString()
+        : "";
+      return [locale, messages];
+    });
   }
 
   _messagesCache = new Map<string, string>();
 
-  async _fetchMessages(locale: string): Promise<[string, string | undefined]> {
-    if (!this.ftl[locale]) return [locale, undefined];
-    const url = new URL(this.prefix + this.ftl[locale], location.origin);
-    if (this._messagesCache.has(url.href)) {
-      return [locale, this._messagesCache.get(url.href)];
-    }
-    const response = await fetch(url);
-    const messages = await response.text();
-    this._messagesCache.set(url.href, messages);
-    return [locale, messages];
+  async _fetchMessages(
+    locale: string,
+  ): Promise<[string, string | undefined][]> {
+    if (!this.ftl[locale]) return [[locale, undefined]];
+    return Promise.all(this.paths.map(async (path) => {
+      const url = new URL(
+        this.prefix + path + "/" + this.ftl[locale],
+        location.origin,
+      );
+      if (this._messagesCache.has(url.href)) {
+        return [locale, this._messagesCache.get(url.href)];
+      }
+      const response = await fetch(url);
+      if (!response.ok) {
+        return [locale, undefined];
+      }
+      const messages = await response.text();
+      this._messagesCache.set(url.href, messages);
+      return [locale, messages];
+    }));
   }
 
   _template?: HTMLTemplateElement;
