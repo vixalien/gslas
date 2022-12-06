@@ -14,7 +14,7 @@ import {
   useParsedLoaderData,
 } from "~/lib/data";
 import { T, useFluent } from "~/lib/l10n";
-import { supabase, supabaseClient } from "~/lib/supabase";
+import { supabaseClient } from "~/lib/supabase";
 import { getAuthenticatedSupervisor } from "~/lib/supabase/supervisorAuth";
 
 const Account = () => {
@@ -62,12 +62,22 @@ export const action: ActionFunction = async ({ request, params }) => {
 
   try {
     const supervisor = accountSchema.parse(values);
+
     const { error } = await supabase
       .from("supervisor")
       .update(supervisor)
       .match({ id: account.id });
 
     if (error) throw error;
+
+    if (supervisor.email !== account.email) {
+      const { error } = await supabase
+        .auth.admin.updateUserById(account.id, {
+          email: params.email,
+        });
+
+      if (error) throw error;
+    }
 
     return redirect(`/supervisor/account`);
   } catch (errors) {

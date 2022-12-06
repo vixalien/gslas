@@ -105,6 +105,15 @@ export const action: ActionFunction = async ({ request, params }) => {
       .update(supervisor)
       .match({ id });
 
+    if (supervisor.email) {
+      const { error } = await supabase
+        .auth.admin.updateUserById(id, {
+          email: supervisor.email,
+        });
+
+      if (error) throw error;
+    }
+
     if (error) throw error;
     return redirect(`/supervisor/supervisors/${params.supervisorId}`);
   } catch (errors) {

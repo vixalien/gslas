@@ -11,7 +11,7 @@ import {
   useParsedActionData,
   useParsedLoaderData,
 } from "~/lib/data";
-import { supabaseClient } from "~/lib/supabase";
+import { getAuthenticatedUser, supabaseClient } from "~/lib/supabase";
 
 import type { Group, MemberWithGroup } from "~/components/templates/member";
 import {
@@ -37,6 +37,7 @@ const MemberView = () => {
           ...actionData.values,
           ...Object.fromEntries(transition.submission.formData) as any,
         }}
+        leader={true}
       />
     );
   }
@@ -119,6 +120,15 @@ export const action: ActionFunction = async ({ request, params }) => {
       .from("member")
       .update(member)
       .match({ id });
+
+    if (member.email) {
+      const { error } = await supabase
+        .auth.admin.updateUserById(id, {
+          email: member.email,
+        });
+
+      if (error) throw error;
+    }
 
     if (error || groupErrors) throw error || groupErrors;
     return redirect(`/leader/members/${params!.memberId}`);

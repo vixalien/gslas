@@ -58,7 +58,7 @@ export const loader: LoaderFunction = async ({ request }) => {
 };
 
 export const action: ActionFunction = async ({ request }) => {
-  const { supabase } = supabaseClient(request);
+  const { supabase, response } = supabaseClient(request);
   const account = await getAuthenticatedUser(request, supabase);
 
   const values = await getFormObject(request);
@@ -72,7 +72,18 @@ export const action: ActionFunction = async ({ request }) => {
 
     if (error) throw error;
 
-    return redirect(`/member/account`);
+    if (member.email !== account.email) {
+      const { error } = await supabase
+        .auth.admin.updateUserById(account.id, {
+          email: member.email,
+        });
+
+      if (error) throw error;
+    }
+
+    return redirect(`/member/account`, {
+      headers: response.headers,
+    });
   } catch (errors) {
     return json({
       errors: normalizeErrors<keyof Member>(errors),

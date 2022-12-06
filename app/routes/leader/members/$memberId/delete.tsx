@@ -20,5 +20,5 @@ export const loader: LoaderFunction = async ({ params, request }) => {
 
   if (error) throw error;
 
-  return redirect(`/admin/members`);
+  return redirect(`/leader/members`);
 };
