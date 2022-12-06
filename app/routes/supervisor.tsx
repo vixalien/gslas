@@ -30,6 +30,10 @@ export default function Admin() {
             to: "/supervisor/members",
           },
           {
+            text: "Supervisors",
+            to: "/supervisor/supervisors",
+          },
+          {
             text: "Account",
             to: "/supervisor/account",
           },

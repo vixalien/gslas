@@ -151,13 +151,13 @@ const supervisorSchema = z.object({
 });
 
 export const action: ActionFunction = async ({ request }) => {
-  const { supabase } = await supabaseClient(request);
+  const { supabase, response } = await supabaseClient(request);
   const values = await getFormObject(request);
 
   try {
     const login = supervisorSchema.parse(values);
 
-    const { access_token, expires_at, expires_in } = await logIn(
+    await logIn(
       supabase,
       login.username,
       login.password,
@@ -179,15 +179,9 @@ export const action: ActionFunction = async ({ request }) => {
     const next = _getNextURL(request);
 
     return redirect(next?.pathname || "/supervisor/account", {
-      headers: {
-        "Set-Cookie": await serialize(access_token, {
-          expires: expires_at ? new Date(expires_at) : undefined,
-          maxAge: expires_in,
-        }),
-      },
+      headers: response.headers,
     });
   } catch (errors) {
-    console.log("error", errors);
     return json({ errors: normalizeErrors<keyof ILogin>(errors), values });
   }
 };

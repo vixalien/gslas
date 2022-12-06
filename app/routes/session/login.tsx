@@ -16,14 +16,8 @@ import {
   useParsedActionData,
 } from "~/lib/data";
 import { T, useFluent } from "~/lib/l10n";
-import {
-  _getNextURL,
-  AuthMember,
-  supabase,
-  supabaseClient,
-  Tables,
-} from "~/lib/supabase";
-import { isAuthenticated, logIn, serialize } from "~/lib/supabase";
+import { _getNextURL, AuthMember, supabaseClient } from "~/lib/supabase";
+import { isAuthenticated, logIn } from "~/lib/supabase";
 
 interface ILogin {
   username: string;

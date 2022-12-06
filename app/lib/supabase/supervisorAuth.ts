@@ -72,7 +72,8 @@ export const logIn = async (
   if (error) {
     // @ts-expect-error custom
     error.original_message = error.message;
-    error.message = "Couldn't log you in. An unexpected error happened";
+    error.message = error.message ||
+      "Couldn't log you in. An unexpected error happened";
     throw error;
   } else if (error) {
     throw error;
@@ -191,7 +192,6 @@ export const getAuthenticatedSupervisor = async (
 
   const supervisor = await isAuthenticated(supabase, options ? options : true)
     .catch((error) => {
-      console.log("got error", error);
       redirectToLogin();
     });
 

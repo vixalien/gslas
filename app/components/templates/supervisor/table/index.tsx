@@ -42,7 +42,7 @@ export const SupervisorTable = (
     return supervisors.filter((supervisor) => supervisor.active === activated);
   }, [activated]);
 
-  const supervisorColumns = useSupervisorColumns(true, leader, supervisor);
+  const supervisorColumns = useSupervisorColumns(true);
 
   return (
     <>
@@ -109,15 +109,13 @@ interface GetSupervisorColumnsProps {
 
 export const useSupervisorColumns = (
   data?: boolean | GetSupervisorColumnsProps,
-  leader = false,
-  supervisor = false,
 ) => {
   const props: GetSupervisorColumnsProps = {};
   if (typeof data === "object") Object.assign(props, data);
 
   const { _ } = useFluent();
 
-  const a = leader ? "leader" : "supervisor";
+  const a = "supervisor";
 
   return [
     {
@@ -162,16 +160,17 @@ export const useSupervisorColumns = (
       format: (d, _) => prettyDate(new Date(d), { msLong: true, ms: true }),
       numeral: true,
     },
-    ...(props.profile ? [] : [{
+    {
       header: _("active"),
       accessor: "active",
       format: BooleanIndicator(),
-    }, {
+    },
+    {
       header: _("deleted"),
       accessor: "terminated",
       details: "present",
       table: false,
       format: BooleanIndicator(true),
-    }]),
+    },
   ] as Column<Supervisor>[];
 };

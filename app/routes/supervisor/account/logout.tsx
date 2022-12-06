@@ -1,17 +1,15 @@
 import { LoaderFunction, redirect } from "@remix-run/node";
-import { supabaseToken } from "~/lib/supabase";
+import { supabaseClient } from "~/lib/supabase";
 
-export const loader: LoaderFunction = async () => {
+export const loader: LoaderFunction = async ({ request }) => {
+  const { supabase, response } = await supabaseClient(request);
   // yesterday
   const date = new Date();
   date.setDate(date.getDate() - 1);
 
-  return redirect("/supervisor-auth", {
-    headers: {
-      "Set-Cookie": await supabaseToken.serialize("", {
-        expires: date,
-        maxAge: -1,
-      }),
-    },
+  await supabase.auth.signOut();
+
+  return redirect("/session/login", {
+    headers: response.headers,
   });
 };

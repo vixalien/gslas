@@ -44,12 +44,12 @@ export const SupervisorPage = (
 ) => {
   const { _ } = useFluent();
 
-  const title = profile ? _("account-details") : _("supervisor-details");
+  const title = profile ? _("account-details") : "Supervisor details";
 
   const supervisorColumns = useSupervisorColumns({
     showLinks,
     profile: true,
-  }, leader);
+  });
 
   const a = leader ? "leader" : "supervisor";
 
