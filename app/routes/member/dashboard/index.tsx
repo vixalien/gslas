@@ -77,32 +77,40 @@ const MemberDashboard = () => {
       <ContributionDashCards {...contributions} />
       <Spacer />
       <Description title="Loans">
-        <p>Data about your loans</p>
+        <T id="loan-data">
+          <p>Data about your loans</p>
+        </T>
         <Spacer block={0.25} />
         <Stack gap={8} row wrap>
-          <Button
-            to="/member/loans"
-            size="small"
-            prefix={<Icons.Show />}
-          >
-            View Loans
-          </Button>
-          <Button
-            to="/member/loans/request"
-            prefix={<Icons.PlusInline />}
-            variant="inline"
-            size="small"
-          >
-            Request
-          </Button>
-          <Button
-            to="/member/loans/history"
-            prefix={<Icons.Calendar />}
-            variant="inline"
-            size="small"
-          >
-            History
-          </Button>
+          <T id="view-loans" vars={{ format: "normal" }}>
+            <Button
+              to="/member/loans"
+              size="small"
+              prefix={<Icons.Show />}
+            >
+              View Loans
+            </Button>
+          </T>
+          <T id="request-loan" vars={{ format: "normal" }}>
+            <Button
+              to="/member/loans/request"
+              prefix={<Icons.PlusInline />}
+              variant="inline"
+              size="small"
+            >
+              Request
+            </Button>
+          </T>
+          <T id="history">
+            <Button
+              to="/member/loans/history"
+              prefix={<Icons.Calendar />}
+              variant="inline"
+              size="small"
+            >
+              History
+            </Button>
+          </T>
         </Stack>
       </Description>
       <LoanDashCards {...loans} />

@@ -21,7 +21,7 @@ export default function Admin() {
         links={[
           ...(leader
             ? [{
-              text: "Switch to leader",
+              text: _("switch-to-leader"),
               to: "/leader/dashboard",
               badge: (
                 <Badge>

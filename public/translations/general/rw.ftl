@@ -1,0 +1,2 @@
+yes = Yego
+no = Oya

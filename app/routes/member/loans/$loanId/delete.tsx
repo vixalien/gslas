@@ -1,5 +1,5 @@
 import { LoaderFunction, redirect } from "@remix-run/node";
-import { getAuthenticatedUser, supabase, supabaseClient } from "~/lib/supabase";
+import { getAuthenticatedUser, supabaseClient } from "~/lib/supabase";
 
 export const loader: LoaderFunction = async ({ request, params }) => {
   const { supabase } = supabaseClient(request);

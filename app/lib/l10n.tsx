@@ -46,6 +46,8 @@ class LocalizationHelper extends EventTarget {
     "contributions",
     "dashboard",
     "session",
+    "account",
+    "general",
   ] as const;
 
   DEFAULT_LOCALE: string;
@@ -225,11 +227,15 @@ class LocalizationHelper extends EventTarget {
         this.prefix + path + "/" + this.ftl[locale],
         location.origin,
       );
+
       if (this._messagesCache.has(url.href)) {
         return [locale, this._messagesCache.get(url.href)];
       }
       const response = await fetch(url);
       if (!response.ok) {
+        if (response.status === 404) {
+          this._messagesCache.set(url.href, "");
+        }
         return [locale, undefined];
       }
       const messages = await response.text();

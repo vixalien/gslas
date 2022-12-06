@@ -9,7 +9,7 @@ import { Item, Menu } from "~/components/organisms/menu";
 import Table, { Column } from "~/components/organisms/table";
 
 import { getMonthName, prettyDateTime } from "~/lib/date";
-import { T, useFluent } from "~/lib/l10n";
+import { l10nHelper, T, useFluent } from "~/lib/l10n";
 import { OrBlankComponent } from "~/lib/util/string";
 
 import { Contribution, GroupedContribution } from "../data";
@@ -85,7 +85,8 @@ export const useGroupedContributionsColumns: () => Column<
     {
       header: _("month"),
       accessor: "created_month",
-      format: (date) => getMonthName(new Date(date)),
+      format: (date) =>
+        getMonthName(new Date(date), l10nHelper.currentLocales[0]),
     },
     {
       header: _("total-amount", {

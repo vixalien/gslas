@@ -1,6 +1,8 @@
 import { prettyPrice } from "written";
 
-import BooleanIndicator from "~/components/atoms/boolean-indicator";
+import BooleanIndicator, {
+  BooleanIndicatorComponent,
+} from "~/components/atoms/boolean-indicator";
 import Icons from "~/components/atoms/icons";
 import Spacer from "~/components/atoms/spacer";
 import Stack from "~/components/atoms/stack";
@@ -63,22 +65,22 @@ export const useLoanColumns: (
 
   return [
     {
-      header: "Application Date",
-      accessor: "created_at",
-      format: (date) => prettyDateTime(new Date(date)),
-    },
-    {
-      header: "Name of loan",
+      header: _("name-of-loan"),
       accessor: "name",
       format: OrBlankComponent(),
     },
     {
-      header: "Repayment date",
+      header: _("application-date"),
+      accessor: "created_at",
+      format: (date) => prettyDateTime(new Date(date)),
+    },
+    {
+      header: _("repayment-date"),
       accessor: "deadline",
       format: (date) => prettyDate(new Date(date)),
     },
     {
-      header: "Paid / Total amount",
+      header: _("paid-over-total-amount"),
       accessor: "paid",
       numeral: true,
       getValue: (row: LoanWithDeposits) => {
@@ -96,12 +98,12 @@ export const useLoanColumns: (
       },
     },
     {
-      header: "Monthly loan",
+      header: _("monthly-loan"),
       accessor: "monthly",
-      format: BooleanIndicator(),
+      format: (value: any) => <BooleanIndicatorComponent value={value} />,
     },
     {
-      header: "Amount paid monthly",
+      header: _("amount-paid-monthly"),
       accessor: "monthly_amount",
       format: (amount, row) =>
         row.monthly
@@ -129,12 +131,18 @@ export const useLoanColumns: (
             {value
               ? (
                 <>
-                  <Icons.Pass /> Approved
+                  <Icons.Pass />{" "}
+                  <T id="approved">
+                    <span>Approved</span>
+                  </T>
                 </>
               )
               : (
                 <>
-                  <Icons.Fail /> Declined
+                  <Icons.Fail />{" "}
+                  <T id="declined">
+                    <span>Declined</span>
+                  </T>
                 </>
               )}
           </div>
@@ -170,7 +178,7 @@ export const useLeaderLoanColumns: (
 
   return [
     {
-      header: "Member",
+      header: _("member"),
       accessor: "initiator",
       format: (initiator: LoanWithInitiatorAndDeposits["initiator"]) => {
         return (
@@ -184,22 +192,22 @@ export const useLeaderLoanColumns: (
       },
     },
     {
-      header: "Name of loan",
+      header: _("name-of-loan"),
       accessor: "name",
       format: OrBlankComponent(),
     },
     {
-      header: "Application Date",
+      header: _("application-date"),
       accessor: "created_at",
       format: (date) => prettyDateTime(new Date(date)),
     },
     {
-      header: "Repayment date",
+      header: _("repayment-date"),
       accessor: "deadline",
       format: (date) => prettyDateTime(new Date(date)),
     },
     {
-      header: calcPaid ? "Paid / Total amount" : "Amount",
+      header: calcPaid ? _("paid-over-total-amount") : _("amount"),
       accessor: "paid",
       numeral: true,
       getValue: (row: LoanWithDeposits) => {
@@ -221,12 +229,12 @@ export const useLeaderLoanColumns: (
       },
     },
     {
-      header: "Monthly loan",
+      header: _("monthly-loan"),
       accessor: "monthly",
-      format: BooleanIndicator(),
+      format: (value: any) => <BooleanIndicatorComponent value={value} />,
     },
     {
-      header: "Amount paid monthly",
+      header: _("amount-paid-monthly"),
       accessor: "monthly_amount",
       format: (amount, row) =>
         row.monthly
@@ -256,12 +264,18 @@ export const useLeaderLoanColumns: (
                 {value
                   ? (
                     <>
-                      <Icons.Pass /> Approved
+                      <Icons.Pass />{" "}
+                      <T id="approved">
+                        <span>Approved</span>
+                      </T>
                     </>
                   )
                   : (
                     <>
-                      <Icons.Fail /> Declined
+                      <Icons.Fail />{" "}
+                      <T id="declined">
+                        <span>Declined</span>
+                      </T>
                     </>
                   )}
               </div>

@@ -66,12 +66,18 @@ export const useContributionColumns: () => Column<Contribution>[] = () => {
             {value
               ? (
                 <>
-                  <Icons.Pass /> Approved
+                  <Icons.Pass />{" "}
+                  <T id="approved">
+                    <span>Approved</span>
+                  </T>
                 </>
               )
               : (
                 <>
-                  <Icons.Fail /> Rejected
+                  <Icons.Fail />{" "}
+                  <T id="rejected">
+                    <span>Rejected</span>
+                  </T>
                 </>
               )}
           </div>

@@ -20,7 +20,7 @@ export default function Admin() {
         subtitle={_("leader")}
         links={[
           {
-            text: "Switch to member",
+            text: _("switch-to-member"),
             to: "/member/dashboard",
             badge: (
               <Badge>

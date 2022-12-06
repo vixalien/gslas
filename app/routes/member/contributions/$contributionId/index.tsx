@@ -30,7 +30,6 @@ export const loader: LoaderFunction = async ({ request, params }) => {
   const { data, error } = await supabase
     .from("contribution")
     .select("*")
-    .not("confirmed", "is", true)
     .eq("deleted", false)
     .eq("id", parseNumber(params.contributionId))
     .eq("initiator_id", user.id);

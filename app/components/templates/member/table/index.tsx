@@ -3,7 +3,9 @@ import { matchSorter } from "match-sorter";
 import { useCallback, useMemo, useState } from "react";
 import { capitalize } from "written";
 
-import BooleanIndicator from "~/components/atoms/boolean-indicator";
+import {
+  BooleanIndicatorComponent,
+} from "~/components/atoms/boolean-indicator";
 import Icons from "~/components/atoms/icons";
 import Spacer from "~/components/atoms/spacer";
 import Stack from "~/components/atoms/stack";
@@ -175,9 +177,9 @@ export const useMemberColumns = (
       }]
       : []),
     {
-      header: "Group Leader",
+      header: _("group-leader"),
       accessor: "leader",
-      format: BooleanIndicator(),
+      format: (value: string) => <BooleanIndicatorComponent value={value} />,
     },
     {
       header: _("registered-at"),
@@ -189,13 +191,15 @@ export const useMemberColumns = (
     ...(props.profile ? [] : [{
       header: _("active"),
       accessor: "active",
-      format: BooleanIndicator(),
+      format: (value: string) => <BooleanIndicatorComponent value={value} />,
     }, {
       header: _("deleted"),
       accessor: "terminated",
       details: "present",
       table: false,
-      format: BooleanIndicator(true),
+      format: (value: string) => (
+        <BooleanIndicatorComponent value={value} reversed={true} />
+      ),
     }]),
   ] as Column<MemberWithOptGroup<"id" | "name">>[];
 };

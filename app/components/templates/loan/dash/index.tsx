@@ -1,5 +1,5 @@
 import { prettyPrice } from "written";
-import BooleanIndicator from "~/components/atoms/boolean-indicator";
+import { BooleanIndicatorComponent } from "~/components/atoms/boolean-indicator";
 
 import Icons from "~/components/atoms/icons";
 import Spacer from "~/components/atoms/spacer";
@@ -10,7 +10,7 @@ import { Item, Menu } from "~/components/organisms/menu";
 import Table, { Column } from "~/components/organisms/table";
 
 import { getMonthName, prettyDateTime } from "~/lib/date";
-import { T, useFluent } from "~/lib/l10n";
+import { l10nHelper, T, useFluent } from "~/lib/l10n";
 import { OrBlankComponent } from "~/lib/util/string";
 import { GroupedLoan, Loan, LoanWithDeposits } from "../data";
 
@@ -73,31 +73,35 @@ export const useDeclinedLoanColumns: () => Column<Loan>[] = () => {
       numeral: true,
     },
     {
-      header: "monthly",
+      header: _("monthly"),
       accessor: "monthly",
-      format: BooleanIndicator(),
+      format: (value: any) => <BooleanIndicatorComponent value={value} />,
     },
     {
-      header: "actions",
+      header: _("actions"),
       accessor: "actions",
       getValue: (row) => {
         return (
           <Stack>
-            <Button
-              size="small"
-              to={`/member/loans/${row.id}`}
-              prefix={<Icons.Info />}
-            >
-              Details
-            </Button>
-            <Button
-              size="small"
-              to={`/member/loans/${row.id}/edit`}
-              prefix={<Icons.Edit />}
-              variant="inline"
-            >
-              Edit
-            </Button>
+            <T id="details">
+              <Button
+                size="small"
+                to={`/member/loans/${row.id}`}
+                prefix={<Icons.Info />}
+              >
+                Details
+              </Button>
+            </T>
+            <T id="edit">
+              <Button
+                size="small"
+                to={`/member/loans/${row.id}/edit`}
+                prefix={<Icons.Edit />}
+                variant="inline"
+              >
+                Edit
+              </Button>
+            </T>
           </Stack>
         );
       },
@@ -126,31 +130,35 @@ export const usePendingLoanColumns: () => Column<Loan>[] = () => {
       numeral: true,
     },
     {
-      header: "monthly",
+      header: _("monthly"),
       accessor: "monthly",
-      format: BooleanIndicator(),
+      format: (value: any) => <BooleanIndicatorComponent value={value} />,
     },
     {
-      header: "actions",
+      header: _("actions"),
       accessor: "actions",
       getValue: (row) => {
         return (
           <Stack>
-            <Button
-              size="small"
-              to={`/member/loans/${row.id}`}
-              prefix={<Icons.Info />}
-            >
-              Details
-            </Button>
-            <Button
-              size="small"
-              to={`/member/loans/${row.id}/edit`}
-              prefix={<Icons.Edit />}
-              variant="inline"
-            >
-              Edit
-            </Button>
+            <T id="details">
+              <Button
+                size="small"
+                to={`/member/loans/${row.id}`}
+                prefix={<Icons.Info />}
+              >
+                Details
+              </Button>
+            </T>
+            <T id="edit">
+              <Button
+                size="small"
+                to={`/member/loans/${row.id}/edit`}
+                prefix={<Icons.Edit />}
+                variant="inline"
+              >
+                Edit
+              </Button>
+            </T>
           </Stack>
         );
       },
@@ -159,13 +167,14 @@ export const usePendingLoanColumns: () => Column<Loan>[] = () => {
 };
 
 export const useGroupedLoansColumns: () => Column<GroupedLoan>[] = () => {
-  const { _ } = useFluent();
+  const { _, l10n } = useFluent();
 
   return [
     {
       header: _("month"),
       accessor: "created_month",
-      format: (date) => getMonthName(new Date(date)),
+      format: (date) =>
+        getMonthName(new Date(date), l10nHelper.currentLocales[0]),
     },
     {
       header: _("total-amount", {
@@ -194,7 +203,7 @@ export const useOutstandingLoansColumns: () => Column<LoanWithDeposits>[] =
         format: (date) => prettyDateTime(new Date(date)),
       },
       {
-        header: "Paid / Total amount",
+        header: _("paid-over-total-amount"),
         accessor: "paid",
         numeral: true,
         getValue: (row: LoanWithDeposits) => {
@@ -212,31 +221,35 @@ export const useOutstandingLoansColumns: () => Column<LoanWithDeposits>[] =
         },
       },
       {
-        header: "monthly",
+        header: _("monthly"),
         accessor: "monthly",
-        format: BooleanIndicator(),
+        format: (value: any) => <BooleanIndicatorComponent value={value} />,
       },
       {
-        header: "actions",
+        header: _("actions"),
         accessor: "actions",
         getValue: (row) => {
           return (
             <Stack>
-              <Button
-                size="small"
-                to={`/member/loans/${row.id}/pay`}
-                prefix={<Icons.Pass />}
-              >
-                Pay
-              </Button>
-              <Button
-                size="small"
-                to={`/member/loans/${row.id}`}
-                prefix={<Icons.Info />}
-                variant="inline"
-              >
-                Details
-              </Button>
+              <T id="details">
+                <Button
+                  size="small"
+                  to={`/member/loans/${row.id}`}
+                  prefix={<Icons.Info />}
+                >
+                  Details
+                </Button>
+              </T>
+              <T id="edit">
+                <Button
+                  size="small"
+                  to={`/member/loans/${row.id}/edit`}
+                  prefix={<Icons.Edit />}
+                  variant="inline"
+                >
+                  Edit
+                </Button>
+              </T>
             </Stack>
           );
         },
@@ -255,7 +268,7 @@ export const LoanDashCards = (
       cards={[
         {
           title: (outstanding?.length ?? 0).toString(),
-          subtitle: "Outstanding loans",
+          subtitle: _("loan-state", { state: "outstanding" }),
         },
         {
           title: outstanding?.length
@@ -272,7 +285,7 @@ export const LoanDashCards = (
               },
             )
             : "0 RWF",
-          subtitle: "Outstanding balance",
+          subtitle: _("outstanding-balance"),
         },
         {
           title: (declined?.length ?? 0).toString(),
@@ -349,7 +362,14 @@ export const LoansDash = (
       </Stack>
       <LoanDashCards {...{ pending, declined, grouped_loans, outstanding }} />
       <Spacer />
-      <h3>Outstanding Loans</h3>
+      <T id="loan-state" vars={{ state: "outstanding" }}>
+        <h3>Outstanding Loans</h3>
+      </T>
+      <T id="loan-state-text" vars={{ state: "declined" }}>
+        <p>
+          These are loans that haven't been paid back yet.
+        </p>
+      </T>
       {outstanding?.length > 0
         ? (
           <Table

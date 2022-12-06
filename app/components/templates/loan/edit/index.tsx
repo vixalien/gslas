@@ -68,13 +68,13 @@ export const EditLoan = (
             {
               component: "input",
               name: "name",
-              label: "Name of loan",
+              label: _("name-of-loan"),
               required: true,
             },
             {
               component: "input",
               name: "deadline",
-              label: "Repayment date",
+              label: _("repayment-date"),
               required: true,
               type: "date",
               min: minDate.toISOString().split("T")[0],
@@ -97,7 +97,7 @@ export const EditLoan = (
             },
             {
               component: "toggle",
-              label: "Will you pay monthly?",
+              label: _("pay-monthly"),
               name: "monthly",
               checked: monthly,
               onChange: () => setMonthly(!monthly),
@@ -106,7 +106,7 @@ export const EditLoan = (
               ? [{
                 component: "input",
                 name: "monthly_amount",
-                label: "Amount you will pay each month",
+                label: _("amount-paid-monthly"),
                 type: "number",
                 required: true,
                 min: 1,
@@ -124,15 +124,15 @@ export const EditLoan = (
               name: "loan-details",
               children: (
                 <Stack column gap={0}>
-                  <Description title="Max loan amount">
+                  <Description title={_("max-loan-amount")}>
                     RWF 50,000
                   </Description>
-                  <Description title="Interest rate">
+                  <Description title={_("interest-rate")}>
                     10%
                   </Description>
                   {monthly
                     ? (
-                      <Description title="Months to repay">
+                      <Description title={_("months-to-repay")}>
                         {Math.ceil((amount || 0) / (monthlyAmount || 1))
                           .toLocaleString()}
                       </Description>
