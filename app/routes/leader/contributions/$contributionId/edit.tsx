@@ -10,6 +10,7 @@ import {
   Contribution,
   ContributionPage,
 } from "~/components/templates/contribution";
+import { T } from "~/lib/l10n";
 
 import { getAuthenticatedUser, supabaseClient, Tables } from "~/lib/supabase";
 
@@ -19,14 +20,16 @@ export const ViewContribution = () => {
   return (
     <>
       <Stack>
-        <Button
-          to="/leader/contributions"
-          size="small"
-          variant="inline"
-          prefix={<Icons.LeftArrow />}
-        >
-          All contributions
-        </Button>
+        <T id="all-contributions">
+          <Button
+            to="/leader/contributions"
+            size="small"
+            variant="inline"
+            prefix={<Icons.LeftArrow />}
+          >
+            All contributions
+          </Button>
+        </T>
       </Stack>
       <Spacer />
       <ContributionPage contribution={contribution} leader={true} />

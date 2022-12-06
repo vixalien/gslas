@@ -7,6 +7,7 @@ import Stack from "~/components/atoms/stack";
 import Button from "~/components/molecules/button";
 
 import { LoanPage, LoanWithDeposits } from "~/components/templates/loan";
+import { T } from "~/lib/l10n";
 
 import { getAuthenticatedUser, supabaseClient } from "~/lib/supabase";
 
@@ -16,14 +17,16 @@ export const ViewLoan = () => {
   return (
     <>
       <Stack>
-        <Button
-          to="/leader/loans"
-          size="small"
-          variant="inline"
-          prefix={<Icons.LeftArrow />}
-        >
-          All loans
-        </Button>
+        <T id="all-loans">
+          <Button
+            to="/leader/loans"
+            size="small"
+            variant="inline"
+            prefix={<Icons.LeftArrow />}
+          >
+            All loans
+          </Button>
+        </T>
       </Stack>
       <Spacer />
       <LoanPage loan={loan} leader={true} />

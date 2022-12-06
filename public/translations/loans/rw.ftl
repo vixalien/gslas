@@ -36,6 +36,8 @@ loan-state = {$state ->
    [pending] {-loans-uppercase} zitaremezwa
    [declined] {-loans-uppercase} zanzwe
    [outstanding] {-loans-uppercase} zitarishyurwa
+   [new] {-loans-uppercase} nshya
+   [updated] {-loans-uppercase} zahinduwe
 }
 loan-state-text = {$state ->
   *[normal] {-loans-uppercase} wasabye.
@@ -67,6 +69,11 @@ months-to-repay = Amezi bizatwara kwishyura inguzanyo
 monthly-loan = Yishyurwa buri kwezi
 application-date = Itariki inguzanyo yasabwe
 
+amount-to-pay-this-month = Amafaranga yishyurwa uku kwezi
+pay-before = Ishyura mbere ya
+balance = Amafaranga yasagutse/umwenda
+balance-text = Harimo ihazabu n'arenzeho
+
 name = Igisobanuro
 monthly = Buri kwezi
 actions = Ibikorwa
@@ -74,6 +81,51 @@ details = Ibyerekeye
 paid-over-total-amount = Amafaranga yishyuwe / yose
 status = Icyiciro
 
+pay = Ishyura
+approve = Kwemeza
+reject = Kwanga
+
 approved = Byemejwe
 declined = Byanzwe
 rejected = Byanzwe
+
+pay = Ishyura
+
+pay-for-loan = Ishyura inguzanyo
+loan-details = Ibyerekeye inguzanyo
+
+deposit = {$format ->
+ *[action] Ishyura
+}
+submitting-deposit = Kwishyura...
+
+deposit-method = Uburyo wishyuye inguzanyo
+deposit-history = Ubwishyu bwose
+
+year = Umwaka
+month = Ukwezi
+number-of-deposits = Inshuro wishyuye
+total-deposited-amount = Amafaranga yose wishyuye
+fined-amount = Ihazabu
+
+loans-this-month = Inguzanyo uku kwezi
+
+all-loans = Inguzanyo zose
+
+deposits = Ubwishyu
+loan = Inguzanyo
+
+-deposits-lowercase = ubwishyu
+-deposits-uppercase = Ubwishyu
+
+deposit-state = {$state ->
+  *[normal] ${-deposits-uppercase}
+   [pending] {-deposits-uppercase} butaremezwa
+   [declined] {-deposits-uppercase} bwanzwe
+   [new] {-deposits-uppercase} bushya
+   [updated] {-deposits-uppercase} bwahinduwe
+}
+deposits-this-month = Ubwishyu bw'uku kwezi
+
+all-deposits = Ubwishyu bwose
+view-deposit = Reba ubwishyu

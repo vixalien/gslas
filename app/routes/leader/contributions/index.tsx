@@ -13,7 +13,7 @@ import { Member } from "~/components/templates/member";
 
 import { prettyDateTime } from "~/lib/date";
 import { count } from "~/lib/db";
-import { T } from "~/lib/l10n";
+import { T, useFluent } from "~/lib/l10n";
 import { getAuthenticatedUser, supabaseClient } from "~/lib/supabase";
 import { OrBlankComponent } from "~/lib/util/string";
 
@@ -28,9 +28,11 @@ interface LoaderData {
 }
 
 export const getColumns = (error_message?: boolean) => {
+  const { _ } = useFluent();
+
   const newerColumns: Column<IContribution>[] = [
     {
-      header: "Member",
+      header: _("member"),
       accessor: "initiator",
       format: (initiator: IContribution["initiator"]) => {
         return (
@@ -44,31 +46,31 @@ export const getColumns = (error_message?: boolean) => {
       },
     },
     {
-      header: "time",
+      header: _("time"),
       accessor: "created_at",
       format: (date) => prettyDateTime(new Date(date)),
     },
     {
-      header: "amount",
+      header: _("amount"),
       accessor: "amount",
       format: (amount, row) => prettyPrice(amount, row.currency.toUpperCase()),
       numeral: true,
     },
     {
-      header: "details",
+      header: _("details"),
       accessor: "reason",
       format: OrBlankComponent(),
     },
     {
-      header: "tx-number",
+      header: _("tx-number"),
       accessor: "tx",
       format: OrBlankComponent(),
     },
     {
-      header: "status",
+      header: _("status"),
       accessor: "confirmed",
       format: (value, row) => {
-        if (!row.reviewed) return "Not yet reviewed";
+        if (!row.reviewed) return _("not-yet-reviewed");
         return (
           <div
             style={{
@@ -80,12 +82,18 @@ export const getColumns = (error_message?: boolean) => {
             {value
               ? (
                 <>
-                  <Icons.Pass /> Approved
+                  <Icons.Pass />{" "}
+                  <T id="approved">
+                    <span>Approved</span>
+                  </T>
                 </>
               )
               : (
                 <>
-                  <Icons.Fail /> Rejected
+                  <Icons.Fail />{" "}
+                  <T id="declined">
+                    <span>Declined</span>
+                  </T>
                 </>
               )}
           </div>
@@ -94,25 +102,27 @@ export const getColumns = (error_message?: boolean) => {
     },
     ...(error_message
       ? [{
-        header: "error-message",
+        header: _("error-message"),
         accessor: "message",
         columnClassName: "red",
         format: OrBlankComponent(),
       }]
       : []),
     {
-      header: "actions",
+      header: _("actions"),
       accessor: "actions",
       getValue: (row) => {
         return (
           <Stack>
-            <Button
-              size="small"
-              to={`/leader/contributions/${row.id}/edit`}
-              prefix={<Icons.Edit />}
-            >
-              Edit
-            </Button>
+            <T id="edit">
+              <Button
+                size="small"
+                to={`/leader/contributions/${row.id}/edit`}
+                prefix={<Icons.Edit />}
+              >
+                Edit
+              </Button>
+            </T>
           </Stack>
         );
       },
@@ -123,6 +133,7 @@ export const getColumns = (error_message?: boolean) => {
 };
 
 const Contributions = () => {
+  const { _ } = useFluent();
   const { this_month, newer, updated } = useLoaderData<LoaderData>();
 
   return (
@@ -139,14 +150,16 @@ const Contributions = () => {
         <Spacer y={0.5} />
 
         <Stack direction="row" gap={8}>
-          <Button
-            to="/leader/contributions/history"
-            prefix={<Icons.Calendar />}
-            variant="inline"
-            size="small"
-          >
-            History
-          </Button>
+          <T id="history">
+            <Button
+              to="/leader/contributions/history"
+              prefix={<Icons.Calendar />}
+              variant="inline"
+              size="small"
+            >
+              History
+            </Button>
+          </T>
         </Stack>
 
         <Spacer y={0.5} />
@@ -156,33 +169,37 @@ const Contributions = () => {
         cards={[
           {
             title: prettyNumber(newer.length),
-            subtitle: "New Contributions",
+            subtitle: _("contribution-state", { state: "new" }),
           },
           {
             title: prettyNumber(updated.length),
-            subtitle: "Updated Contributions",
+            subtitle: _("contribution-state", { state: "updated" }),
           },
           {
             title: prettyNumber(this_month),
-            subtitle: "Contributions this month",
+            subtitle: _("contributions-this-month"),
           },
         ]}
       />
       <Spacer />
-      <h3>New contributions</h3>
+      <T id="contribution-state" vars={{ state: "new" }}>
+        <h3>New contributions</h3>
+      </T>
       <Table
         keyColumn="id"
         columns={getColumns()}
         rows={newer}
-        empty="Nothing"
+        empty={_("nothing")}
       />
       <Spacer />
-      <h3>Updated contributions</h3>
+      <T id="contribution-state" vars={{ state: "new" }}>
+        <h3>New contributions</h3>
+      </T>
       <Table
         keyColumn="id"
         columns={getColumns(true)}
         rows={updated}
-        empty="Nothing"
+        empty={_("nothing")}
       />
     </Stack>
   );

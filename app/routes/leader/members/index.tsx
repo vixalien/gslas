@@ -18,9 +18,11 @@ import type { MemberWithGroup } from "~/components/templates/member";
 import { MemberTable } from "~/components/templates/member";
 
 import { supabaseClient } from "~/lib/supabase";
+import { T, useFluent } from "~/lib/l10n";
 
 const Members = () => {
   const data = useLoaderData<LoaderData>();
+  const { _ } = useFluent();
   const [searchParams] = useSearchParams();
   const transition = useTransition();
   const submitting = transition.state === "submitting";
@@ -36,12 +38,12 @@ const Members = () => {
       >
         <h1>
           {show_param === "deleted"
-            ? "Deleted member accounts"
+            ? _("member-title", { filter: "deleted" })
             : show_param === "active"
-            ? "Active member accounts"
+            ? _("member-title", { filter: "active" })
             : show_param === "inactive"
-            ? "Inactive member accounts"
-            : "All member accounts"}
+            ? _("member-title", { filter: "inactive" })
+            : _("member-title", { filter: "all" })}
         </h1>
       </Stack>
       <Spacer />
@@ -49,53 +51,63 @@ const Members = () => {
       <Spacer />
       <details>
         <summary>
-          <b>Show Advanced options</b>
+          <T id="show-advanced-options">
+            <b>Show Advanced options</b>
+          </T>
         </summary>
         <Spacer />
         <Card>
           <Form method="get" action="/leader/members">
             <Stack column gap={14}>
-              <Checkbox
-                name="show"
-                value=""
-                type="radio"
-                defaultChecked={!show_param || show_param === ""}
-                disabled={submitting}
-              >
-                Show all member accounts
-              </Checkbox>
-              <Checkbox
-                name="show"
-                value="deleted"
-                type="radio"
-                defaultChecked={show_param === "deleted"}
-                disabled={submitting}
-              >
-                Show only deleted member accounts
-              </Checkbox>
-              <Checkbox
-                name="show"
-                value="active"
-                type="radio"
-                defaultChecked={show_param === "active"}
-                disabled={submitting}
-              >
-                Show only active accounts
-              </Checkbox>
-              <Checkbox
-                name="show"
-                value="inactive"
-                type="radio"
-                defaultChecked={show_param === "inactive"}
-                disabled={submitting}
-              >
-                Show only inactive accounts
-              </Checkbox>
+              <T id="show-member" vars={{ filter: "all" }}>
+                <Checkbox
+                  name="show"
+                  value=""
+                  type="radio"
+                  defaultChecked={!show_param || show_param === ""}
+                  disabled={submitting}
+                >
+                  Show all member accounts
+                </Checkbox>
+              </T>
+              <T id="show-member" vars={{ filter: "deleted" }}>
+                <Checkbox
+                  name="show"
+                  value="deleted"
+                  type="radio"
+                  defaultChecked={show_param === "deleted"}
+                  disabled={submitting}
+                >
+                  Show only deleted member accounts
+                </Checkbox>
+              </T>
+              <T id="show-member" vars={{ filter: "active" }}>
+                <Checkbox
+                  name="show"
+                  value="active"
+                  type="radio"
+                  defaultChecked={show_param === "active"}
+                  disabled={submitting}
+                >
+                  Show only active accounts
+                </Checkbox>
+              </T>
+              <T id="show-member" vars={{ filter: "inactive" }}>
+                <Checkbox
+                  name="show"
+                  value="inactive"
+                  type="radio"
+                  defaultChecked={show_param === "inactive"}
+                  disabled={submitting}
+                >
+                  Show only inactive accounts
+                </Checkbox>
+              </T>
               <Button
                 prefix={submitting ? <Spinner /> : <Icons.Pass /> as any}
                 size="small"
               >
-                {submitting ? "Updating..." : "Update"}
+                {submitting ? _("updating") : _("update")}
               </Button>
             </Stack>
           </Form>
@@ -115,7 +127,9 @@ export const loader: LoaderFunction = async ({ request }) => {
 
   let query = supabase
     .from("member")
-    .select("id,names,phone,email,idcard,gender,active,leader,group!group_id(name,id)")
+    .select(
+      "id,names,phone,email,idcard,gender,active,leader,group!group_id(name,id)",
+    )
     .eq("terminated", show === "deleted" ? true : false);
 
   if (show === "active" || show === "inactive") {

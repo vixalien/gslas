@@ -227,7 +227,7 @@ export const EditMember = (
             ...ifCondition(editing === true && profile === false, [
               {
                 component: "toggle",
-                label: "Active",
+                label: _("active"),
                 name: "active",
               },
             ]),
@@ -235,7 +235,7 @@ export const EditMember = (
             ...ifCondition(leader === true, [
               {
                 component: "toggle",
-                label: "Group Leader",
+                label: _("group-leader"),
                 name: "leader",
               },
             ]),

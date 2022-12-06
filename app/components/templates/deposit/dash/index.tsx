@@ -31,25 +31,28 @@ export const useBalancedDepositsColumns = (): Column<BalancedDeposits>[] => {
 
   return [
     {
-      header: "Year",
+      header: _("year"),
       accessor: "year",
     },
     {
-      header: "Month",
+      header: _("month"),
       accessor: "month",
       format: (e) => getMonthName(dayjs().set("month", e).toDate()),
     },
     {
-      header: "Number of deposits",
+      header: _("number-of-deposits"),
       accessor: "number",
+      numeral: true,
     },
     {
-      header: "Total Deposited amount (RWF)",
+      header: _("total-deposited-amount"),
       accessor: "total",
+      numeral: true,
     },
     {
-      header: "Fined amount (RWF)",
+      header: _("fined-amount"),
       accessor: "fine",
+      numeral: true,
     },
   ];
 };

@@ -6,23 +6,18 @@ import Icons from "~/components/atoms/icons";
 import Spacer from "~/components/atoms/spacer";
 import Stack from "~/components/atoms/stack";
 import Button from "~/components/molecules/button";
-import error from "~/components/molecules/error";
 import { StatusCards } from "~/components/organisms/card";
 import Table, { Column } from "~/components/organisms/table";
 import {
-  Loan,
   LoanWithInitiatorAndDeposits,
   useLeaderLoanColumns,
-  useLoanColumns,
 } from "~/components/templates/loan";
-import { Member } from "~/components/templates/member";
 
 import { prettyDateTime } from "~/lib/date";
 import { count } from "~/lib/db";
-import { T } from "~/lib/l10n";
-import { getAuthenticatedUser, supabase, supabaseClient } from "~/lib/supabase";
+import { T, useFluent } from "~/lib/l10n";
+import { getAuthenticatedUser, supabaseClient } from "~/lib/supabase";
 import { OrBlankComponent } from "~/lib/util/string";
-import request from "~/routes/member/loans/request";
 
 interface LoaderData {
   newer: LoanWithInitiatorAndDeposits[];
@@ -31,9 +26,11 @@ interface LoaderData {
 }
 
 export const getColumns = (error_message?: boolean) => {
+  const { _ } = useFluent();
+
   const newerColumns: Column<LoanWithInitiatorAndDeposits>[] = [
     {
-      header: "Member",
+      header: _("member"),
       accessor: "initiator",
       format: (initiator: LoanWithInitiatorAndDeposits["initiator"]) => {
         return (
@@ -47,31 +44,31 @@ export const getColumns = (error_message?: boolean) => {
       },
     },
     {
-      header: "time",
+      header: _("time"),
       accessor: "created_at",
       format: (date) => prettyDateTime(new Date(date)),
     },
     {
-      header: "amount",
+      header: _("amount"),
       accessor: "amount",
       format: (amount, row) => prettyPrice(amount, row.currency.toUpperCase()),
       numeral: true,
     },
     {
-      header: "details",
+      header: _("details"),
       accessor: "reason",
       format: OrBlankComponent(),
     },
     {
-      header: "tx-number",
+      header: _("tx-number"),
       accessor: "tx",
       format: OrBlankComponent(),
     },
     {
-      header: "status",
+      header: _("status"),
       accessor: "confirmed",
       format: (value, row) => {
-        if (!row.reviewed) return "Not yet reviewed";
+        if (!row.reviewed) return _("not-yet-reviewed");
         return (
           <div
             style={{
@@ -83,12 +80,18 @@ export const getColumns = (error_message?: boolean) => {
             {value
               ? (
                 <>
-                  <Icons.Pass /> Approved
+                  <Icons.Pass />{" "}
+                  <T id="approved">
+                    <span>Approved</span>
+                  </T>
                 </>
               )
               : (
                 <>
-                  <Icons.Fail /> Rejected
+                  <Icons.Fail />{" "}
+                  <T id="declined">
+                    <span>Declined</span>
+                  </T>
                 </>
               )}
           </div>
@@ -97,14 +100,14 @@ export const getColumns = (error_message?: boolean) => {
     },
     ...(error_message
       ? [{
-        header: "error-message",
+        header: _("error-message"),
         accessor: "message",
         columnClassName: "red",
         format: OrBlankComponent(),
       }]
       : []),
     {
-      header: "actions",
+      header: _("actions"),
       accessor: "actions",
       getValue: (row) => {
         return (
@@ -126,6 +129,7 @@ export const getColumns = (error_message?: boolean) => {
 };
 
 const Loans = () => {
+  const { _ } = useFluent();
   const { this_month, newer, updated } = useLoaderData<LoaderData>();
   const loanColumns = useLeaderLoanColumns({
     showStatus: false,
@@ -146,14 +150,16 @@ const Loans = () => {
         <Spacer y={0.5} />
 
         <Stack direction="row" gap={8}>
-          <Button
-            to="/leader/loans/history"
-            prefix={<Icons.Calendar />}
-            variant="inline"
-            size="small"
-          >
-            History
-          </Button>
+          <T id="history">
+            <Button
+              to="/leader/loans/history"
+              prefix={<Icons.Calendar />}
+              variant="inline"
+              size="small"
+            >
+              History
+            </Button>
+          </T>
         </Stack>
 
         <Spacer y={0.5} />
@@ -163,33 +169,37 @@ const Loans = () => {
         cards={[
           {
             title: prettyNumber(newer.length),
-            subtitle: "New Loans",
+            subtitle: _("loan-state", { state: "new" }),
           },
           {
             title: prettyNumber(updated.length),
-            subtitle: "Updated Loans",
+            subtitle: _("loan-state", { state: "updated" }),
           },
           {
             title: prettyNumber(this_month),
-            subtitle: "Loans this month",
+            subtitle: _("loans-this-month"),
           },
         ]}
       />
       <Spacer />
-      <h3>New loans</h3>
+      <T id="loan-state" vars={{ state: "new" }}>
+        <h3>New loans</h3>
+      </T>
       <Table
         keyColumn="id"
         columns={loanColumns}
         rows={newer}
-        empty="Nothing"
+        empty={_("nothing")}
       />
       <Spacer />
-      <h3>Updated loans</h3>
+      <T id="loan-state" vars={{ state: "updated" }}>
+        <h3>Updated loans</h3>
+      </T>
       <Table
         keyColumn="id"
         columns={loanColumns}
         rows={updated}
-        empty="Nothing"
+        empty={_("nothing")}
       />
     </Stack>
   );

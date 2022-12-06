@@ -112,3 +112,58 @@ submitting-update-password = Guhindura umubare w'ibanga...
 
 # fields
 registered-at = Igiye cyo kwiyandikisha
+### titles
+create-member = Gukora konti y'umunyamuryango
+leader-dashboard = Ikibaho cy'abayobozi
+leader = Ubuyobozi
+members = Abanyamuryango
+notifications = Amatangazo
+groups = Amatsinda
+
+### actions
+submitting-member = Gukora konti y'umunyamuryango...
+
+### fields
+active = Irakora
+deleted = Byarasibwe
+
+info-text = {$entity ->
+ *[member] Ibyerekeye abanyamuryango
+  [contribution] Ibyerekeye ubwizigame
+  [loan] Ibyerekeye inguzanyu
+}
+
+active-members = Abanyamuryango bemejwe
+inactive-members = Abanyamuryango bataremezwa
+view-all-active-members = Reba banyamuryango bemejwe bose
+view-all-inactive-members = Reba abanyamuryango bataremezwa bose
+
+member-title = {$filter ->
+ *[all] Konti z'banyamuryango bose
+  [active] Konti z'banyamuryango bemejwe
+  [inactive] Konti z'abanyamuryango bataremezwa
+  [deleted] Konti z'abanyamuryango zasibwe
+}
+
+show-member = {$filter ->
+ *[all] Erekana konti z'banyamuryango bose
+  [active] Erekana konti z'banyamuryango bemejwe gusa
+  [inactive] Erekana konti z'abanyamuryango bataremezwa gusa
+  [deleted] Erekana konti z'abanyamuryango zasibwe gusa
+}
+
+update = Guhindura
+updating = Guhindura...
+
+empty-member-search = Nta banyamuryango bubahiriza ibyo washatse
+no-members = Nta banyamuryango
+
+search = Shakisha
+
+all-filter = Bose
+all-many-filter = Byose
+active-filter = Bemejwe
+inactive-filter = Bataremezwa
+
+edit-member = Hindura ibyerekeye umunyamuryango
+

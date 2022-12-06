@@ -48,13 +48,13 @@ export const EditDeposit = ({
             {
               component: "input",
               name: "amount",
-              label: "Amount",
+              label: _("amount"),
               required: true,
               type: "number",
             },
             {
               component: "select",
-              label: "Deposit method",
+              label: _("deposit-method"),
               options: Array.from(methodMap, ([key, value]) => ({
                 text: value,
                 value: key,
@@ -84,8 +84,8 @@ export const EditDeposit = ({
               component: "button",
               type: "submit",
               name: "submit",
-              children: button || "Submit",
-              submitting: submitting || "Submitting...",
+              children: button || _("deposit", { format: "action" }),
+              submitting: submitting || _("submitting-deposit"),
             },
           ]}
         />

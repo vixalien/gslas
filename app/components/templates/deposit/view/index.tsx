@@ -29,7 +29,7 @@ export const useViewDepositColumns = (
 
   const columns: Column<DepositWithInitiatorAndLoan>[] = [
     {
-      header: "Member",
+      header: _("member"),
       accessor: "initiator",
       format: (initiator: DepositWithInitiatorAndLoan["initiator"]) => {
         return (
@@ -43,7 +43,7 @@ export const useViewDepositColumns = (
       },
     },
     {
-      header: "Loan",
+      header: _("loan"),
       accessor: "loan",
       format: (loan: DepositWithInitiatorAndLoan["loan"]) => {
         return (
@@ -57,12 +57,12 @@ export const useViewDepositColumns = (
       },
     },
     {
-      header: "time",
+      header: _("time"),
       accessor: "created_at",
       format: (date) => prettyDateTime(new Date(date)),
     },
     {
-      header: "Amount (RWF)",
+      header: _("amount"),
       accessor: "amount",
       format: (amount, row) => prettyPrice(amount, ""),
       numeral: true,
@@ -73,22 +73,22 @@ export const useViewDepositColumns = (
       format: (method) => methodMap.get(method) ?? "Unknown",
     },
     {
-      header: "tx-number",
+      header: _("tx-number"),
       accessor: "tx",
       format: OrBlankComponent(),
     },
     {
-      header: "details",
+      header: _("details"),
       accessor: "reason",
       format: OrBlankComponent(),
     },
     ...(status
       ? [
         {
-          header: "Status",
+          header: _("status"),
           accessor: "confirmed",
           format: (value, row) => {
-            if (row.confirmed === null) return "Not yet reviewed";
+            if (!row.confirmed === null) return _("not-yet-reviewed");
             return (
               <div
                 style={{
@@ -100,12 +100,18 @@ export const useViewDepositColumns = (
                 {value
                   ? (
                     <>
-                      <Icons.Pass /> Approved
+                      <Icons.Pass />{" "}
+                      <T id="approved">
+                        <span>Approved</span>
+                      </T>
                     </>
                   )
                   : (
                     <>
-                      <Icons.Fail /> Rejected
+                      <Icons.Fail />{" "}
+                      <T id="declined">
+                        <span>Declined</span>
+                      </T>
                     </>
                   )}
               </div>
@@ -116,7 +122,7 @@ export const useViewDepositColumns = (
       : []),
     ...(error_message
       ? [{
-        header: "error-message",
+        header: _("error-message"),
         accessor: "message",
         columnClassName: "red",
         format: OrBlankComponent(),
@@ -127,9 +133,11 @@ export const useViewDepositColumns = (
 };
 
 export const useDepositColumns = ({ status = true }: DepositColumns = {}) => {
+  const { _ } = useFluent();
+
   const columns: Column<DepositWithInitiatorAndLoan>[] = [
     {
-      header: "Member",
+      header: _("member"),
       accessor: "initiator",
       format: (initiator: DepositWithInitiatorAndLoan["initiator"]) => {
         return (
@@ -143,7 +151,7 @@ export const useDepositColumns = ({ status = true }: DepositColumns = {}) => {
       },
     },
     {
-      header: "Loan",
+      header: _("loan"),
       accessor: "loan",
       format: (loan: DepositWithInitiatorAndLoan["loan"]) => {
         return (
@@ -157,12 +165,12 @@ export const useDepositColumns = ({ status = true }: DepositColumns = {}) => {
       },
     },
     {
-      header: "time",
+      header: _("time"),
       accessor: "created_at",
       format: (date) => prettyDateTime(new Date(date)),
     },
     {
-      header: "Amount (RWF)",
+      header: _("amount"),
       accessor: "amount",
       format: (amount, row) => prettyPrice(amount, ""),
       numeral: true,
@@ -170,10 +178,10 @@ export const useDepositColumns = ({ status = true }: DepositColumns = {}) => {
     ...(status
       ? [
         {
-          header: "Status",
+          header: _("status"),
           accessor: "confirmed",
           format: (value, row) => {
-            if (row.confirmed === null) return "Not yet reviewed";
+            if (!row.confirmed === null) return _("not-yet-reviewed");
             return (
               <div
                 style={{
@@ -185,12 +193,18 @@ export const useDepositColumns = ({ status = true }: DepositColumns = {}) => {
                 {value
                   ? (
                     <>
-                      <Icons.Pass /> Approved
+                      <Icons.Pass />{" "}
+                      <T id="approved">
+                        <span>Approved</span>
+                      </T>
                     </>
                   )
                   : (
                     <>
-                      <Icons.Fail /> Rejected
+                      <Icons.Fail />{" "}
+                      <T id="declined">
+                        <span>Declined</span>
+                      </T>
                     </>
                   )}
               </div>
@@ -200,18 +214,20 @@ export const useDepositColumns = ({ status = true }: DepositColumns = {}) => {
       ]
       : []),
     {
-      header: "actions",
+      header: _("actions"),
       accessor: "actions",
       getValue: (row) => {
         return (
           <Stack>
-            <Button
-              size="small"
-              to={`/leader/deposits/${row.id}/edit`}
-              prefix={<Icons.Edit />}
-            >
-              Edit
-            </Button>
+            <T id="edit">
+              <Button
+                size="small"
+                to={`/leader/deposits/${row.id}/edit`}
+                prefix={<Icons.Edit />}
+              >
+                Edit
+              </Button>
+            </T>
           </Stack>
         );
       },
@@ -255,21 +271,25 @@ export const DepositPage = (
               )
               : (
                 <>
-                  <Button
-                    to={`/leader/deposits/${deposit.id}/edit/approve`}
-                    prefix={<Icons.TickInline />}
-                    disabled={deposit.confirmed === true}
-                  >
-                    Approve
-                  </Button>
-                  <Button
-                    to={`/leader/deposits/${deposit.id}/edit/reject`}
-                    prefix={<Icons.CrossInline />}
-                    disabled={deposit.confirmed === false}
-                    variant="inline"
-                  >
-                    Reject
-                  </Button>
+                  <T id="approve">
+                    <Button
+                      to={`/leader/deposits/${deposit.id}/edit/approve`}
+                      prefix={<Icons.TickInline />}
+                      disabled={deposit.confirmed === true}
+                    >
+                      Approve
+                    </Button>
+                  </T>
+                  <T id="reject">
+                    <Button
+                      to={`/leader/deposits/${deposit.id}/edit/reject`}
+                      prefix={<Icons.CrossInline />}
+                      disabled={deposit.confirmed === false}
+                      variant="inline"
+                    >
+                      Reject
+                    </Button>
+                  </T>
                 </>
               )}
             <T id="delete">

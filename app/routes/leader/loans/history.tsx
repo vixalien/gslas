@@ -12,17 +12,22 @@ import {
   useLeaderLoanColumns,
 } from "~/components/templates/loan";
 
-import { T } from "~/lib/l10n";
+import { T, useFluent } from "~/lib/l10n";
 import { getAuthenticatedUser, supabaseClient } from "~/lib/supabase";
 
-const statusMap = new Map([
-  ["all", "All"],
-  ["not-yet-reviewed", "Not yet reviewed"],
-  ["approved", "Approved"],
-  ["rejected", "Rejected"],
-]);
+export const useStatusMap = () => {
+  const { _ } = useFluent();
+
+  return new Map([
+    ["all", _("all-many-filter")],
+    ["not-yet-reviewed", _("not-yet-reviewed")],
+    ["approved", _("approved")],
+    ["rejected", _("rejected")],
+  ]);
+};
 
 const LoanHistory = () => {
+  const { _ } = useFluent();
   const loans = (useLoaderData<LoanWithInitiatorAndDeposits[] | null>() ??
     []) as LoanWithInitiatorAndDeposits[];
   const [searchparams] = useSearchParams([
@@ -61,6 +66,8 @@ const LoanHistory = () => {
 
   const loanColumns = useLeaderLoanColumns();
 
+  const statusMap = useStatusMap();
+
   return (
     <Stack column align="stretch" style={{ maxWidth: 1300 }}>
       <Stack
@@ -77,7 +84,7 @@ const LoanHistory = () => {
       <form>
         <Stack row align="end" justify="flex-start" gap={12} wrap>
           <Select
-            label="Year"
+            label={_("year")}
             name="year"
             size="small"
             width={100}
@@ -91,7 +98,7 @@ const LoanHistory = () => {
             defaultValue={searchparams.get("year")!}
           />
           <Select
-            label="Month"
+            label={_("month")}
             name="month"
             size="small"
             width={100}
@@ -104,7 +111,7 @@ const LoanHistory = () => {
             }))}
             defaultValue={searchparams.get("month")!}
           />
-          <Button children="Update" size="small" />
+          <Button children={_("update")} size="small" />
         </Stack>
       </form>
       <Spacer block={0.5} />
@@ -115,12 +122,11 @@ const LoanHistory = () => {
       >
         <Stack row align="start" justify="flex-start" gap={12} wrap>
           <Select
-            label="Filter by member"
+            label={_("filter-by-member")}
             size="small"
             width={200}
-            placeholder="Filter by member"
             options={[
-              { text: "All", value: "all" },
+              { text: _("all-filter"), value: "all" },
               ...loanMembers.map((e) => ({
                 text: e.names,
                 value: e.id,
@@ -129,7 +135,7 @@ const LoanHistory = () => {
             onChange={(e) => setMembers(e.currentTarget.value as any)}
           />
           <Select
-            label="Filter by status"
+            label={_("filter-by-status")}
             size="small"
             width={200}
             placeholder="Filter by status"

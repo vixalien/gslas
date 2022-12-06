@@ -18,24 +18,28 @@ import {
   useParsedActionData,
 } from "~/lib/data";
 import { getAuthenticatedUser, supabaseClient } from "~/lib/supabase";
+import { T, useFluent } from "~/lib/l10n";
 
 const RejectLoan = () => {
+  const { _ } = useFluent();
   const loan = useLoaderData<Loan>();
   const actionData = useParsedActionData<Loan>();
 
   return (
-    <Modal title="Reject this loan" closeTo="./..">
-      <p>
-        Are you sure you want to reject this loan? If yes, provide a reason why
-        you rejected it.
-      </p>
+    <Modal title={_("reject-title", { entity: "loan" })} closeTo="./..">
+      <T id="reject-text" vars={{ entity: "loan" }}>
+        <p>
+          Are you sure you want to reject this loan? If yes, provide a reason
+          why you rejected it.
+        </p>
+      </T>
       <Form
         method="post"
         data={actionData}
         schema={[
           {
             component: "textarea",
-            label: "Reason why you rejected this loan",
+            label: _("reason-why-rejected", { entity: "loan" }),
             required: true,
             name: "message",
             defaultValue: loan.message ?? undefined,
@@ -50,13 +54,13 @@ const RejectLoan = () => {
                 component: "button",
                 type: "submit",
                 name: "submit",
-                children: "Reject",
-                submitting: "Rejecting...",
+                children: _("reject"),
+                submitting: _("rejecting"),
               },
               {
                 component: "button",
                 to: "./.." as any,
-                children: "Cancel",
+                children: _("cancel"),
                 name: "cancel",
                 variant: "inline",
               },

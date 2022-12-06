@@ -14,7 +14,7 @@ import {
 } from "~/components/templates/deposit";
 
 import { count } from "~/lib/db";
-import { T } from "~/lib/l10n";
+import { T, useFluent } from "~/lib/l10n";
 import { getAuthenticatedUser, supabaseClient } from "~/lib/supabase";
 
 interface LoaderData {
@@ -24,6 +24,7 @@ interface LoaderData {
 }
 
 const Deposits = () => {
+  const { _ } = useFluent();
   const { this_month, newer, updated } = useLoaderData<LoaderData>();
 
   const columns = useDepositColumns({ status: false });
@@ -42,14 +43,16 @@ const Deposits = () => {
         <Spacer y={0.5} />
 
         <Stack direction="row" gap={8}>
-          <Button
-            to="/leader/deposits/history"
-            prefix={<Icons.Calendar />}
-            variant="inline"
-            size="small"
-          >
-            History
-          </Button>
+          <T id="history">
+            <Button
+              to="/leader/deposits/history"
+              prefix={<Icons.Calendar />}
+              variant="inline"
+              size="small"
+            >
+              History
+            </Button>
+          </T>
         </Stack>
 
         <Spacer y={0.5} />
@@ -59,20 +62,22 @@ const Deposits = () => {
         cards={[
           {
             title: prettyNumber(newer.length),
-            subtitle: "New Deposits",
+            subtitle: _("deposit-state", { state: "new" }),
           },
           {
             title: prettyNumber(updated.length),
-            subtitle: "Updated Deposits",
+            subtitle: _("deposit-state", { state: "updated" }),
           },
           {
             title: prettyNumber(this_month),
-            subtitle: "Deposits this month",
+            subtitle: _("deposits-this-month"),
           },
         ]}
       />
       <Spacer />
-      <h3>New deposits</h3>
+      <T id="deposit-state" vars={{ state: "new" }}>
+        <h3>New deposits</h3>
+      </T>
       <Table
         keyColumn="id"
         columns={columns}
@@ -80,7 +85,9 @@ const Deposits = () => {
         empty="Nothing"
       />
       <Spacer />
-      <h3>Updated deposits</h3>
+      <T id="deposit-state" vars={{ state: "updated" }}>
+        <h3>Updated deposits</h3>
+      </T>
       <Table
         keyColumn="id"
         columns={columns}

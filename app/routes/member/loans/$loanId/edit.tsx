@@ -79,7 +79,10 @@ export const action: ActionFunction = async ({ request, params }) => {
     const loan = loanSchema.parse(values);
     const { data, error } = await supabase
       .from("loan")
-      .update(loan)
+      .update({
+        ...loan,
+        needs_review: true,
+      })
       .not("confirmed", "is", true)
       .eq("deleted", false)
       .eq("id", parseNumber(params.loanId))

@@ -41,41 +41,47 @@ const Admin = () => {
   return (
     <div style={{ maxWidth: 1300 }}>
       <T id="leader-dashboard">
-        <Text tag="h2">Group Leader Dashboard</Text>
+        <Text tag="h1">Group Leader Dashboard</Text>
       </T>
       <Spacer />
-      <Description title="Members">
-        Information about members
-      </Description>
+      <T id="info-text" vars={{ entity: "member" }}>
+        <Description title={_("members")}>
+          Information about members
+        </Description>
+      </T>
       <StatusCards
         keyProp="subtitle"
         cards={[
           {
             title: prettyNumber(count.activeMembers),
-            subtitle: "Active Members",
-            link: "View all active members",
-            to: "/leader/members?active",
+            subtitle: _("active-members"),
+            link: _("view-all-active-members"),
+            to: "/leader/members?show=active",
           },
           {
             title: prettyNumber(count.inActiveMembers),
-            subtitle: <WithWarning text="Inactive Members" />,
-            link: "View all inactive members",
-            to: "/leader/members/?inactive",
+            subtitle: <WithWarning text={_("inactive-members")} />,
+            link: _("view-all-inactive-members"),
+            to: "/leader/members/?show=inactive",
           },
         ]}
       />
       <Spacer />
-      <Description title="Contributions">
-        <p>Information about contributions</p>
+      <Description title={_("contributions")}>
+        <T id="info-text" vars={{ entity: "contribution" }}>
+          <p>Information about contributions</p>
+        </T>
         <Spacer block={0.25} />
         <Stack gap={8} row wrap>
-          <Button
-            to="/leader/contributions"
-            prefix={<Icons.Info />}
-            size="small"
-          >
-            Contributions
-          </Button>
+          <T id="contributions">
+            <Button
+              to="/leader/contributions"
+              prefix={<Icons.Info />}
+              size="small"
+            >
+              Contributions
+            </Button>
+          </T>
         </Stack>
       </Description>
       <StatusCards
@@ -83,30 +89,40 @@ const Admin = () => {
         cards={[
           {
             title: prettyNumber(contributions.newer),
-            subtitle: <WithWarning text="New contributions" />,
+            subtitle: (
+              <WithWarning text={_("contribution-state", { state: "new" })} />
+            ),
           },
           {
             title: prettyNumber(contributions.updated),
-            subtitle: <WithWarning text="Updated contributions" />,
+            subtitle: (
+              <WithWarning
+                text={_("contribution-state", { state: "updated" })}
+              />
+            ),
           },
           {
             title: prettyNumber(contributions.this_month),
-            subtitle: "Contributions this month",
+            subtitle: _("contributions-this-month"),
           },
         ]}
       />
       <Spacer />
-      <Description title="Loans">
-        <p>Information about loans</p>
+      <Description title={_("loans")}>
+        <T id="info-text" vars={{ entity: "loan" }}>
+          <p>Information about loans</p>
+        </T>
         <Spacer block={0.25} />
         <Stack gap={8} row wrap>
-          <Button
-            to="/leader/loans"
-            prefix={<Icons.Info />}
-            size="small"
-          >
-            Loans
-          </Button>
+          <T id="loans">
+            <Button
+              to="/leader/loans"
+              prefix={<Icons.Info />}
+              size="small"
+            >
+              Loans
+            </Button>
+          </T>
         </Stack>
       </Description>
       <StatusCards
@@ -114,15 +130,17 @@ const Admin = () => {
         cards={[
           {
             title: prettyNumber(loans.newer),
-            subtitle: <WithWarning text="New loans" />,
+            subtitle: <WithWarning text={_("loan-state", { state: "new" })} />,
           },
           {
             title: prettyNumber(loans.updated),
-            subtitle: <WithWarning text="Updated loans" />,
+            subtitle: (
+              <WithWarning text={_("loan-state", { state: "updated" })} />
+            ),
           },
           {
             title: prettyNumber(loans.this_month),
-            subtitle: "Loans this month",
+            subtitle: _("loans-this-month"),
           },
         ]}
       />

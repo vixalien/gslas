@@ -113,6 +113,58 @@ male = Male
 female = Female
 other = Other
 
-# member
+### titles
+create-member = Create Member account
+leader-dashboard = Group Leader dashboard
+leader = Group Leader
+members = Members
+notifications = Notifications
+groups = Groups
 
-## dashboard
+### actions
+submitting-member = Creating Member...
+
+### fields
+active = Active
+deleted = Deleted
+
+
+info-text = {$entity ->
+ *[member] Information about members
+  [contribution] Information about contributions
+  [loan] Information about loans
+}
+
+active-members = Active members
+inactive-members = Inactive members
+view-all-active-members = Active members
+view-all-inactive-members = Inactive members
+
+member-title = {$filter ->
+ *[all] All member accounts
+  [active] Active member accounts
+  [inactive] Inactive member accounts
+  [deleted] Deleted member accounts
+}
+
+show-member = {$filter ->
+ *[all] Show all member accounts
+  [active] Show active member accounts
+  [inactive] Show inactive member accounts
+  [deleted] Show deleted member accounts
+}
+
+update = Update
+updating = Updating...
+
+empty-member-search = Your search didn't match any members
+no-members = No members
+
+search = Search
+
+all-filter = All
+all-many-filter = All
+active-filter = Active
+inactive-filter = Inactive
+
+edit-member = Edit member

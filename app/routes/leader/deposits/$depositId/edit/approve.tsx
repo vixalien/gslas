@@ -9,16 +9,20 @@ import { parseNumber } from "written";
 import { Deposit } from "~/components/templates/deposit";
 import Modal from "~/components/organisms/modal";
 
-import { getAuthenticatedUser, supabase, supabaseClient } from "~/lib/supabase";
+import { getAuthenticatedUser, supabaseClient } from "~/lib/supabase";
 import Form from "~/components/organisms/form";
 import { normalizeErrors } from "~/lib/data";
+import { T, useFluent } from "~/lib/l10n";
 
 const ApproveDeposit = () => {
+  const { _ } = useFluent();
   return (
-    <Modal title="Approve this deposit" closeTo="./..">
-      <p>
-        Are you sure you want to approve this deposit?
-      </p>
+    <Modal title={_("approve-title", { entity: "deposit" })} closeTo="./..">
+      <T id="approve-text" vars={{ entity: "deposit" }}>
+        <p>
+          Are you sure you want to approve this deposit?
+        </p>
+      </T>
       <Form
         method="post"
         schema={[
@@ -32,13 +36,13 @@ const ApproveDeposit = () => {
                 component: "button",
                 type: "submit",
                 name: "submit",
-                children: "Approve",
-                submitting: "Approving...",
+                children: _("approve"),
+                submitting: _("approving"),
               },
               {
                 component: "button",
                 to: "./.." as any,
-                children: "Cancel",
+                children: _("cancel"),
                 name: "cancel",
                 variant: "inline",
               },

@@ -12,13 +12,21 @@ import Modal from "~/components/organisms/modal";
 import { getAuthenticatedUser, supabaseClient } from "~/lib/supabase";
 import Form from "~/components/organisms/form";
 import { normalizeErrors } from "~/lib/data";
+import { T, useFluent } from "~/lib/l10n";
 
 const ApproveContribution = () => {
+  const { _ } = useFluent();
+
   return (
-    <Modal title="Approve this contribution" closeTo="./..">
-      <p>
-        Are you sure you want to approve this contribution?
-      </p>
+    <Modal
+      title={_("approve-title", { entity: "contribution" })}
+      closeTo="./.."
+    >
+      <T id="approve-text" vars={{ entity: "contribution" }}>
+        <p>
+          Are you sure you want to approve this contribution?
+        </p>
+      </T>
       <Form
         method="post"
         schema={[
@@ -32,13 +40,13 @@ const ApproveContribution = () => {
                 component: "button",
                 type: "submit",
                 name: "submit",
-                children: "Approve",
-                submitting: "Approving...",
+                children: _("approve"),
+                submitting: _("approving"),
               },
               {
                 component: "button",
                 to: "./.." as any,
-                children: "Cancel",
+                children: _("cancel"),
                 name: "cancel",
                 variant: "inline",
               },

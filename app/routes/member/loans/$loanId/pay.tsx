@@ -25,11 +25,9 @@ import {
   ViewBriefLoan,
 } from "~/components/templates/loan";
 
-import { getAuthenticatedUser, supabase, supabaseClient } from "~/lib/supabase";
-import { parseNumber, prettyPrice } from "written";
-import Stack from "~/components/atoms/stack";
-import { prettyDate } from "~/lib/date";
+import { getAuthenticatedUser, supabaseClient } from "~/lib/supabase";
 import { getFormObject, normalizeErrors } from "~/lib/data";
+import { T } from "~/lib/l10n";
 
 interface Data {
   loan: LoanWithDeposits;
@@ -41,7 +39,9 @@ export const ViewLoan = () => {
   return (
     <div style={{ maxWidth: 600 }}>
       <>
-        <h1>Pay for loan</h1>
+        <T id="pay-for-loan">
+          <h1>Pay for loan</h1>
+        </T>
         <Spacer />
         <ViewBriefLoan loan={loan} />
       </>

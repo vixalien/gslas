@@ -7,7 +7,7 @@ import {
   GroupedContribution,
 } from "~/components/templates/contribution";
 
-import { getAuthenticatedUser, supabase, supabaseClient } from "~/lib/supabase";
+import { getAuthenticatedUser, supabaseClient } from "~/lib/supabase";
 
 export const Contributions = () => {
   const data = useLoaderData<

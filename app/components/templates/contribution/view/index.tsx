@@ -127,21 +127,25 @@ export const ContributionPage = (
               )
               : (
                 <>
-                  <Button
-                    to={`/leader/contributions/${contribution.id}/edit/approve`}
-                    prefix={<Icons.TickInline />}
-                    disabled={contribution.confirmed === true}
-                  >
-                    Approve
-                  </Button>
-                  <Button
-                    to={`/leader/contributions/${contribution.id}/edit/reject`}
-                    prefix={<Icons.CrossInline />}
-                    disabled={contribution.confirmed === false}
-                    variant="inline"
-                  >
-                    Reject
-                  </Button>
+                  <T id="approve">
+                    <Button
+                      to={`/leader/contributions/${contribution.id}/edit/approve`}
+                      prefix={<Icons.TickInline />}
+                      disabled={contribution.confirmed === true}
+                    >
+                      Approve
+                    </Button>
+                  </T>
+                  <T id="reject">
+                    <Button
+                      to={`/leader/contributions/${contribution.id}/edit/reject`}
+                      prefix={<Icons.CrossInline />}
+                      disabled={contribution.confirmed === false}
+                      variant="inline"
+                    >
+                      Reject
+                    </Button>
+                  </T>
                 </>
               )}
             <T id="delete">

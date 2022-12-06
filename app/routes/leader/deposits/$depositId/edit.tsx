@@ -10,6 +10,7 @@ import {
   DepositPage,
   DepositWithInitiatorAndLoan,
 } from "~/components/templates/deposit";
+import { T } from "~/lib/l10n";
 
 import { getAuthenticatedUser, supabaseClient } from "~/lib/supabase";
 
@@ -19,14 +20,16 @@ export const ViewDeposit = () => {
   return (
     <>
       <Stack>
-        <Button
-          to="/leader/deposits"
-          size="small"
-          variant="inline"
-          prefix={<Icons.LeftArrow />}
-        >
-          All deposits
-        </Button>
+        <T id="all-deposits">
+          <Button
+            to="/leader/deposits"
+            size="small"
+            variant="inline"
+            prefix={<Icons.LeftArrow />}
+          >
+            All deposits
+          </Button>
+        </T>
       </Stack>
       <Spacer />
       <DepositPage deposit={deposit} leader={true} />

@@ -1,4 +1,5 @@
 import { Link } from "@remix-run/react";
+import _ from "lodash";
 import { matchSorter } from "match-sorter";
 import { useCallback, useMemo, useState } from "react";
 import { capitalize } from "written";
@@ -31,6 +32,8 @@ export const MemberTable = (
   { members, showGroup = true, leader = false, supervisor = false }:
     MemberTableProps,
 ) => {
+  const { _ } = useFluent();
+
   const [search, setSearch] = useState("");
   const [activated, setActivated] = useState<"all" | true | false>("all");
 
@@ -57,12 +60,12 @@ export const MemberTable = (
         rows={rows}
         filters={[searchFilter, activatedFilter]}
         defaultRows={5}
-        empty={search ? "Your search didn't match any members" : "No members"}
+        empty={search ? _("empty-member-search") : _("no-members")}
       >
         <Stack row align="start" justify="flex-start" gap={12} wrap>
           <SearchInput
             width={200}
-            placeholder="Search"
+            placeholder={_("search")}
             size="small"
             value={search}
             onChange={(e) => {
@@ -72,15 +75,15 @@ export const MemberTable = (
           <Switch
             items={[
               {
-                name: "All",
+                name: _("all-filter"),
                 value: "all",
               },
               {
-                name: "Active",
+                name: _("active-filter"),
                 value: "true",
               },
               {
-                name: "Inactive",
+                name: _("inactive-filter"),
                 value: "false",
               },
             ]}
@@ -157,7 +160,18 @@ export const useMemberColumns = (
     {
       header: _("gender"),
       accessor: "gender",
-      format: capitalize,
+      format: (value: string) => {
+        switch (value) {
+          case "male":
+            return _("male");
+          case "female":
+            return _("female");
+          case "other":
+            return _("other");
+          default:
+            return capitalize(value);
+        }
+      },
     },
     ...((props.showGroup)
       ? [{

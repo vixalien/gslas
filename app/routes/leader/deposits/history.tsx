@@ -6,7 +6,7 @@ import Stack from "~/components/atoms/stack";
 import Button from "~/components/molecules/button";
 import Select from "~/components/molecules/select";
 import Table from "~/components/organisms/table";
-import { T } from "~/lib/l10n";
+import { T, useFluent } from "~/lib/l10n";
 import { getAuthenticatedUser, supabaseClient } from "~/lib/supabase";
 
 import {
@@ -14,14 +14,19 @@ import {
   useDepositColumns,
 } from "~/components/templates/deposit";
 
-const statusMap = new Map([
-  ["all", "All"],
-  ["not-yet-reviewed", "Not yet reviewed"],
-  ["approved", "Approved"],
-  ["rejected", "Rejected"],
-]);
+export const useStatusMap = () => {
+  const { _ } = useFluent();
+
+  return new Map([
+    ["all", _("all-many-filter")],
+    ["not-yet-reviewed", _("not-yet-reviewed")],
+    ["approved", _("approved")],
+    ["rejected", _("rejected")],
+  ]);
+};
 
 const DepositHistory = () => {
+  const { _ } = useFluent();
   const columns = useDepositColumns();
 
   const deposits = (useLoaderData<DepositWithInitiatorAndLoan[] | null>() ??
@@ -60,6 +65,8 @@ const DepositHistory = () => {
     }
   }, [status]);
 
+  const statusMap = useStatusMap()
+
   return (
     <Stack column align="stretch" style={{ maxWidth: 1300 }}>
       <Stack
@@ -76,7 +83,7 @@ const DepositHistory = () => {
       <form>
         <Stack row align="end" justify="flex-start" gap={12} wrap>
           <Select
-            label="Year"
+            label={_("year")}
             name="year"
             size="small"
             width={100}
@@ -90,7 +97,7 @@ const DepositHistory = () => {
             defaultValue={searchparams.get("year")!}
           />
           <Select
-            label="Month"
+            label={_("month")}
             name="month"
             size="small"
             width={100}
@@ -103,7 +110,7 @@ const DepositHistory = () => {
             }))}
             defaultValue={searchparams.get("month")!}
           />
-          <Button children="Update" size="small" />
+          <Button children={_("update")} size="small" />
         </Stack>
       </form>
       <Spacer block={0.5} />
@@ -116,10 +123,9 @@ const DepositHistory = () => {
           <Select
             size="small"
             width={200}
-            label="Filter by member"
-            placeholder="Filter by member"
+            label={_("filter-by-member")}
             options={[
-              { text: "All", value: "all" },
+              { text: _("all-filter"), value: "all" },
               ...depositMembers.map((e) => ({
                 text: e.names,
                 value: e.id,
@@ -130,8 +136,7 @@ const DepositHistory = () => {
           <Select
             size="small"
             width={200}
-            label="Filter by status"
-            placeholder="Filter by status"
+            label={_("filter-by-status")}
             options={Array.from(statusMap.keys()).map((e) => ({
               text: statusMap.get(e)!,
               value: e,

@@ -27,23 +27,23 @@ export const useBriefLoanColumns: (
 
   return [
     {
-      header: "Application Date",
+      header: _("application-date"),
       accessor: "created_at",
       format: (date) => prettyDateTime(new Date(date)),
     },
     {
-      header: "Name of loan",
+      header: _("name-of-loan"),
       accessor: "name",
       format: OrBlankComponent(),
     },
 
     {
-      header: "Monthly loan",
+      header: _("monthly-loan"),
       accessor: "monthly",
       format: BooleanIndicator(),
     },
     {
-      header: "Amount paid monthly",
+      header: _("amount-paid-monthly"),
       accessor: "monthly_amount",
       format: (amount, row) =>
         prettyPrice(amount, {
@@ -303,13 +303,15 @@ export const useLeaderLoanColumns: (
       getValue: (row) => {
         return (
           <Stack>
-            <Button
-              size="small"
-              to={`/leader/loans/${row.id}/edit`}
-              prefix={<Icons.Edit />}
-            >
-              Edit
-            </Button>
+            <T id="edit">
+              <Button
+                size="small"
+                to={`/leader/loans/${row.id}/edit`}
+                prefix={<Icons.Edit />}
+              >
+                Edit
+              </Button>
+            </T>
           </Stack>
         );
       },
@@ -330,6 +332,7 @@ interface LoanProps extends GetLoanColumnProps {
 export const LoanPage = (
   { loan, leader = false, ...props }: LoanProps,
 ) => {
+  const { _ } = useFluent();
   const disabled = loan.confirmed === true;
   const loanColumns = leader
     ? useLeaderLoanColumns({ details: true })
@@ -355,12 +358,14 @@ export const LoanPage = (
                   <>
                     {loan.confirmed
                       ? (
-                        <Button
-                          to={`/member/loans/${loan.id}/pay`}
-                          prefix={<Icons.Pass />}
-                        >
-                          Pay
-                        </Button>
+                        <T id="pay">
+                          <Button
+                            to={`/member/loans/${loan.id}/pay`}
+                            prefix={<Icons.Pass />}
+                          >
+                            Pay
+                          </Button>
+                        </T>
                       )
                       : null}
                     <T id="edit">
@@ -376,21 +381,25 @@ export const LoanPage = (
                 )
                 : (
                   <>
-                    <Button
-                      to={`/leader/loans/${loan.id}/edit/approve`}
-                      prefix={<Icons.TickInline />}
-                      disabled={loan.confirmed === true}
-                    >
-                      Approve
-                    </Button>
-                    <Button
-                      to={`/leader/loans/${loan.id}/edit/reject`}
-                      prefix={<Icons.CrossInline />}
-                      disabled={loan.confirmed === false}
-                      variant="inline"
-                    >
-                      Reject
-                    </Button>
+                    <T id="approve">
+                      <Button
+                        to={`/leader/loans/${loan.id}/edit/approve`}
+                        prefix={<Icons.TickInline />}
+                        disabled={loan.confirmed === true}
+                      >
+                        Approve
+                      </Button>
+                    </T>
+                    <T id="reject">
+                      <Button
+                        to={`/leader/loans/${loan.id}/edit/reject`}
+                        prefix={<Icons.CrossInline />}
+                        disabled={loan.confirmed === false}
+                        variant="inline"
+                      >
+                        Reject
+                      </Button>
+                    </T>
                   </>
                 )}
 
@@ -417,17 +426,17 @@ export const LoanPage = (
               <>
                 <Spacer />
                 <Stack column gap={0}>
-                  <Description title="Amount to pay this month">
+                  <Description title={_("amount-to-pay-this-month")}>
                     {prettyPrice(loan.monthly_amount!, {
                       currency: loan.currency.toUpperCase(),
                     })}
                   </Description>
-                  <Description title="Pay before">
+                  <Description title={_("pay-before")}>
                     {prettyDate(last_date.toDate())}
                   </Description>
                   <Description
-                    title="Balance"
-                    tooltip="Includes fines and overpay"
+                    title={_("balance")}
+                    tooltip={_("balance-text")}
                   >
                     {prettyPrice(total_balance, {
                       currency: loan.currency.toUpperCase(),
@@ -445,7 +454,9 @@ export const LoanPage = (
         ? (
           <div style={{ maxWidth: 1300 }}>
             <Spacer />
-            <h3>Deposit history</h3>
+            <T id="deposit-history">
+              <h3>Deposit history</h3>
+            </T>
             <Table
               rows={groups}
               columns={balancedDepositsColumns}
@@ -459,11 +470,12 @@ export const LoanPage = (
 };
 
 export const ViewBriefLoan = ({ loan }: { loan: LoanWithDeposits }) => {
+  const { _ } = useFluent();
   const briefLoanColumns = useBriefLoanColumns();
   const { last_date, total_balance } = groupDeposits(loan);
 
   return (
-    <Card title="Loan details">
+    <Card title={_("loan-details")}>
       <Keyset
         row={loan}
         columns={briefLoanColumns}
@@ -474,15 +486,15 @@ export const ViewBriefLoan = ({ loan }: { loan: LoanWithDeposits }) => {
           <>
             <Spacer />
             <Stack column gap={0}>
-              <Description title="Amount to pay this month">
+              <Description title={_("amount-to-pay-this-month")}>
                 {prettyPrice(loan.monthly_amount!, {
                   currency: loan.currency.toUpperCase(),
                 })}
               </Description>
-              <Description title="Pay before">
+              <Description title={_("pay-before")}>
                 {prettyDate(last_date.toDate())}
               </Description>
-              <Description title="Outstanding balance">
+              <Description title={_("outstanding-balance")}>
                 {prettyPrice(total_balance, {
                   currency: loan.currency.toUpperCase(),
                 })}

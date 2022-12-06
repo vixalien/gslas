@@ -1,7 +1,7 @@
 import { json, LoaderFunction } from "@remix-run/node";
 import { useLoaderData } from "@remix-run/react";
 
-import { Loan, LoanPage, LoanWithDeposits } from "~/components/templates/loan";
+import { LoanPage, LoanWithDeposits } from "~/components/templates/loan";
 
 import { getAuthenticatedUser, supabaseClient } from "~/lib/supabase";
 

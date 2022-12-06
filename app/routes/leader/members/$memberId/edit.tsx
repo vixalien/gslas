@@ -20,10 +20,12 @@ import {
   memberSelect,
   Warnings,
 } from "~/components/templates/member";
+import { T, useFluent } from "~/lib/l10n";
 
 type WithGroups = { groups: Pick<Group, "id" | "name" | "province">[] };
 
 const MemberView = () => {
+  const { _ } = useFluent();
   const loaderData = useParsedLoaderData<MemberWithGroup, WithGroups>();
   const actionData = useParsedActionData<MemberWithGroup, WithGroups>();
 
@@ -44,7 +46,9 @@ const MemberView = () => {
 
   return (
     <Stack column style={{ maxWidth: 600 }} align="stretch">
-      <h1>Edit Member</h1>
+      <T id="edit-member">
+        <h2>Edit Member</h2>
+      </T>
 
       <Warnings
         terminated={loaderData.values.terminated ?? false}
@@ -53,9 +57,8 @@ const MemberView = () => {
       />
       <EditMember
         data={actionData.hasErrors ? actionData : loaderData}
-        button="Update Member"
-        submitting="Updating Member..."
-        groups={actionData.raw?.groups || loaderData.raw?.groups || []}
+        button={_("update")}
+        submitting={_("updating")}
         editing={true}
         leader={true}
       />
@@ -97,7 +100,6 @@ const memberSchema = z.object({
     },
   }),
   idcard: z.string().length(16, "must be 16 digits").transform(Number),
-  group_id: z.string().transform(Number),
   active: z.preprocess((val) => !!val, z.boolean()).default(false),
   leader: z.preprocess((val) => !!val, z.boolean()).default(false),
   terminated: z.preprocess((val) => !!val, z.boolean()).default(false),

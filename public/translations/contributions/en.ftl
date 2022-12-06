@@ -37,6 +37,8 @@ contribution-state = {$state ->
   *[normal] ${-contributions-uppercase}
    [pending] Pending {-contributions-lowercase}
    [declined] Declined {-contributions-lowercase}
+   [new] New {-contributions-lowercase}
+   [updated] Updated {-contributions-lowercase}
 }
 contribution-state-text = {$state ->
   *[normal] Your {-contributions-lowercase}.
@@ -61,21 +63,41 @@ contrib-cash = Cash
 contrib-momo = Mobile money
 contrib-other = Other
 
-# leader
+contributions-this-month = Contributions this month
 
-## dashboard
+nothing = Nothing
 
-### titles
-create-member = Create Member account
-leader-dashboard = Group Leader dashboard
-leader = Group Leader
-members = Members
-notifications = Notifications
-groups = Groups
+filter-by-member = Filter by member
+filter-by-status = Filter by status
 
-### actions
-submitting-member = Creating Member...
+approving = Approving...
+rejecting = Rejecting...
+cancel = Cancel
+approve-title = {$entity ->
+ *[contribution] Approve this contribution?
+  [loan] Approve this loan?
+  [deposit] Approve this deposit?
+}
+approve-text = {$entity ->
+ *[contribution] Are you sure you want to approve this contribution?
+  [loan] Are you sure you want to approve this loan?
+  [deposit] Are you sure you want to approve this deposit?
+}
+reject-title = {$entity ->
+ *[contribution] Reject this contribution?
+  [loan] Reject this loan?
+  [deposit] Reject this deposit?
+}
+reject-text = {$entity ->
+ *[contribution] Are you sure you want to reject this contribution? If yes, provide a reason why you rejected it.
+  [loan] Are you sure you want to reject this loan? If yes, provide a reason why you rejected it.
+  [deposit] Are you sure you want to reject this deposit? If yes, provide a reason why you rejected it.
+}
+reason-why-rejected = {$entity ->
+ *[contribution] Reason why you rejected this contribution
+  [loan] Reason why you rejected this loan
+  [deposit] Reason why you rejected this deposit
+}
 
-### fields
-active = Active
-deleted = Deleted
+all-contributions = All contributions
+actions = Ibikorwa

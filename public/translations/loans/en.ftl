@@ -38,6 +38,8 @@ loan-state = {$state ->
    [pending] Pending {-loans-lowercase}
    [declined] Declined {-loans-lowercase}
    [outstanding] Outstanding {-loans-lowercase}
+   [new] New {-loans-lowercase}
+   [updated] Updated {-loans-lowercase}
 }
 loan-state-text = {$state ->
   *[normal] Your {-loans-lowercase}.
@@ -70,6 +72,11 @@ months-to-repay = Months to repay
 monthly-loan = Monthly loan
 application-date = Application date
 
+amount-to-pay-this-month = Amount to pay this month
+pay-before = Pay before
+balance = Balance
+balance-text = Includes fine and overpay
+
 name = Name
 monthly = Monthly
 actions = Actions
@@ -77,6 +84,51 @@ details = Details
 paid-over-total-amount = Paid / Total amount
 status = Status
 
+pay = Ishyura
+approve = Approve
+reject = Reject
+
 approved = Approved
 declined = Declined
 rejected = Rejected
+
+pay = Pay
+
+pay-for-loan = Pay for loan
+loan-details = Loan details
+
+deposit = {$format ->
+ *[action] Pay
+}
+submitting-deposit = Paying...
+
+deposit-method = Deposit Method
+deposit-history = Deposit history
+
+year = Umwaka
+month = Ukwezi
+number-of-deposits = Number of deposits
+total-deposited-amount = Total deposited amount (RWF)
+fined-amount = Fines
+
+loans-this-month = Loans this month
+
+all-loans = All loans
+
+deposits = Deposits
+loan = Loan
+
+-deposits-lowercase = deposits
+-deposits-uppercase = Deposits
+
+deposit-state = {$state ->
+  *[normal] ${-deposits-uppercase}
+   [pending] Pending {-deposits-lowercase}
+   [declined] Declined {-deposits-lowercase}
+   [new] New {-deposits-lowercase}
+   [updated] Updated {-deposits-lowercase}
+}
+deposits-this-month = Deposits this month
+
+all-deposits = All deposits
+view-deposit = View deposit
