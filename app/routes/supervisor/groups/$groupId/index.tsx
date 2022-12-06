@@ -4,7 +4,7 @@ import { useLoaderData } from "@remix-run/react";
 import type { GroupWithMembers } from "~/components/templates/group";
 import { groupFields, GroupPage } from "~/components/templates/group";
 
-import { supabase, supabaseClient } from "~/lib/supabase";
+import { supabaseClient } from "~/lib/supabase";
 
 const GroupView = () => {
   const data = useLoaderData<LoaderData>();

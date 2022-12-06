@@ -57,7 +57,8 @@ export const groupDeposits = (loan: LoanWithDeposits) => {
   const groups: BalancedDeposits[] = [];
   let cumulative_balance = 0;
 
-  const fine = 100;
+  // const fine = 100;
+  const fine = 0;
 
   for (
     let i = toStartOfMonth(loan.confirmed_at);

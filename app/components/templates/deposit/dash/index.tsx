@@ -3,7 +3,7 @@ import dayjs from "dayjs";
 import { prettyPrice } from "written";
 import { Column } from "~/components/organisms/table";
 import { getMonthName } from "~/lib/date";
-import { useFluent } from "~/lib/l10n";
+import { l10nHelper, useFluent } from "~/lib/l10n";
 import { BalancedDeposits, GroupedDeposit } from "../data";
 
 export const useGroupedDepositsColumns = (): Column<GroupedDeposit>[] => {
@@ -37,7 +37,11 @@ export const useBalancedDepositsColumns = (): Column<BalancedDeposits>[] => {
     {
       header: _("month"),
       accessor: "month",
-      format: (e) => getMonthName(dayjs().set("month", e).toDate()),
+      format: (e) =>
+        getMonthName(
+          dayjs().set("month", e).toDate(),
+          l10nHelper.currentLocales[0],
+        ),
     },
     {
       header: _("number-of-deposits"),
@@ -49,10 +53,10 @@ export const useBalancedDepositsColumns = (): Column<BalancedDeposits>[] => {
       accessor: "total",
       numeral: true,
     },
-    {
-      header: _("fined-amount"),
-      accessor: "fine",
-      numeral: true,
-    },
+    // {
+    //   header: _("fined-amount"),
+    //   accessor: "fine",
+    //   numeral: true,
+    // },
   ];
 };

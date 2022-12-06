@@ -124,12 +124,12 @@ export const EditLoan = (
               name: "loan-details",
               children: (
                 <Stack column gap={0}>
-                  <Description title={_("max-loan-amount")}>
+                  {/* <Description title={_("max-loan-amount")}>
                     RWF 50,000
                   </Description>
                   <Description title={_("interest-rate")}>
                     10%
-                  </Description>
+                  </Description> */}
                   {monthly
                     ? (
                       <Description title={_("months-to-repay")}>
