@@ -29,9 +29,15 @@ import {
   AppLocalizationProvider,
   l10nHelper,
   LOCALE_KEY_NAME,
+  useFluent,
 } from "./lib/l10n";
 import { negotiateLanguages } from "@fluent/langneg";
 import { useEffect, useMemo } from "react";
+import Button from "./components/molecules/button";
+import LanguageSwitcher from "./components/templates/nav/language-switcher";
+import { Sidebar } from "./components/organisms/navbar";
+import Icons from "./components/atoms/icons";
+import Stack from "./components/atoms/stack";
 
 export function links() {
   return [
@@ -194,3 +200,62 @@ export function ErrorBoundary({ error, ...data }: any) {
     </html>
   );
 }
+
+export const CatchComponent = () => {
+  const { _ } = useFluent();
+
+  return (
+    <html lang="en">
+      <head>
+        <Meta />
+        <Links />
+        <noscript>
+          <style>{`.iff-javascript-enabled{display:none;}`}</style>
+        </noscript>
+      </head>
+      <body>
+        <CustomApp>
+          <AppLocalizationProvider languages={[]} messages={[]}>
+            <Sidebar
+              title={name}
+              links={[
+                {
+                  text: _("login"),
+                  to: "/session/login",
+                },
+                {
+                  text: _("signup"),
+                  to: "/session/signup",
+                },
+              ]}
+              content={
+                <Stack column>
+                  <h1>404 - Not Found</h1>
+                  <Spacer />
+                  <Button to="/" prefix={<Icons.LeftArrow />}>
+                    Back to {name}
+                  </Button>
+                </Stack>
+              }
+              extra={<LanguageSwitcher />}
+            />
+          </AppLocalizationProvider>
+        </CustomApp>
+      </body>
+    </html>
+  );
+};
+
+export const CatchBoundary = () => {
+  // const { languages, messages } = useLoaderData<
+  //   { languages: string[]; messages: [string, string][] }
+  // >();
+
+  return (
+    <>
+      <AppLocalizationProvider languages={[]} messages={[]}>
+        <CatchComponent />
+      </AppLocalizationProvider>
+    </>
+  );
+};

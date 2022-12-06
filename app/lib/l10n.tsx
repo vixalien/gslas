@@ -39,13 +39,13 @@ class LocalizationHelper extends EventTarget {
   };
 
   paths = [
-    "deposits",
-    "members",
-    "supervisors",
+    // "deposits",
+    // "members",
+    // "supervisors",
     "loans",
     "contributions",
     "dashboard",
-    "session",
+    // "session",
     "account",
     "general",
   ] as const;
