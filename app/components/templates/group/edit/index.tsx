@@ -169,13 +169,6 @@ export const EditGroup = (
             min: 10,
           },
           {
-            component: "input",
-            name: "fines",
-            label: "Fines",
-            required: true,
-            type: "number",
-          },
-          {
             component: "spacer",
             name: "address-spacer",
             block: 0.5,
