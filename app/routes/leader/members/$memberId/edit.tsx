@@ -70,15 +70,19 @@ export default MemberView;
 
 export const loader: LoaderFunction = async ({ request, params }) => {
   const { supabase } = await supabaseClient(request);
+  const user = await getAuthenticatedUser(request, supabase);
   const id = params.memberId;
 
   const { data, error } = await supabase
     .from("member")
     .select(memberSelect)
-    .eq("id", id);
+    .eq("id", id)
+    .eq("group_id", user.group_id);
+
   const { data: groups, error: groupErrors } = await supabase
     .from("group")
-    .select("id,name,province");
+    .select("id,name,province")
+    .eq("id", user.group_id);
 
   if (error || groupErrors) throw error || groupErrors;
   const member = data[0];
@@ -107,6 +111,7 @@ const memberSchema = z.object({
 
 export const action: ActionFunction = async ({ request, params }) => {
   const { supabase } = await supabaseClient(request);
+  const user = await getAuthenticatedUser(request, supabase);
   if (!params.memberId) throw new Response("Not Found", { status: 404 });
 
   const id = params.memberId;
@@ -114,14 +119,16 @@ export const action: ActionFunction = async ({ request, params }) => {
 
   const { data: groups, error: groupErrors } = await supabase
     .from("group")
-    .select("id,name,province");
+    .select("id,name,province")
+    .eq("id", user.group_id);
 
   try {
     const member = memberSchema.parse(values);
     const { data, error } = await supabase
       .from("member")
       .update(member)
-      .match({ id });
+      .match({ id })
+      .eq("group_id", user.group_id);
 
     if (member.email) {
       const { error } = await supabase

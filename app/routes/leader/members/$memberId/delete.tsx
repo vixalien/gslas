@@ -1,9 +1,10 @@
 import type { LoaderFunction } from "@remix-run/node";
 import { redirect } from "@remix-run/node";
-import { supabaseClient } from "~/lib/supabase";
+import { getAuthenticatedUser, supabaseClient } from "~/lib/supabase";
 
 export const loader: LoaderFunction = async ({ params, request }) => {
   const { supabase } = await supabaseClient(request);
+  const user = await getAuthenticatedUser(request, supabase);
   const reactivate = new URL(request.url).searchParams.has("reactivate");
 
   const id = params.memberId;
@@ -16,7 +17,8 @@ export const loader: LoaderFunction = async ({ params, request }) => {
   const { error } = await supabase
     .from("member")
     .update({ terminated: !reactivate })
-    .match({ id });
+    .match({ id })
+    .eq("group_id", user.group_id);
 
   if (error) throw error;
 

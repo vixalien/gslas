@@ -17,7 +17,7 @@ import Spinner from "~/components/atoms/spinner";
 import type { MemberWithGroup } from "~/components/templates/member";
 import { MemberTable } from "~/components/templates/member";
 
-import { supabaseClient } from "~/lib/supabase";
+import { getAuthenticatedUser, supabaseClient } from "~/lib/supabase";
 import { T, useFluent } from "~/lib/l10n";
 
 const Members = () => {
@@ -123,6 +123,7 @@ interface LoaderData {
 
 export const loader: LoaderFunction = async ({ request }) => {
   const { supabase } = await supabaseClient(request);
+  const user = await getAuthenticatedUser(request, supabase);
   const show = new URL(request.url).searchParams.get("show");
 
   let query = supabase
@@ -130,6 +131,7 @@ export const loader: LoaderFunction = async ({ request }) => {
     .select(
       "id,names,phone,email,idcard,gender,active,leader,group!group_id(name,id)",
     )
+    .eq("group_id", user.group_id)
     .eq("terminated", show === "deleted" ? true : false);
 
   if (show === "active" || show === "inactive") {
