@@ -135,7 +135,7 @@ export default function Login() {
             <h5>No account yet?</h5>
           </T>
           <T id="signup">
-            <Button variant="inline" to="/supervisor-auth/signup" flex>
+            <Button variant="inline" to="/su/signup" flex>
               Sign Up
             </Button>
           </T>

@@ -170,7 +170,7 @@ export const _getNextURL = (
     : new URL(reqURL);
 
   return (url.host === reqURL.host &&
-      ["/supervisor-auth/login", "/"].includes(url.pathname))
+      ["/su/login", "/"].includes(url.pathname))
     ? undefined
     : url;
 };
@@ -184,7 +184,7 @@ export const getAuthenticatedSupervisor = async (
     const next = _getNextURL(request);
 
     throw redirect(
-      `/supervisor-auth/login${
+      `/su/login${
         next ? `?next=${encodeURIComponent(next.pathname)}` : ""
       }`,
     );

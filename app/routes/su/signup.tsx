@@ -55,7 +55,7 @@ export const action: ActionFunction = async ({ request }) => {
   try {
     await signUp(supabase, values as Record<string, string>);
 
-    return redirect(`/supervisor-auth/login`);
+    return redirect(`/su/login`);
   } catch (errors) {
     return json({
       errors: normalizeErrors<keyof Supervisor>(errors),
