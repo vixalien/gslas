@@ -161,6 +161,11 @@ export const useSupervisorColumns = (
       numeral: true,
     },
     {
+      header: _("admin"),
+      accessor: "admin",
+      format: BooleanIndicator(),
+    },
+    {
       header: _("active"),
       accessor: "active",
       format: BooleanIndicator(),

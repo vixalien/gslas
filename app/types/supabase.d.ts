@@ -307,6 +307,7 @@ export interface Database {
           terminated_at: string | null
           terminated_by_id: string | null
           created_at: string | null
+          admin: boolean
         }
         Insert: {
           id?: string
@@ -322,6 +323,7 @@ export interface Database {
           terminated_at?: string | null
           terminated_by_id?: string | null
           created_at?: string | null
+          admin?: boolean
         }
         Update: {
           id?: string
@@ -337,6 +339,7 @@ export interface Database {
           terminated_at?: string | null
           terminated_by_id?: string | null
           created_at?: string | null
+          admin?: boolean
         }
       }
     }
@@ -346,11 +349,19 @@ export interface Database {
     Functions: {
       contributions_by_month: {
         Args: { iid: string; date: string }
-        Returns: Record<string, unknown>[]
+        Returns: {
+          contributions_number: number
+          total_amount: number
+          created_month: string
+        }[]
       }
       loans_by_month: {
         Args: { iid: string; date: string }
-        Returns: Record<string, unknown>[]
+        Returns: {
+          loans_number: number
+          total_amount: number
+          created_month: string
+        }[]
       }
     }
     Enums: {

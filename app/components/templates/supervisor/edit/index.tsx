@@ -166,16 +166,13 @@ export const EditSupervisor = (
             ...ifCondition(editing === true && profile === false, [
               {
                 component: "toggle",
-                label: "Active",
-                name: "active",
+                label: "Admin",
+                name: "admin",
               },
-            ]),
-
-            ...ifCondition(leader === true, [
               {
                 component: "toggle",
-                label: "Group Leader",
-                name: "leader",
+                label: "Active",
+                name: "active",
               },
             ]),
             {

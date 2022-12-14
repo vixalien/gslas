@@ -64,7 +64,7 @@ export const loader: LoaderFunction = async ({ request, params }) => {
 
   const { data, error } = await supabase
     .from("supervisor")
-    .select(supervisorSelect)
+    .select("*")
     .eq("id", id);
 
   if (error) throw error;
@@ -88,6 +88,7 @@ const supervisorSchema = z.object({
   }),
   idcard: z.string().length(16, "must be 16 digits").transform(Number),
   active: z.preprocess((val) => !!val, z.boolean()).default(false),
+  admin: z.preprocess((val) => !!val, z.boolean()).default(false),
   terminated: z.preprocess((val) => !!val, z.boolean()).default(false),
 });
 

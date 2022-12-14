@@ -85,7 +85,7 @@ export default function Login() {
                   User <b>{user.names}</b> is already logged in.{" "}
                 </>
               </T>
-              <Link to={next ? next : "/"} className="link-text text">
+              <Link to={next ? next : "/supervisor"} className="link-text text">
                 Go to {next ? "page" : "dashboard"}
               </Link>
             </Note>

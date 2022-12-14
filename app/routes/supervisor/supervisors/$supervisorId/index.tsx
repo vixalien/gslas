@@ -24,7 +24,7 @@ export const loader: LoaderFunction = async ({ request, params }) => {
 
   const { data, error } = await supabase
     .from("supervisor")
-    .select(supervisorSelect)
+    .select("*")
     .eq("id", id);
 
   if (error) throw error;

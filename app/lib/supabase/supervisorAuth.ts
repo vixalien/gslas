@@ -98,9 +98,8 @@ export const getRawSupervisor = async (supabase: SupabaseClient) => {
 };
 
 interface GetSupervisorProps {
-  group?: boolean;
   showTerminated?: boolean;
-  leader?: boolean;
+  admin?: boolean;
   /** Redirect to login page if unauthenticated */
   login?: boolean;
 }
@@ -185,13 +184,15 @@ export const getAuthenticatedSupervisor = async (
 
     throw redirect(
       `/su/login${
-        next ? `?next=${encodeURIComponent(next.pathname)}` : ""
+        (next && !options?.admin)
+          ? `?next=${encodeURIComponent(next.pathname)}`
+          : ""
       }`,
     );
   };
 
   const supervisor = await isAuthenticated(supabase, options ? options : true)
-    .catch((error) => {
+    .catch(() => {
       redirectToLogin();
     });
 
@@ -200,6 +201,9 @@ export const getAuthenticatedSupervisor = async (
       redirectToLogin();
     }
     throw new Error("Not logged in");
+  }
+  if (options?.admin && !supervisor.admin) {
+    throw redirect("/supervisor");
   }
   return supervisor;
 };
