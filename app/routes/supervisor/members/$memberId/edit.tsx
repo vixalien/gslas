@@ -56,6 +56,7 @@ const MemberView = () => {
         submitting="Updating Member..."
         groups={actionData.raw?.groups || loaderData.raw?.groups || []}
         editing={true}
+        supervisor={true}
       />
     </Stack>
   );

@@ -19,6 +19,7 @@ export const EditMember = (
     profile = false,
     password = false,
     leader = false,
+    supervisor = false,
   }: {
     data?: ParsedData<MemberWithGroup>;
     button?: string;
@@ -28,6 +29,7 @@ export const EditMember = (
     profile?: boolean;
     password?: boolean;
     leader?: boolean;
+    supervisor?: boolean;
   },
 ) => {
   const ifCondition = (
@@ -224,13 +226,16 @@ export const EditMember = (
               },
             ]),
 
-            ...ifCondition(editing === true && profile === false, [
-              {
-                component: "toggle",
-                label: _("active"),
-                name: "active",
-              },
-            ]),
+            ...ifCondition(
+              (editing === true && profile === false) || (supervisor === true),
+              [
+                {
+                  component: "toggle",
+                  label: _("active"),
+                  name: "active",
+                },
+              ],
+            ),
 
             ...ifCondition(leader === true, [
               {
@@ -252,13 +257,15 @@ export const EditMember = (
               submitting: submitting || _("submitting-member"),
               to: undefined,
             },
-            ...ifCondition(profile === true, [
+            ...ifCondition((profile === true) || (supervisor === true), [
               {
                 component: "button",
                 type: "button",
                 name: "change-password",
                 children: _("change-password"),
-                to: "/member/account/change-password",
+                to: supervisor
+                  ? `/supervisor/members/${data?.values.id!}/change-password`
+                  : "/member/account/change-password",
                 variant: "inline",
               },
             ]),
