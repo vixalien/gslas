@@ -48,7 +48,7 @@ export const SupervisorPage = (
 
   const supervisorColumns = useSupervisorColumns({
     showLinks,
-    profile: true,
+    profile,
   });
 
   const a = leader ? "leader" : "supervisor";

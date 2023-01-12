@@ -153,12 +153,20 @@ export const loader: LoaderFunction = async ({ request }) => {
 
   return {
     count: {
-      groups: await count(supabase, "group"),
-      members: await count(supabase, "member"),
+      groups: await count(
+        supabase,
+        "group",
+        (group) => group.eq("terminated", false),
+      ),
+      members: await count(
+        supabase,
+        "member",
+        (member) => member.eq("terminated", false),
+      ),
       activeMembers: await count(
         supabase,
         "member",
-        (member) => member.eq("active", true),
+        (member) => member.eq("active", true).eq("terminated", false),
       ),
       contributionsThisMonth: await count(
         supabase,

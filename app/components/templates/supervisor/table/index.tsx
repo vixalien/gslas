@@ -160,16 +160,18 @@ export const useSupervisorColumns = (
       format: (d, _) => prettyDate(new Date(d), { msLong: true, ms: true }),
       numeral: true,
     },
-    {
-      header: _("admin"),
-      accessor: "admin",
-      format: BooleanIndicator(),
-    },
-    {
-      header: _("active"),
-      accessor: "active",
-      format: BooleanIndicator(),
-    },
+    ...(props.profile ? [] : [
+      {
+        header: _("admin"),
+        accessor: "admin",
+        format: BooleanIndicator(),
+      },
+      {
+        header: _("active"),
+        accessor: "active",
+        format: BooleanIndicator(),
+      },
+    ]),
     {
       header: _("deleted"),
       accessor: "terminated",
