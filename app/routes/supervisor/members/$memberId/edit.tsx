@@ -99,6 +99,7 @@ const memberSchema = z.object({
   group_id: z.string().transform(Number),
   active: z.preprocess((val) => !!val, z.boolean()).default(false),
   terminated: z.preprocess((val) => !!val, z.boolean()).default(false),
+  leader: z.preprocess((val) => !!val, z.boolean()).default(false),
 });
 
 export const action: ActionFunction = async ({ request, params }) => {
