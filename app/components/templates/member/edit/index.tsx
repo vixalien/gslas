@@ -237,7 +237,7 @@ export const EditMember = (
               ],
             ),
 
-            ...ifCondition(leader === true, [
+            ...ifCondition(leader === true || supervisor === true, [
               {
                 component: "toggle",
                 label: _("group-leader"),
