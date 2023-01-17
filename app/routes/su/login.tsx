@@ -165,8 +165,9 @@ export const action: ActionFunction = async ({ request }) => {
 
     const { data, error } = await supabase
       .from("supervisor")
-      .select("terminated")
-      .eq("email", login.username);
+      .select("terminated,active")
+      .eq("email", login.username)
+      .limit(1);
 
     if (error) throw error;
 
@@ -174,6 +175,10 @@ export const action: ActionFunction = async ({ request }) => {
 
     if (terminated) {
       throw new Error("Your account has been deleted.");
+    }
+
+    if (!data?.find((m) => m.active)) {
+      throw new Error("Your account has not been activated yet.");
     }
 
     const next = _getNextURL(request);

@@ -127,7 +127,9 @@ export const getUser = async (
     .from("member")
     .select(str as "*,group!group_id(name,id)")
     .eq("id", rawUser.id)
-    .eq("terminated", false);
+    .eq("terminated", false)
+    .eq("active", true)
+    .limit(1);
 
   if (leader !== undefined) {
     query.eq("leader", leader);

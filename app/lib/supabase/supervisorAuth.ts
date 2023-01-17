@@ -118,6 +118,7 @@ export const getSupervisor = async (
     .select(str)
     .eq("id", rawSupervisor.id)
     .eq("terminated", false)
+    .eq("active", true)
     .limit(1);
 
   if (showTerminated === false) {
