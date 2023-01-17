@@ -163,12 +163,6 @@ export const useMemberColumns = (
       format: OrBlankComponent(),
     },
     {
-      header: _("idcard"),
-      accessor: "idcard",
-      numeral: true,
-      format: (e) => e.toString(),
-    },
-    {
       header: _("gender"),
       accessor: "gender",
       format: (value: string) => {

@@ -106,7 +106,6 @@ enter-new-password = Enter new password
 confirm-password = Confirm new password
 gender = Gender
 phone = Phone number
-idcard = ID Card Number
 
 ### genders
 male = Male

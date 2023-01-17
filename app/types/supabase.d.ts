@@ -7,339 +7,355 @@ export type Json =
   | Json[]
 
 export interface Database {
+  graphql_public: {
+    Tables: {
+      [_ in never]: never
+    }
+    Views: {
+      [_ in never]: never
+    }
+    Functions: {
+      graphql: {
+        Args: {
+          operationName: string
+          query: string
+          variables: Json
+          extensions: Json
+        }
+        Returns: Json
+      }
+    }
+    Enums: {
+      [_ in never]: never
+    }
+  }
   public: {
     Tables: {
       contribution: {
         Row: {
+          amount: number
+          confirmed: boolean | null
+          confirmed_at: string | null
+          confirmed_by_id: string | null
+          created_at: string
+          currency: string
+          deleted: boolean
+          group_id: number
           id: number
           initiator_id: string
-          group_id: number
-          reason: string | null
-          amount: number
-          method: string
-          currency: string
-          tx: string | null
-          reviewed: boolean
-          confirmed: boolean | null
           message: string | null
-          confirmed_by_id: string | null
-          confirmed_at: string | null
-          deleted: boolean
-          created_at: string
+          method: string
           needs_review: boolean
+          reason: string | null
+          reviewed: boolean
+          tx: string | null
         }
         Insert: {
+          amount: number
+          confirmed?: boolean | null
+          confirmed_at?: string | null
+          confirmed_by_id?: string | null
+          created_at?: string
+          currency: string
+          deleted?: boolean
+          group_id: number
           id?: number
           initiator_id: string
-          group_id: number
-          reason?: string | null
-          amount: number
-          method: string
-          currency: string
-          tx?: string | null
-          reviewed?: boolean
-          confirmed?: boolean | null
           message?: string | null
-          confirmed_by_id?: string | null
-          confirmed_at?: string | null
-          deleted?: boolean
-          created_at?: string
+          method: string
           needs_review?: boolean
+          reason?: string | null
+          reviewed?: boolean
+          tx?: string | null
         }
         Update: {
+          amount?: number
+          confirmed?: boolean | null
+          confirmed_at?: string | null
+          confirmed_by_id?: string | null
+          created_at?: string
+          currency?: string
+          deleted?: boolean
+          group_id?: number
           id?: number
           initiator_id?: string
-          group_id?: number
-          reason?: string | null
-          amount?: number
-          method?: string
-          currency?: string
-          tx?: string | null
-          reviewed?: boolean
-          confirmed?: boolean | null
           message?: string | null
-          confirmed_by_id?: string | null
-          confirmed_at?: string | null
-          deleted?: boolean
-          created_at?: string
+          method?: string
           needs_review?: boolean
+          reason?: string | null
+          reviewed?: boolean
+          tx?: string | null
         }
       }
       deposit: {
         Row: {
+          amount: number
+          confirmed: boolean | null
+          confirmed_at: string | null
+          confirmed_by: string | null
+          created_at: string
+          currency: string
+          deleted: boolean
+          deleted_at: string | null
+          deleted_by: string | null
           id: number
           initiator_id: string
           loan_id: number
-          currency: string
-          amount: number
-          method: string
-          reason: string | null
-          confirmed: boolean | null
-          needs_review: boolean
-          confirmed_by: string | null
-          confirmed_at: string | null
           message: string | null
-          deleted: boolean
-          deleted_by: string | null
-          deleted_at: string | null
-          created_at: string
+          method: string
+          needs_review: boolean
+          reason: string | null
         }
         Insert: {
+          amount: number
+          confirmed?: boolean | null
+          confirmed_at?: string | null
+          confirmed_by?: string | null
+          created_at?: string
+          currency?: string
+          deleted?: boolean
+          deleted_at?: string | null
+          deleted_by?: string | null
           id?: number
           initiator_id: string
           loan_id: number
-          currency?: string
-          amount: number
-          method: string
-          reason?: string | null
-          confirmed?: boolean | null
-          needs_review?: boolean
-          confirmed_by?: string | null
-          confirmed_at?: string | null
           message?: string | null
-          deleted?: boolean
-          deleted_by?: string | null
-          deleted_at?: string | null
-          created_at?: string
+          method: string
+          needs_review?: boolean
+          reason?: string | null
         }
         Update: {
+          amount?: number
+          confirmed?: boolean | null
+          confirmed_at?: string | null
+          confirmed_by?: string | null
+          created_at?: string
+          currency?: string
+          deleted?: boolean
+          deleted_at?: string | null
+          deleted_by?: string | null
           id?: number
           initiator_id?: string
           loan_id?: number
-          currency?: string
-          amount?: number
-          method?: string
-          reason?: string | null
-          confirmed?: boolean | null
-          needs_review?: boolean
-          confirmed_by?: string | null
-          confirmed_at?: string | null
           message?: string | null
-          deleted?: boolean
-          deleted_by?: string | null
-          deleted_at?: string | null
-          created_at?: string
+          method?: string
+          needs_review?: boolean
+          reason?: string | null
         }
       }
       group: {
         Row: {
+          cell: string
+          country: string
+          created_at: string
+          district: string
+          email: string | null
           id: number
           name: string
-          email: string | null
           phone: string | null
           province: string
-          country: string
-          district: string
           sector: string
-          cell: string
-          village: string
-          created_at: string
-          updated_at: string
           terminated: boolean
           terminated_at: string | null
           terminated_by_id: string | null
+          updated_at: string
+          village: string
         }
         Insert: {
+          cell?: string
+          country?: string
+          created_at?: string
+          district?: string
+          email?: string | null
           id?: number
           name?: string
-          email?: string | null
           phone?: string | null
           province?: string
-          country?: string
-          district?: string
           sector?: string
-          cell?: string
-          village?: string
-          created_at?: string
-          updated_at?: string
           terminated?: boolean
           terminated_at?: string | null
           terminated_by_id?: string | null
+          updated_at?: string
+          village?: string
         }
         Update: {
+          cell?: string
+          country?: string
+          created_at?: string
+          district?: string
+          email?: string | null
           id?: number
           name?: string
-          email?: string | null
           phone?: string | null
           province?: string
-          country?: string
-          district?: string
           sector?: string
-          cell?: string
-          village?: string
-          created_at?: string
-          updated_at?: string
           terminated?: boolean
           terminated_at?: string | null
           terminated_by_id?: string | null
+          updated_at?: string
+          village?: string
         }
       }
       loan: {
         Row: {
+          amount: number
+          confirmed: boolean | null
+          confirmed_at: string | null
+          confirmed_by_id: string | null
+          created_at: string | null
+          currency: string
+          deadline: string
+          deleted: boolean
+          group_id: number
           id: number
           initiator_id: string
-          group_id: number
-          reason: string | null
-          amount: number
-          currency: string
-          reviewed: boolean
           message: string | null
-          confirmed: boolean | null
-          confirmed_by_id: string | null
-          confirmed_at: string | null
-          deleted: boolean
-          created_at: string | null
-          needs_review: boolean
-          deadline: string
           monthly: boolean
           monthly_amount: number | null
           name: string
+          needs_review: boolean
           paid: boolean
+          reason: string | null
+          reviewed: boolean
         }
         Insert: {
+          amount: number
+          confirmed?: boolean | null
+          confirmed_at?: string | null
+          confirmed_by_id?: string | null
+          created_at?: string | null
+          currency: string
+          deadline: string
+          deleted?: boolean
+          group_id: number
           id?: number
           initiator_id: string
-          group_id: number
-          reason?: string | null
-          amount: number
-          currency: string
-          reviewed?: boolean
           message?: string | null
-          confirmed?: boolean | null
-          confirmed_by_id?: string | null
-          confirmed_at?: string | null
-          deleted?: boolean
-          created_at?: string | null
-          needs_review?: boolean
-          deadline: string
           monthly?: boolean
           monthly_amount?: number | null
           name: string
+          needs_review?: boolean
           paid?: boolean
+          reason?: string | null
+          reviewed?: boolean
         }
         Update: {
+          amount?: number
+          confirmed?: boolean | null
+          confirmed_at?: string | null
+          confirmed_by_id?: string | null
+          created_at?: string | null
+          currency?: string
+          deadline?: string
+          deleted?: boolean
+          group_id?: number
           id?: number
           initiator_id?: string
-          group_id?: number
-          reason?: string | null
-          amount?: number
-          currency?: string
-          reviewed?: boolean
           message?: string | null
-          confirmed?: boolean | null
-          confirmed_by_id?: string | null
-          confirmed_at?: string | null
-          deleted?: boolean
-          created_at?: string | null
-          needs_review?: boolean
-          deadline?: string
           monthly?: boolean
           monthly_amount?: number | null
           name?: string
+          needs_review?: boolean
           paid?: boolean
+          reason?: string | null
+          reviewed?: boolean
         }
       }
       member: {
         Row: {
-          id: string
-          names: string
-          email: string | null
-          phone: string | null
-          gender: string
-          idcard: number | null
-          group_id: number
-          active: boolean
           activated_at: string | null
           activated_by_id: string | null
+          active: boolean
+          created_at: string | null
+          email: string | null
+          gender: string
+          group_id: number
+          id: string
+          leader: boolean
+          names: string
+          phone: string | null
           terminated: boolean
           terminated_at: string | null
           terminated_by_id: string | null
-          created_at: string | null
-          leader: boolean
         }
         Insert: {
-          id: string
-          names?: string
-          email?: string | null
-          phone?: string | null
-          gender?: string
-          idcard?: number | null
-          group_id: number
-          active?: boolean
           activated_at?: string | null
           activated_by_id?: string | null
+          active?: boolean
+          created_at?: string | null
+          email?: string | null
+          gender?: string
+          group_id: number
+          id: string
+          leader?: boolean
+          names?: string
+          phone?: string | null
           terminated?: boolean
           terminated_at?: string | null
           terminated_by_id?: string | null
-          created_at?: string | null
-          leader?: boolean
         }
         Update: {
-          id?: string
-          names?: string
-          email?: string | null
-          phone?: string | null
-          gender?: string
-          idcard?: number | null
-          group_id?: number
-          active?: boolean
           activated_at?: string | null
           activated_by_id?: string | null
+          active?: boolean
+          created_at?: string | null
+          email?: string | null
+          gender?: string
+          group_id?: number
+          id?: string
+          leader?: boolean
+          names?: string
+          phone?: string | null
           terminated?: boolean
           terminated_at?: string | null
           terminated_by_id?: string | null
-          created_at?: string | null
-          leader?: boolean
         }
       }
       supervisor: {
         Row: {
-          id: string
-          names: string
-          email: string | null
-          phone: string
-          gender: string
-          idcard: number
-          active: boolean
           activated_at: string | null
           activated_by_id: string | null
+          active: boolean
+          admin: boolean
+          created_at: string | null
+          email: string | null
+          gender: string
+          id: string
+          names: string
+          phone: string
           terminated: boolean
           terminated_at: string | null
           terminated_by_id: string | null
-          created_at: string | null
-          admin: boolean
         }
         Insert: {
+          activated_at?: string | null
+          activated_by_id?: string | null
+          active?: boolean
+          admin?: boolean
+          created_at?: string | null
+          email?: string | null
+          gender: string
           id?: string
           names: string
-          email?: string | null
           phone: string
-          gender: string
-          idcard: number
-          active?: boolean
-          activated_at?: string | null
-          activated_by_id?: string | null
           terminated?: boolean
           terminated_at?: string | null
           terminated_by_id?: string | null
-          created_at?: string | null
-          admin?: boolean
         }
         Update: {
-          id?: string
-          names?: string
-          email?: string | null
-          phone?: string
-          gender?: string
-          idcard?: number
-          active?: boolean
           activated_at?: string | null
           activated_by_id?: string | null
+          active?: boolean
+          admin?: boolean
+          created_at?: string | null
+          email?: string | null
+          gender?: string
+          id?: string
+          names?: string
+          phone?: string
           terminated?: boolean
           terminated_at?: string | null
           terminated_by_id?: string | null
-          created_at?: string | null
-          admin?: boolean
         }
       }
     }
@@ -361,6 +377,135 @@ export interface Database {
           loans_number: number
           total_amount: number
           created_month: string
+        }[]
+      }
+    }
+    Enums: {
+      [_ in never]: never
+    }
+  }
+  storage: {
+    Tables: {
+      buckets: {
+        Row: {
+          created_at: string | null
+          id: string
+          name: string
+          owner: string | null
+          public: boolean | null
+          updated_at: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          id: string
+          name: string
+          owner?: string | null
+          public?: boolean | null
+          updated_at?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          name?: string
+          owner?: string | null
+          public?: boolean | null
+          updated_at?: string | null
+        }
+      }
+      migrations: {
+        Row: {
+          executed_at: string | null
+          hash: string
+          id: number
+          name: string
+        }
+        Insert: {
+          executed_at?: string | null
+          hash: string
+          id: number
+          name: string
+        }
+        Update: {
+          executed_at?: string | null
+          hash?: string
+          id?: number
+          name?: string
+        }
+      }
+      objects: {
+        Row: {
+          bucket_id: string | null
+          created_at: string | null
+          id: string
+          last_accessed_at: string | null
+          metadata: Json | null
+          name: string | null
+          owner: string | null
+          path_tokens: string[] | null
+          updated_at: string | null
+        }
+        Insert: {
+          bucket_id?: string | null
+          created_at?: string | null
+          id?: string
+          last_accessed_at?: string | null
+          metadata?: Json | null
+          name?: string | null
+          owner?: string | null
+          path_tokens?: string[] | null
+          updated_at?: string | null
+        }
+        Update: {
+          bucket_id?: string | null
+          created_at?: string | null
+          id?: string
+          last_accessed_at?: string | null
+          metadata?: Json | null
+          name?: string | null
+          owner?: string | null
+          path_tokens?: string[] | null
+          updated_at?: string | null
+        }
+      }
+    }
+    Views: {
+      [_ in never]: never
+    }
+    Functions: {
+      extension: {
+        Args: { name: string }
+        Returns: string
+      }
+      filename: {
+        Args: { name: string }
+        Returns: string
+      }
+      foldername: {
+        Args: { name: string }
+        Returns: string[]
+      }
+      get_size_by_bucket: {
+        Args: Record<PropertyKey, never>
+        Returns: { size: number; bucket_id: string }[]
+      }
+      search: {
+        Args: {
+          prefix: string
+          bucketname: string
+          limits: number
+          levels: number
+          offsets: number
+          search: string
+          sortcolumn: string
+          sortorder: string
+        }
+        Returns: {
+          name: string
+          id: string
+          updated_at: string
+          created_at: string
+          last_accessed_at: string
+          metadata: Json
         }[]
       }
     }

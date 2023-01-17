@@ -82,7 +82,7 @@ export const loader: LoaderFunction = async ({ request }) => {
   const { data, error } = await supabase
     .from("member")
     .select(
-      "id,names,phone,email,idcard,gender,active,leader,group!group_id(name,id)",
+      "id,names,phone,email,gender,active,leader,group!group_id(name,id)",
     )
     .eq("terminated", terminated);
 

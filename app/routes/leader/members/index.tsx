@@ -129,7 +129,7 @@ export const loader: LoaderFunction = async ({ request }) => {
   let query = supabase
     .from("member")
     .select(
-      "id,names,phone,email,idcard,gender,active,leader,group!group_id(name,id)",
+      "id,names,phone,email,gender,active,leader,group!group_id(name,id)",
     )
     .eq("group_id", user.group_id)
     .eq("terminated", show === "deleted" ? true : false);

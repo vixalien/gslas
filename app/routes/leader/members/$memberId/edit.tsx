@@ -103,7 +103,6 @@ const memberSchema = z.object({
       return { message: "is not in the list of valid options" };
     },
   }),
-  idcard: z.string().length(16, "must be 16 digits").transform(Number),
   active: z.preprocess((val) => !!val, z.boolean()).default(false),
   leader: z.preprocess((val) => !!val, z.boolean()).default(false),
   terminated: z.preprocess((val) => !!val, z.boolean()).default(false),

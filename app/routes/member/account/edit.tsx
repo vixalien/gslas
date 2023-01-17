@@ -47,7 +47,6 @@ const accountSchema = z.object({
   phone: z.string().min(9),
   email: z.string().min(1).email(),
   gender: z.enum(["male", "female", "other"]),
-  idcard: z.string().length(16, "must be 16 digits").transform(Number),
 });
 
 export const loader: LoaderFunction = async ({ request }) => {

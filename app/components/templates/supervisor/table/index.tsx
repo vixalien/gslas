@@ -143,12 +143,6 @@ export const useSupervisorColumns = (
       format: OrBlankComponent(),
     },
     {
-      header: _("idcard"),
-      accessor: "idcard",
-      numeral: true,
-      format: (e) => e.toString(),
-    },
-    {
       header: _("gender"),
       accessor: "gender",
       format: capitalize,

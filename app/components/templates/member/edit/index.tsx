@@ -164,36 +164,16 @@ export const EditMember = (
               ],
             },
             {
-              component: "schema",
-              name: "details",
-              direction: {
-                sm: "column",
-                md: "row",
-                lg: "row",
-              },
-              schema: [
-                {
-                  component: "input",
-                  name: "idcard",
-                  label: _("idcard"),
-                  required: true,
-                  type: "number",
-                  maxLength: 16,
-                  minLength: 16,
-                },
-                {
-                  component: "switch",
-                  name: "gender",
-                  label: _("gender"),
-                  required: true,
-                  type: "tel",
-                  min: 10,
-                  items: [
-                    { name: _("male"), value: "male" },
-                    { name: _("female"), value: "female" },
-                    { name: _("other"), value: "other" },
-                  ],
-                },
+              component: "switch",
+              name: "gender",
+              label: _("gender"),
+              required: true,
+              type: "tel",
+              min: 10,
+              items: [
+                { name: _("male"), value: "male" },
+                { name: _("female"), value: "female" },
+                { name: _("other"), value: "other" },
               ],
             },
             ...ifCondition(!!groups, [

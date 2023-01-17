@@ -18,7 +18,6 @@ const memberSchema = z.object({
       return { message: "is not in the list of valid options" };
     },
   }),
-  idcard: z.string().length(16, "must be 16 digits").transform(Number),
   group_id: z.string().transform(Number),
   password: z.string().min(8).max(100),
   password_confirmation: z.string().min(8).max(100),

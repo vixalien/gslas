@@ -19,7 +19,6 @@ export const getRandomSupervisor = () => ({
   email: faker.internet.email(),
   active: faker.datatype.boolean(),
   gender: faker.name.sex(),
-  idcard: faker.datatype.number({ min: 10e16, max: 10e17 - 1 }),
   terminated: faker.datatype.boolean(),
 });
 

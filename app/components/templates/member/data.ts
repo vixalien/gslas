@@ -1,7 +1,7 @@
 import type { Tables } from "~/lib/supabase";
 
 export const memberSelect =
-  "id,names,phone,email,idcard,gender,active,terminated,group_id,created_at,leader,group!group_id(name,id,terminated)";
+  "id,names,phone,email,gender,active,terminated,group_id,created_at,leader,group!group_id(name,id,terminated)";
 
 export type BaseGroupProps = "id" | "name" | "terminated";
 

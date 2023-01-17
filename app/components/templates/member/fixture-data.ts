@@ -37,7 +37,6 @@ export const getRandomMember = (group: BaseGroup) => ({
   email: faker.internet.email(),
   active: faker.datatype.boolean(),
   gender: faker.name.sex(),
-  idcard: faker.datatype.number({ min: 10e16, max: 10e17 - 1 }),
   group_id: group.id,
   group: group,
   terminated: faker.datatype.boolean(),

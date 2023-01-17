@@ -86,7 +86,6 @@ enter-new-password = Shyiramo ijambo ry'ibanga rishya
 confirm-password = Shyiramo ijambo ry'ibanga nanone
 gender = Igitsina
 phone = Nimero ya telefoni
-idcard = Nimero y'indangamuntu
 
 ### genders
 male = Gabo
