@@ -42,7 +42,9 @@ const Groups = () => {
         </Button>
       </Stack>
       <Spacer />
-      <GroupsTable groups={data.groups.sort((g1, g2) => g1.name.localeCompare(g2.name))} />
+      <GroupsTable
+        groups={data.groups.sort((g1, g2) => g1.name.localeCompare(g2.name))}
+      />
       <Spacer />
       <details>
         <summary>

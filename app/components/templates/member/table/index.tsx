@@ -51,6 +51,13 @@ export const MemberTable = (
 
   const memberColumns = useMemberColumns(showGroup, leader, supervisor);
 
+  const filters = [searchFilter, activatedFilter];
+
+  const filteredMemberCount = filters.reduce(
+    (members, filter) => (filter as any)(members as MemberWithGroup[]),
+    members,
+  ).length;
+
   return (
     <>
       <Table
@@ -58,7 +65,7 @@ export const MemberTable = (
         keyColumn="id"
         columns={memberColumns}
         rows={rows}
-        filters={[searchFilter, activatedFilter]}
+        filters={filters}
         defaultRows={5}
         empty={search ? _("empty-member-search") : _("no-members")}
       >
@@ -100,6 +107,10 @@ export const MemberTable = (
             }}
           />
         </Stack>
+        <Spacer block={0.5} />
+        <p>
+          Showing {filteredMemberCount} members.
+        </p>
         <Spacer block={0.5} />
       </Table>
     </>

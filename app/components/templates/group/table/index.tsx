@@ -137,13 +137,20 @@ export const GroupsTable = ({ groups }: { groups: GroupWithMemberIds[] }) => {
     return matchSorter(groups, search, { keys: ["name"] });
   }, [search]);
 
+  const filters = [districtFilter, searchFilter, provinceFilter];
+
+  const filteredGroupCount = filters.reduce(
+    (groups, filter) => (filter as any)(groups as Group[]),
+    groups,
+  ).length;
+
   return (
     <Table
       sortable
       keyColumn="id"
       columns={groupColumns}
       rows={rows}
-      filters={[districtFilter, searchFilter, provinceFilter]}
+      filters={filters}
       defaultRows={5}
       rowActions={(group) => {
         return (
@@ -228,6 +235,10 @@ export const GroupsTable = ({ groups }: { groups: GroupWithMemberIds[] }) => {
           Reset filters
         </Button>
       </Stack>
+      <Spacer block={0.5} />
+      <p>
+        Showing {filteredGroupCount} groups.
+      </p>
       <Spacer block={0.5} />
     </Table>
   );
