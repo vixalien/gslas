@@ -15,6 +15,7 @@ import * as Menu from "~/components/organisms/menu";
 import type { Column } from "~/components/organisms/table";
 import Table from "~/components/organisms/table";
 import { prettyDate } from "~/lib/date";
+import { GroupWithMemberIds } from "../../member";
 
 import type { Group } from "../data";
 
@@ -37,6 +38,13 @@ export const groupColumns: Column[] = [
           {name}
         </Link>
       );
+    },
+  },
+  {
+    header: "Members",
+    accessor: "members",
+    getValue(row) {
+      return row.members.length;
     },
   },
   {
@@ -87,7 +95,7 @@ export const groupColumns: Column[] = [
   },
 ];
 
-export const GroupsTable = ({ groups }: { groups: Group[] }) => {
+export const GroupsTable = ({ groups }: { groups: GroupWithMemberIds[] }) => {
   const rows = useMemo(() => groups, [groups]);
 
   const [province, setProvince] = useState("all");

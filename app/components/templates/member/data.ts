@@ -9,6 +9,10 @@ export type Member = Tables["member"]["Row"];
 export type Group = Tables["group"]["Row"];
 export type BaseGroup = Pick<Group, BaseGroupProps>;
 
+export type GroupWithMemberIds = Group & {
+  members: Pick<Member, "id">[];
+};
+
 export type MemberWithGroup<
   GroupProps extends keyof Group = BaseGroupProps,
 > =

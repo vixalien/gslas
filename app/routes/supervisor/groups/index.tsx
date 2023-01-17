@@ -15,8 +15,8 @@ import Icons from "~/components/atoms/icons";
 import Checkbox from "~/components/atoms/checkbox";
 import Spinner from "~/components/atoms/spinner";
 import Card from "~/components/organisms/card";
-import type { Group } from "~/components/templates/group";
-import { groupFields, GroupsTable } from "~/components/templates/group";
+import { GroupsTable } from "~/components/templates/group";
+import { GroupWithMemberIds } from "~/components/templates/member";
 
 const Groups = () => {
   const data = useLoaderData<LoaderData>();
@@ -74,7 +74,7 @@ const Groups = () => {
 };
 
 interface LoaderData {
-  groups: Group[];
+  groups: GroupWithMemberIds[];
 }
 
 export const loader: LoaderFunction = async ({ request }) => {
@@ -83,10 +83,13 @@ export const loader: LoaderFunction = async ({ request }) => {
 
   const { data, error } = await supabase
     .from("group")
-    .select(groupFields.join(","))
+    .select(
+      "id,name,district,sector,cell,village,province,phone,email,created_at,country,terminated,members:member!group_id(id)",
+    )
     .eq("terminated", terminated);
 
   if (error) throw error;
+
   return {
     groups: data,
   };
