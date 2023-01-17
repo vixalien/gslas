@@ -1,4 +1,5 @@
 import { redirect } from "@remix-run/node";
+import { AuthApiError } from "@supabase/supabase-js";
 import { omit } from "lodash";
 import { z } from "zod";
 import type { SupabaseClient, Tables } from ".";
@@ -70,10 +71,11 @@ export const logIn = async (
     });
 
   if (error) {
-    // @ts-expect-error custom
-    error.original_message = error.message;
-    error.message = error.message ||
-      "Couldn't log you in. An unexpected error happened";
+    console.log("error message", error);
+    if ((error as AuthApiError).status !== 400) {
+      error.message =
+        `Couldn't log you in. An unexpected error happened: ${error.message}`;
+    }
     throw error;
   } else if (error) {
     throw error;
