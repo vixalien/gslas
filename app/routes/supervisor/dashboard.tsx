@@ -65,7 +65,7 @@ const Admin = () => {
             subtitle: "All Groups",
           },
           {
-            title: prettyNumber(count.members / count.groups, undefined, 0),
+            title: prettyNumber(count.members / count.groups, undefined, 2),
             subtitle: "Average members per group",
           },
         ]}
