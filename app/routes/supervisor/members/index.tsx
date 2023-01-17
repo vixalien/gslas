@@ -40,7 +40,7 @@ const Members = () => {
         </h1>
       </Stack>
       <Spacer />
-      <MemberTable members={data.members} supervisor={true} />
+      <MemberTable members={data.members.sort((m1, m2) => m1.names.localeCompare(m2.names))} supervisor={true} />
       <Spacer />
       <details>
         <summary>

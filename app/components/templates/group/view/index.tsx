@@ -86,7 +86,9 @@ export const GroupPage = ({ group }: { group: GroupWithMembers }) => {
             </Stack>
             <Spacer block={0.5} />
             <MemberTable
-              members={members}
+              members={members.sort((m1, m2) =>
+                m1.names.localeCompare(m2.names)
+              )}
               showGroup={false}
             />
             <Spacer />
