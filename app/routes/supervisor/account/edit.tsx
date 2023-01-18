@@ -72,7 +72,7 @@ export const action: ActionFunction = async ({ request, params }) => {
     if (supervisor.email !== account.email) {
       const { error } = await supabase
         .auth.admin.updateUserById(account.id, {
-          email: params.email,
+          email: supervisor.email,
         });
 
       if (error) throw error;
