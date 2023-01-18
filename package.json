@@ -43,6 +43,7 @@
     "react-hot-toast": "^2.4.0",
     "react-router-dom": "^6.4.4",
     "serve": "^14.1.2",
+    "shown": "^0.3.3",
     "written": "^0.1.8",
     "zod": "^3.19.1"
   },

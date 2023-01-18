@@ -17,6 +17,7 @@ import NProgress from "nprogress";
 import nProgressStyles from "nprogress/nprogress.css";
 
 import styles from "~/styles/app.css";
+import shownStyles from "~/../public/css/shown.css";
 import micronsStyle from "~/../public/css/microns.css";
 
 import { customErrorMap } from "./lib/zod";
@@ -44,6 +45,7 @@ export function links() {
     { rel: "stylesheet", href: styles },
     { rel: "stylesheet", href: micronsStyle },
     { rel: "stylesheet", href: nProgressStyles },
+    { rel: "stylesheet", href: shownStyles },
   ];
 }
 

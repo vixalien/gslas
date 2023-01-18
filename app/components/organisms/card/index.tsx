@@ -111,7 +111,9 @@ export const StatusCards = (
                   {card.link} <Icons.RightArrow />
                 </Button>
               )
-              : ""}
+              : card.actions
+              ? card.actions
+              : null}
           />
         );
       })}

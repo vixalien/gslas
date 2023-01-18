@@ -30,7 +30,7 @@ export const EditLoan = (
 
   const [amount, setAmount] = useState(data.values?.amount || 0);
   const [monthlyAmount, setMonthlyAmount] = useState(data.values?.amount || 0);
-  const [monthly, setMonthly] = useState(false);
+  const [monthly, setMonthly] = useState(!!data.values.monthly);
 
   const minDate = useMemo(() => {
     if (monthly && monthlyAmount) {
