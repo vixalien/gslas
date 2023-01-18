@@ -9,7 +9,7 @@ export const loader: LoaderFunction = async ({ request }) => {
 
   await supabase.auth.signOut();
 
-  return redirect("/session/login", {
+  return redirect("/su/login", {
     headers: response.headers,
   });
 };
