@@ -87,6 +87,37 @@ export const groupColumns: Column[] = [
     numeral: true,
   },
   {
+    header: "Established at",
+    accessor: "established",
+    table: false,
+    format: (d, _) =>
+      d ? prettyDate(new Date(d), { msLong: true, ms: true }) : "(Blank)",
+    numeral: true,
+  },
+  {
+    header: "Last payout date",
+    accessor: "last_payout",
+    table: false,
+    format: (d, _) =>
+      d ? prettyDate(new Date(d), { msLong: true, ms: true }) : "(Blank)",
+    numeral: true,
+  },
+  {
+    header: "Next payout date",
+    accessor: "next_payout",
+    table: false,
+    format: (d, _) =>
+      d ? prettyDate(new Date(d), { msLong: true, ms: true }) : "(Blank)",
+    numeral: true,
+  },
+  {
+    header: "Shareouts",
+    accessor: "shareouts",
+    table: false,
+    format: (d) => d.toString(),
+    numeral: true,
+  },
+  {
     header: "Deleted",
     accessor: "terminated",
     details: "present",

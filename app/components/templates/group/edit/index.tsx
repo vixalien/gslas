@@ -225,6 +225,62 @@ export const EditGroup = (
           },
           {
             component: "spacer",
+            name: "address-spacer",
+            block: 0.5,
+          },
+          {
+            component: "schema",
+            name: "est-and-shareouts",
+            direction: {
+              sm: "column",
+              md: "row",
+              lg: "row",
+            },
+            schema: [
+              {
+                component: "input",
+                name: "established",
+                label: "Established at",
+                type: "date",
+                required: true,
+              },
+              {
+                component: "input",
+                name: "shareouts",
+                label: "Shareouts",
+                type: "number",
+                required: true,
+                min: 0,
+              },
+            ],
+          },
+          {
+            component: "schema",
+            name: "payouts",
+            direction: {
+              sm: "column",
+              md: "row",
+              lg: "row",
+            },
+            schema: [
+              {
+                component: "input",
+                name: "last_payout",
+                label: "Last payout",
+                type: "date",
+                required: true,
+              },
+              {
+                component: "input",
+                name: "next_payout",
+                label: "Next payout",
+                type: "date",
+                required: true,
+              },
+            ],
+          },
+          {
+            component: "spacer",
             name: "button-spacer",
             block: 0.5,
           },

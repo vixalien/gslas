@@ -150,11 +150,15 @@ export interface Database {
           created_at: string
           district: string
           email: string | null
+          established: string | null
           id: number
+          last_payout: string | null
           name: string
+          next_payout: string | null
           phone: string | null
           province: string
           sector: string
+          shareouts: number
           terminated: boolean
           terminated_at: string | null
           terminated_by_id: string | null
@@ -167,11 +171,15 @@ export interface Database {
           created_at?: string
           district?: string
           email?: string | null
+          established?: string | null
           id?: number
+          last_payout?: string | null
           name?: string
+          next_payout?: string | null
           phone?: string | null
           province?: string
           sector?: string
+          shareouts?: number
           terminated?: boolean
           terminated_at?: string | null
           terminated_by_id?: string | null
@@ -184,11 +192,15 @@ export interface Database {
           created_at?: string
           district?: string
           email?: string | null
+          established?: string | null
           id?: number
+          last_payout?: string | null
           name?: string
+          next_payout?: string | null
           phone?: string | null
           province?: string
           sector?: string
+          shareouts?: number
           terminated?: boolean
           terminated_at?: string | null
           terminated_by_id?: string | null
