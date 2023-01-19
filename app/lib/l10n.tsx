@@ -48,6 +48,7 @@ class LocalizationHelper extends EventTarget {
     // "session",
     "account",
     "general",
+    "group",
   ] as const;
 
   DEFAULT_LOCALE: string;

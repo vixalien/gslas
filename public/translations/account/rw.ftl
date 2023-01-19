@@ -166,3 +166,11 @@ inactive-filter = Bataremezwa
 
 edit-member = Hindura ibyerekeye umunyamuryango
 
+joined = Itariki umunyamuryango yinjiriye itsinda
+
+country = Igihugu
+province = Intara
+district = Akarere
+sector = Umurenge
+cell = Akagari
+village = Umudugudu

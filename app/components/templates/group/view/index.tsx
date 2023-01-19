@@ -5,10 +5,11 @@ import Button from "~/components/molecules/button";
 import { Keyset } from "~/components/molecules/description";
 import Note from "~/components/molecules/note";
 import Card from "~/components/organisms/card";
+import { T, useFluent } from "~/lib/l10n";
 import MemberTable from "../../member/table";
 import type { GroupWithMembers } from "../data";
 
-import { groupColumns } from "../table";
+import { useGroupColumns } from "../table";
 
 export const Warnings = ({ terminated }: { terminated: boolean }) => {
   return (
@@ -28,7 +29,17 @@ export const Warnings = ({ terminated }: { terminated: boolean }) => {
   );
 };
 
-export const GroupPage = ({ group }: { group: GroupWithMembers }) => {
+export const GroupPage = (
+  { group, showMembers = true, settings = false }: {
+    group: GroupWithMembers;
+    showMembers?: boolean;
+    settings?: boolean;
+  },
+) => {
+  const { _ } = useFluent();
+
+  const groupColumns = useGroupColumns();
+
   const members = group.members?.map((member) => {
     return {
       ...member,
@@ -38,40 +49,58 @@ export const GroupPage = ({ group }: { group: GroupWithMembers }) => {
 
   return (
     <div style={{ maxWidth: 1300 }}>
-      <h1>Group</h1>
+      <T id="group">
+        <h1>Group</h1>
+      </T>
       <Spacer />
       <Warnings terminated={group.terminated} />
       <Card
         style={{ maxWidth: 600 }}
-        title="Group details"
+        title={_("group-details")}
         actions={
           <Stack direction="row" gap={12}>
-            <Button
-              to={`/supervisor/groups/${group.id}/edit`}
-              prefix={<Icons.Edit />}
-            >
-              Edit
-            </Button>
-            <Button
-              to={`/supervisor/groups/${group.id}/delete${
-                group.terminated ? "?reactivate" : ""
-              }`}
-              prefix={group.terminated ? <Icons.Replay /> : <Icons.Delete />}
-              color="error"
-              variant="inline"
-            >
-              {group.terminated ? "Reactivate" : "Delete"}
-            </Button>
+            <T id="edit">
+              <Button
+                to={settings
+                  ? `/leader/group-settings/edit`
+                  : `/supervisor/groups/${group.id}/edit`}
+                prefix={<Icons.Edit />}
+              >
+                Edit
+              </Button>
+            </T>
+            {!settings
+              ? (
+                <T id={group.terminated ? "reactivate" : "delete"}>
+                  <Button
+                    to={`/supervisor/groups/${group.id}/delete${
+                      group.terminated ? "?reactivate" : ""
+                    }`}
+                    prefix={group.terminated
+                      ? <Icons.Replay />
+                      : <Icons.Delete />}
+                    color="error"
+                    variant="inline"
+                  >
+                    {group.terminated ? "Reactivate" : "Delete"}
+                  </Button>
+                </T>
+              )
+              : null}
           </Stack>
         }
       >
         <Keyset
-          columns={groupColumns}
+          columns={groupColumns
+            .filter((column) => {
+              if (!showMembers && column.accessor === "members") return false;
+              return true;
+            })}
           row={group}
         />
       </Card>
       <Spacer />
-      {members
+      {(members && showMembers)
         ? (
           <>
             <h3>Members</h3>

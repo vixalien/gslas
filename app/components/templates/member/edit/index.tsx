@@ -1,13 +1,61 @@
-import { ReactNode } from "react";
-import Icons from "~/components/atoms/icons";
+import { ChangeEventHandler, ReactNode, useEffect, useState } from "react";
+import { flushSync } from "react-dom";
+import { capitalize } from "written";
+
 import Spacer from "~/components/atoms/spacer";
 import Note from "~/components/molecules/note";
+import { ListOption } from "~/components/molecules/select";
 import Card from "~/components/organisms/card";
 import type { FormSchemaItem } from "~/components/organisms/form";
 import Form from "~/components/organisms/form";
 import type { ParsedData } from "~/lib/data";
 import { useFluent } from "~/lib/l10n";
+import {
+  getCells,
+  getDistricts,
+  getProvinces,
+  getSectors,
+  getVillages,
+} from "~/lib/rwanda";
 import type { Group, MemberWithGroup } from "../data";
+
+const getOptions = (data?: string[]): ListOption[] | undefined => {
+  if (!data) return undefined;
+  return [
+    {
+      text: "Select...",
+      value: "",
+      disabled: true,
+    },
+    ...data.map((item) => {
+      return {
+        text: capitalize(item),
+        value: item,
+      };
+    }),
+  ];
+};
+
+const getAllData = (
+  data2: {
+    country?: string;
+    province?: string;
+    district?: string;
+    sector?: string;
+    cell?: string;
+  },
+) => {
+  const { country, province, district, sector, cell } = data2;
+  return {
+    provinces: country?.trim().toLowerCase() === "rwanda"
+      ? getProvinces()
+      : undefined,
+    districts: getDistricts(province) ?? undefined,
+    sectors: getSectors(province, district) ?? undefined,
+    cells: getCells(province, district, sector) ?? undefined,
+    villages: getVillages(province, district, sector, cell) ?? undefined,
+  };
+};
 
 export const EditMember = (
   {
@@ -74,6 +122,67 @@ export const EditMember = (
       return a.name.localeCompare(b.name);
     });
   }
+
+  const [values, setValues] = useState({
+    country: "Rwanda",
+    ...(data?.values || {}),
+  });
+  const [options, setOptions] = useState<ReturnType<typeof getAllData>>(
+    getAllData({ country: "Rwanda" }),
+  );
+
+  // only run this when JavaScript is enabled
+  useEffect(() => {
+    setOptions(getAllData({ country: "Rwanda", ...(data?.values) }));
+  }, []);
+
+  const update: (
+    prop: "country" | "province" | "district" | "sector" | "cell" | "village",
+  ) => ChangeEventHandler<HTMLSelectElement | HTMLInputElement> = (
+    prop: "country" | "province" | "district" | "sector" | "cell" | "village",
+  ) =>
+  (e) => {
+    const value = e.currentTarget.value ?? undefined;
+    const newValues = {
+      ...values,
+      [prop]: value,
+    };
+    const options = getAllData(newValues);
+    flushSync(() => {
+      setValues(newValues);
+      setOptions(options);
+    });
+  };
+
+  const Option = (
+    key: "province" | "district" | "sector" | "cell" | "village",
+  ): FormSchemaItem => {
+    const ownOptions = options[key + "s" as keyof typeof options];
+
+    if (ownOptions) {
+      const options = getOptions(ownOptions);
+
+      return {
+        component: "select",
+        name: key,
+        label: _(key),
+        required: true,
+        options,
+        onChange: update(key),
+        value: (values[key] && ownOptions.includes(values[key]!))
+          ? values[key]
+          : "",
+        noDefault: true,
+      };
+    } else {
+      return {
+        component: "input",
+        name: key,
+        label: _(key),
+        required: true,
+      };
+    }
+  };
 
   return (
     <>
@@ -205,6 +314,72 @@ export const EditMember = (
                 defaultValue: data?.values.group_id?.toString(),
               },
             ]),
+            {
+              component: "input",
+              name: "joined",
+              label: _("joined"),
+              type: "date",
+              required: true,
+            },
+            {
+              component: "spacer",
+              name: "breathe-spacer",
+            },
+            {
+              component: "schema",
+              name: "address-1",
+              direction: {
+                sm: "column",
+                md: "row",
+                lg: "row",
+              },
+              schema: [
+                {
+                  component: "input",
+                  name: "country",
+                  label: _("country"),
+                  required: true,
+                  datalist: ["Rwanda"],
+                  defaultValue: "Rwanda",
+                  onChange: update("country"),
+                },
+
+                Option("province"),
+              ],
+            },
+            {
+              component: "schema",
+              name: "address-2",
+              direction: {
+                sm: "column",
+                md: "row",
+                lg: "row",
+              },
+              schema: [
+                Option("district"),
+
+                Option("sector"),
+              ],
+            },
+            {
+              component: "schema",
+              name: "address-3",
+              direction: {
+                sm: "column",
+                md: "row",
+                lg: "row",
+              },
+              schema: [
+                Option("cell"),
+
+                Option("village"),
+              ],
+            },
+            {
+              component: "spacer",
+              name: "address-spacer",
+              block: 0.5,
+            },
 
             ...ifCondition(
               (editing === true && profile === false) || (supervisor === true),

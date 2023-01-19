@@ -167,3 +167,12 @@ active-filter = Active
 inactive-filter = Inactive
 
 edit-member = Edit member
+
+joined = Joined group at
+
+country = Country
+province = Province
+district = District
+sector = Sector
+cell = Cell
+village = Village

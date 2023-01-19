@@ -33,15 +33,19 @@ export default function Admin() {
             to: "/leader/dashboard",
           },
           {
+            text: _("group-settings"),
+            to: "/leader/group-settings",
+          },
+          {
             text: _("members"),
             to: "/leader/members",
           },
           {
-            text: _("contributions"),
+            text: _("contributions", { capitalization: "uppercase" }),
             to: "/leader/contributions",
           },
           {
-            text: _("loans"),
+            text: _("loans", { capitalization: "uppercase" }),
             to: "/leader/loans",
           },
           {

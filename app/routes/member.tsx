@@ -35,15 +35,11 @@ export default function Admin() {
             to: "/member/dashboard",
           },
           {
-            text: _("contributions", {
-              capitalization: "uppercase",
-            }),
+            text: _("contributions", { capitalization: "uppercase" }),
             to: "/member/contributions",
           },
           {
-            text: _("loans", {
-              capitalization: "uppercase",
-            }),
+            text: _("loans", { capitalization: "uppercase" }),
             to: "/member/loans",
           },
           {

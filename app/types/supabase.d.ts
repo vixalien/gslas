@@ -278,49 +278,70 @@ export interface Database {
           activated_at: string | null
           activated_by_id: string | null
           active: boolean
+          cell: string
+          country: string
           created_at: string | null
+          district: string
           email: string | null
           gender: string
           group_id: number
           id: string
+          joined: string | null
           leader: boolean
           names: string
           phone: string | null
+          province: string
+          sector: string
           terminated: boolean
           terminated_at: string | null
           terminated_by_id: string | null
+          village: string
         }
         Insert: {
           activated_at?: string | null
           activated_by_id?: string | null
           active?: boolean
+          cell?: string
+          country?: string
           created_at?: string | null
+          district?: string
           email?: string | null
           gender?: string
           group_id: number
           id: string
+          joined?: string | null
           leader?: boolean
           names?: string
           phone?: string | null
+          province?: string
+          sector?: string
           terminated?: boolean
           terminated_at?: string | null
           terminated_by_id?: string | null
+          village?: string
         }
         Update: {
           activated_at?: string | null
           activated_by_id?: string | null
           active?: boolean
+          cell?: string
+          country?: string
           created_at?: string | null
+          district?: string
           email?: string | null
           gender?: string
           group_id?: number
           id?: string
+          joined?: string | null
           leader?: boolean
           names?: string
           phone?: string | null
+          province?: string
+          sector?: string
           terminated?: boolean
           terminated_at?: string | null
           terminated_by_id?: string | null
+          village?: string
         }
       }
       supervisor: {

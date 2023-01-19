@@ -4,6 +4,7 @@ import {
   LoaderFunction,
   redirect,
 } from "@remix-run/node";
+import { capitalize } from "written";
 import { z } from "zod";
 import Spacer from "~/components/atoms/spacer";
 import {
@@ -42,11 +43,25 @@ const Account = () => {
   );
 };
 
+const sql_date = z
+  .preprocess(
+    (val) => new Date(val as string).toISOString().split("T")[0],
+    z.string(),
+  )
+  .default(new Date().toISOString().split("T")[0]);
+
 const accountSchema = z.object({
   names: z.string().min(4).max(100),
   phone: z.string().min(9),
   email: z.string().min(1).email(),
   gender: z.enum(["male", "female", "other"]),
+  joined: sql_date,
+  country: z.string().trim().min(1).transform(capitalize),
+  province: z.string().trim().min(1).transform(capitalize),
+  district: z.string().trim().min(1).transform(capitalize),
+  sector: z.string().trim().min(1).transform(capitalize),
+  cell: z.string().trim().min(1).transform(capitalize),
+  village: z.string().trim().min(1).transform(capitalize),
 });
 
 export const loader: LoaderFunction = async ({ request }) => {

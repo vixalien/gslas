@@ -47,7 +47,6 @@ export const prettyDate = (
   return dayjs(date)
     .locale(options?.locale || userLocale())
     .format("L");
-  return _prettyDateTo("toLocaleDateString", date, options);
 };
 
 export const prettyTime = (
@@ -57,7 +56,6 @@ export const prettyTime = (
   return dayjs(date)
     .locale(options?.locale || userLocale())
     .format("LT");
-  return _prettyDateTo("toLocaleTimeString", date, options);
 };
 
 export const prettyDateTime = (
@@ -67,7 +65,6 @@ export const prettyDateTime = (
   return dayjs(date)
     .locale(options?.locale || userLocale())
     .format("L LT");
-  return _prettyDateTo("toLocaleString", date, {});
 };
 
 export const getMonthName = (date: Date, lang = userLocale()) => {

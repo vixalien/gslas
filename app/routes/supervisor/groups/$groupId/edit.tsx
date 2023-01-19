@@ -62,7 +62,8 @@ export const loader: LoaderFunction = async ({ request, params }) => {
       .select(
         "*",
       )
-      .eq("id", id);
+      .eq("id", id)
+      .limit(1);
 
     if (error) throw error;
     const group = data[0];
@@ -118,7 +119,8 @@ export const action: ActionFunction = async ({ request, params }) => {
     const { error } = await supabase
       .from("group")
       .update(group)
-      .match({ id });
+      .match({ id })
+      .limit(1);
 
     if (error) throw error;
     return redirect(`/supervisor/groups/${params.groupId}`);

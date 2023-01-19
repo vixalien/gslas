@@ -220,5 +220,41 @@ export const useMemberColumns = (
         <BooleanIndicatorComponent value={value} reversed={true} />
       ),
     }]),
+    {
+      header: _("joined"),
+      accessor: "joined",
+      format: (d, _) =>
+        d ? prettyDate(new Date(d), { msLong: true, ms: true }) : "(Blank)",
+    },
+    {
+      header: _("country"),
+      accessor: "country",
+      format: OrBlankComponent(),
+    },
+    {
+      header: _("province"),
+      accessor: "province",
+      format: OrBlankComponent(),
+    },
+    {
+      header: _("district"),
+      accessor: "district",
+      format: OrBlankComponent(),
+    },
+    {
+      header: _("sector"),
+      accessor: "sector",
+      format: OrBlankComponent(),
+    },
+    {
+      header: _("cell"),
+      accessor: "cell",
+      format: OrBlankComponent(),
+    },
+    {
+      header: _("village"),
+      accessor: "village",
+      format: OrBlankComponent(),
+    },
   ] as Column<MemberWithOptGroup<"id" | "name">>[];
 };

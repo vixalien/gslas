@@ -67,7 +67,7 @@ const Admin = () => {
         ]}
       />
       <Spacer />
-      <Description title={_("contributions")}>
+      <Description title={_("contributions", { capitalization: "uppercase" })}>
         <T id="info-text" vars={{ entity: "contribution" }}>
           <p>Information about contributions</p>
         </T>
@@ -108,7 +108,7 @@ const Admin = () => {
         ]}
       />
       <Spacer />
-      <Description title={_("loans")}>
+      <Description title={_("loans", { capitalization: "uppercase" })}>
         <T id="info-text" vars={{ entity: "loan" }}>
           <p>Information about loans</p>
         </T>

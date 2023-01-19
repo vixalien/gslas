@@ -21,6 +21,7 @@ import {
   Warnings,
 } from "~/components/templates/member";
 import { T, useFluent } from "~/lib/l10n";
+import { capitalize } from "written";
 
 type WithGroups = { groups: Pick<Group, "id" | "name" | "province">[] };
 
@@ -94,6 +95,13 @@ export const loader: LoaderFunction = async ({ request, params }) => {
   return json({ values: member, groups });
 };
 
+const sql_date = z
+  .preprocess(
+    (val) => new Date(val as string).toISOString().split("T")[0],
+    z.string(),
+  )
+  .default(new Date().toISOString().split("T")[0]);
+
 const memberSchema = z.object({
   names: z.string().min(4).max(100),
   phone: z.string().min(9),
@@ -106,6 +114,13 @@ const memberSchema = z.object({
   active: z.preprocess((val) => !!val, z.boolean()).default(false),
   leader: z.preprocess((val) => !!val, z.boolean()).default(false),
   terminated: z.preprocess((val) => !!val, z.boolean()).default(false),
+  joined: sql_date,
+  country: z.string().trim().min(1).transform(capitalize),
+  province: z.string().trim().min(1).transform(capitalize),
+  district: z.string().trim().min(1).transform(capitalize),
+  sector: z.string().trim().min(1).transform(capitalize),
+  cell: z.string().trim().min(1).transform(capitalize),
+  village: z.string().trim().min(1).transform(capitalize),
 });
 
 export const action: ActionFunction = async ({ request, params }) => {

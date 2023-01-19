@@ -10,6 +10,7 @@ import Card from "~/components/organisms/card";
 import type { FormSchemaItem } from "~/components/organisms/form";
 import Form from "~/components/organisms/form";
 import type { ParsedData } from "~/lib/data";
+import { useFluent } from "~/lib/l10n";
 import {
   getCells,
   getDistricts,
@@ -67,6 +68,8 @@ export const EditGroup = (
       editing?: boolean;
     },
 ) => {
+  const { _ } = useFluent();
+
   const [values, setValues] = useState({ country: "Rwanda", ...data.values });
   const [options, setOptions] = useState<ReturnType<typeof getAllData>>(
     getAllData({ country: "Rwanda" }),
@@ -106,7 +109,7 @@ export const EditGroup = (
       return {
         component: "select",
         name: key,
-        label: capitalize(key),
+        label: _(key),
         required: true,
         options,
         onChange: update(key),
@@ -119,7 +122,7 @@ export const EditGroup = (
       return {
         component: "input",
         name: key,
-        label: capitalize(key),
+        label: _(key),
         required: true,
       };
     }
@@ -149,7 +152,7 @@ export const EditGroup = (
           {
             component: "input",
             name: "name",
-            label: "Name",
+            label: _("name"),
             required: true,
             minLength: 4,
             maxLength: 100,
@@ -157,13 +160,13 @@ export const EditGroup = (
           {
             component: "input",
             name: "email",
-            label: "E-mail",
+            label: _("email"),
             type: "email",
           },
           {
             component: "input",
             name: "phone",
-            label: "Phone number",
+            label: _("phone"),
             required: true,
             type: "tel",
             min: 10,
@@ -185,7 +188,7 @@ export const EditGroup = (
               {
                 component: "input",
                 name: "country",
-                label: "Country",
+                label: _("country"),
                 required: true,
                 datalist: ["Rwanda"],
                 defaultValue: "Rwanda",
@@ -225,7 +228,7 @@ export const EditGroup = (
           },
           {
             component: "spacer",
-            name: "address-spacer",
+            name: "address-end-spacer",
             block: 0.5,
           },
           {
@@ -240,14 +243,14 @@ export const EditGroup = (
               {
                 component: "input",
                 name: "established",
-                label: "Established at",
+                label: _("established-at"),
                 type: "date",
                 required: true,
               },
               {
                 component: "input",
                 name: "shareouts",
-                label: "Shareouts",
+                label: _("shareouts"),
                 type: "number",
                 required: true,
                 min: 0,
@@ -266,14 +269,14 @@ export const EditGroup = (
               {
                 component: "input",
                 name: "last_payout",
-                label: "Last payout",
+                label: _("last-payout-date"),
                 type: "date",
                 required: true,
               },
               {
                 component: "input",
                 name: "next_payout",
-                label: "Next payout",
+                label: _("next-payout-date"),
                 type: "date",
                 required: true,
               },

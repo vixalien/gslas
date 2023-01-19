@@ -135,7 +135,7 @@ const RenderItem = <Data extends {}>(
   >(props: Item, omit?: (keyof Item)[]) => {
     const { component, ...otherProps } = props;
     return {
-      ..._.omit(otherProps, omit || []),
+      ..._.omit(otherProps, ["noDefault", ...(omit || [])]),
       disabled:
         (transition.state === "submitting" ? true : otherProps.disabled) ??
           false,

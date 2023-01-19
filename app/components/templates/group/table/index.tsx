@@ -15,118 +15,125 @@ import * as Menu from "~/components/organisms/menu";
 import type { Column } from "~/components/organisms/table";
 import Table from "~/components/organisms/table";
 import { prettyDate } from "~/lib/date";
+import { useFluent } from "~/lib/l10n";
 import { GroupWithMemberIds } from "../../member";
 
 import type { Group } from "../data";
 
-export const groupColumns: Column[] = [
-  {
-    header: "ID",
-    accessor: "id",
-    numeral: true,
-  },
-  {
-    header: "Group name",
-    accessor: "name",
-    format: (name, group, details) => {
-      if (details) return name;
-      return (
-        <Link
-          className="text text-link"
-          to={`/supervisor/groups/${group.id}`}
-        >
-          {name}
-        </Link>
-      );
+export const useGroupColumns: () => Column[] = () => {
+  const { _ } = useFluent();
+
+  return [
+    {
+      header: "ID",
+      accessor: "id",
+      numeral: true,
     },
-  },
-  {
-    header: "Members",
-    accessor: "members",
-    getValue(row) {
-      return row.members.length;
+    {
+      header: _("group-name"),
+      accessor: "name",
+      format: (name, group, details) => {
+        if (details) return name;
+        return (
+          <Link
+            className="text text-link"
+            to={`/supervisor/groups/${group.id}`}
+          >
+            {name}
+          </Link>
+        );
+      },
     },
-  },
-  {
-    header: "Phone",
-    accessor: "phone",
-  },
-  {
-    header: "Email",
-    accessor: "email",
-  },
-  {
-    header: "Country",
-    accessor: "country",
-  },
-  {
-    header: "Province",
-    accessor: "province",
-  },
-  {
-    header: "District",
-    accessor: "district",
-  },
-  {
-    header: "Sector",
-    accessor: "sector",
-  },
-  {
-    header: "Cell",
-    accessor: "cell",
-  },
-  {
-    header: "Village",
-    accessor: "village",
-  },
-  {
-    header: "Registered At",
-    accessor: "created_at",
-    table: false,
-    format: (d, _) => prettyDate(new Date(d), { msLong: true, ms: true }),
-    numeral: true,
-  },
-  {
-    header: "Established at",
-    accessor: "established",
-    table: false,
-    format: (d, _) =>
-      d ? prettyDate(new Date(d), { msLong: true, ms: true }) : "(Blank)",
-    numeral: true,
-  },
-  {
-    header: "Last payout date",
-    accessor: "last_payout",
-    table: false,
-    format: (d, _) =>
-      d ? prettyDate(new Date(d), { msLong: true, ms: true }) : "(Blank)",
-    numeral: true,
-  },
-  {
-    header: "Next payout date",
-    accessor: "next_payout",
-    table: false,
-    format: (d, _) =>
-      d ? prettyDate(new Date(d), { msLong: true, ms: true }) : "(Blank)",
-    numeral: true,
-  },
-  {
-    header: "Shareouts",
-    accessor: "shareouts",
-    table: false,
-    format: (d) => d.toString(),
-    numeral: true,
-  },
-  {
-    header: "Deleted",
-    accessor: "terminated",
-    details: "present",
-    table: false,
-    format: BooleanIndicator(true),
-  },
-];
+    {
+      header: _("members"),
+      accessor: "members",
+      getValue(row) {
+        return row.members.length;
+      },
+    },
+    {
+      header: _("phone"),
+      accessor: "phone",
+    },
+    {
+      header: _("email"),
+      accessor: "email",
+    },
+    {
+      header: _("country"),
+      accessor: "country",
+    },
+    {
+      header: _("province"),
+      accessor: "province",
+    },
+    {
+      header: _("district"),
+      accessor: "district",
+    },
+    {
+      header: _("sector"),
+      accessor: "sector",
+    },
+    {
+      header: _("cell"),
+      accessor: "cell",
+    },
+    {
+      header: _("village"),
+      accessor: "village",
+    },
+    {
+      header: _("registered-at"),
+      accessor: "created_at",
+      table: false,
+      format: (d, _) => prettyDate(new Date(d), { msLong: true, ms: true }),
+      numeral: true,
+    },
+    {
+      header: _("established-at"),
+      accessor: "established",
+      table: false,
+      format: (d, _) =>
+        d ? prettyDate(new Date(d), { msLong: true, ms: true }) : "(Blank)",
+      numeral: true,
+    },
+    {
+      header: _("last-payout-date"),
+      accessor: "last_payout",
+      table: false,
+      format: (d, _) =>
+        d ? prettyDate(new Date(d), { msLong: true, ms: true }) : "(Blank)",
+      numeral: true,
+    },
+    {
+      header: _("next-payout-date"),
+      accessor: "next_payout",
+      table: false,
+      format: (d, _) =>
+        d ? prettyDate(new Date(d), { msLong: true, ms: true }) : "(Blank)",
+      numeral: true,
+    },
+    {
+      header: _("shareouts"),
+      accessor: "shareouts",
+      table: false,
+      format: (d) => d.toString(),
+      numeral: true,
+    },
+    {
+      header: _("deleted"),
+      accessor: "terminated",
+      details: "present",
+      table: false,
+      format: BooleanIndicator(true),
+    },
+  ];
+};
 
 export const GroupsTable = ({ groups }: { groups: GroupWithMemberIds[] }) => {
+  const groupColumns = useGroupColumns();
+
   const rows = useMemo(() => groups, [groups]);
 
   const [province, setProvince] = useState("all");
