@@ -174,7 +174,7 @@ export const action: ActionFunction = async ({ request }) => {
     const user = data[0];
 
     if (!user) {
-      throw new Error("Can't find your account);
+      throw new Error("Can't find your account.");
     }
 
     if (user.terminated) {
