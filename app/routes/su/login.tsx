@@ -177,7 +177,7 @@ export const action: ActionFunction = async ({ request }) => {
       throw new Error("Your account has been deleted.");
     }
 
-    if (!data?.find((m) => m.active)) {
+    if (!data?.find((m) => m.active).length) {
       throw new Error("Your account has not been activated yet.");
     }
 
