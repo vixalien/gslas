@@ -51,22 +51,29 @@ interface MemberPageProps {
   showLinks?: boolean;
   profile?: boolean;
   leader?: boolean;
+  partner?: boolean;
 }
 
 export const MemberPage = (
-  { member, showLinks, profile, leader = false }: MemberPageProps,
+  { member, showLinks, profile, leader = false, partner = false }:
+    MemberPageProps,
 ) => {
   const { _ } = useFluent();
 
   const title = profile ? _("account-details") : _("member-details");
 
-  const memberColumns = useMemberColumns({
-    showGroup: leader ? false : true,
-    showLinks,
-    profile: true,
-  }, leader);
+  const memberColumns = useMemberColumns(
+    {
+      showGroup: leader ? false : true,
+      showLinks,
+      profile: true,
+    },
+    leader,
+    undefined,
+    partner,
+  );
 
-  const a = leader ? "leader" : "supervisor";
+  const a = leader ? "leader" : partner ? "partner" : "supervisor";
 
   return (
     <div style={{ maxWidth: 600 }}>
@@ -78,7 +85,7 @@ export const MemberPage = (
         group_name={member.group.name}
       />
       <Card
-        actions={
+        actions={partner ? null : (
           <Stack row gap={12}>
             <T id="edit">
               <Button
@@ -117,7 +124,7 @@ export const MemberPage = (
                 </Button>
               )}
           </Stack>
-        }
+        )}
       >
         <Keyset
           columns={memberColumns}

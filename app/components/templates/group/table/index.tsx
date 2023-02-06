@@ -20,8 +20,11 @@ import { GroupWithMemberIds } from "../../member";
 
 import type { Group } from "../data";
 
-export const useGroupColumns: () => Column[] = () => {
+export const useGroupColumns: (
+  { partner }?: { partner?: boolean },
+) => Column[] = ({ partner } = {}) => {
   const { _ } = useFluent();
+  const to = partner ? "partner/groups" : "supervisor/groups";
 
   return [
     {
@@ -37,7 +40,7 @@ export const useGroupColumns: () => Column[] = () => {
         return (
           <Link
             className="text text-link"
-            to={`/supervisor/groups/${group.id}`}
+            to={`/${to}/${group.id}`}
           >
             {name}
           </Link>
@@ -131,8 +134,10 @@ export const useGroupColumns: () => Column[] = () => {
   ];
 };
 
-export const GroupsTable = ({ groups }: { groups: GroupWithMemberIds[] }) => {
-  const groupColumns = useGroupColumns();
+export const GroupsTable = (
+  { groups, partner }: { groups: GroupWithMemberIds[]; partner?: boolean },
+) => {
+  const groupColumns = useGroupColumns({ partner });
 
   const rows = useMemo(() => groups, [groups]);
 
@@ -182,6 +187,8 @@ export const GroupsTable = ({ groups }: { groups: GroupWithMemberIds[] }) => {
     groups,
   ).length;
 
+  const to = partner ? "partner/groups" : "supervisor/groups";
+
   return (
     <Table
       sortable
@@ -190,23 +197,23 @@ export const GroupsTable = ({ groups }: { groups: GroupWithMemberIds[] }) => {
       rows={rows}
       filters={filters}
       defaultRows={5}
-      rowActions={(group) => {
+      rowActions={partner ? undefined : (group) => {
         return (
           <Menu.Menu>
             <Menu.Item
-              to={`/supervisor/groups/${group.id}`}
+              to={`/${to}/${group.id}`}
               prefix={<Icons.Show />}
             >
               View
             </Menu.Item>
             <Menu.Item
-              to={`/supervisor/groups/${group.id}/edit`}
+              to={`/${to}/${group.id}/edit`}
               prefix={<Icons.Edit />}
             >
               Edit
             </Menu.Item>
             <Menu.Item
-              to={`/supervisor/groups/${group.id}/delete`}
+              to={`/${to}/${group.id}/delete`}
               prefix={<Icons.Delete />}
             >
               Delete

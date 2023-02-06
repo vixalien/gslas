@@ -1,0 +1,27 @@
+import { faker } from "@faker-js/faker";
+import { v4 } from "uuid";
+
+const currDate = new Date().toISOString();
+
+const baseProps = {
+  terminated_by_id: "12",
+  terminated_at: currDate,
+  activated_at: currDate,
+  activated_by_id: "12",
+  created_at: currDate,
+};
+
+export const getRandomPartner = () => ({
+  ...baseProps,
+  id: v4(),
+  names: faker.name.fullName(),
+  phone: faker.phone.number(),
+  email: faker.internet.email(),
+  active: faker.datatype.boolean(),
+  gender: faker.name.sex(),
+  terminated: faker.datatype.boolean(),
+});
+
+export const dummyPartners = new Array(10)
+  .fill("")
+  .map(getRandomPartner);

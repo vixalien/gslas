@@ -26,11 +26,17 @@ export interface MemberTableProps {
   showGroup?: boolean;
   leader?: boolean;
   supervisor?: boolean;
+  partner?: boolean;
 }
 
 export const MemberTable = (
-  { members, showGroup = true, leader = false, supervisor = false }:
-    MemberTableProps,
+  {
+    members,
+    showGroup = true,
+    leader = false,
+    supervisor = false,
+    partner = false,
+  }: MemberTableProps,
 ) => {
   const { _ } = useFluent();
 
@@ -49,7 +55,12 @@ export const MemberTable = (
     return members.filter((member) => member.active === activated);
   }, [activated]);
 
-  const memberColumns = useMemberColumns(showGroup, leader, supervisor);
+  const memberColumns = useMemberColumns(
+    showGroup,
+    leader,
+    supervisor,
+    partner,
+  );
 
   const filters = [searchFilter, activatedFilter];
 
@@ -128,6 +139,7 @@ export const useMemberColumns = (
   data?: boolean | GetMemberColumnsProps,
   leader = false,
   supervisor = false,
+  partner = false,
 ) => {
   const props: GetMemberColumnsProps = {};
   if (typeof data === "boolean") props.showGroup = data;
@@ -135,7 +147,7 @@ export const useMemberColumns = (
 
   const { _ } = useFluent();
 
-  const a = leader ? "leader" : "supervisor";
+  const a = leader ? "leader" : partner ? "partner" : "supervisor";
 
   return [
     {

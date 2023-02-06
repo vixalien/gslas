@@ -28,6 +28,9 @@ export interface Database {
     Enums: {
       [_ in never]: never
     }
+    CompositeTypes: {
+      [_ in never]: never
+    }
   }
   public: {
     Tables: {
@@ -344,6 +347,47 @@ export interface Database {
           village?: string
         }
       }
+      partner: {
+        Row: {
+          activated_by_id: string | null
+          active: boolean
+          created_at: string
+          email: string
+          gender: string
+          id: string
+          names: string
+          phone: string
+          terminated: boolean
+          terminated_at: string | null
+          terminated_by_id: string | null
+        }
+        Insert: {
+          activated_by_id?: string | null
+          active?: boolean
+          created_at?: string
+          email: string
+          gender: string
+          id: string
+          names: string
+          phone: string
+          terminated?: boolean
+          terminated_at?: string | null
+          terminated_by_id?: string | null
+        }
+        Update: {
+          activated_by_id?: string | null
+          active?: boolean
+          created_at?: string
+          email?: string
+          gender?: string
+          id?: string
+          names?: string
+          phone?: string
+          terminated?: boolean
+          terminated_at?: string | null
+          terminated_by_id?: string | null
+        }
+      }
       supervisor: {
         Row: {
           activated_at: string | null
@@ -414,6 +458,9 @@ export interface Database {
       }
     }
     Enums: {
+      [_ in never]: never
+    }
+    CompositeTypes: {
       [_ in never]: never
     }
   }
@@ -543,6 +590,9 @@ export interface Database {
       }
     }
     Enums: {
+      [_ in never]: never
+    }
+    CompositeTypes: {
       [_ in never]: never
     }
   }

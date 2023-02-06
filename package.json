@@ -3,14 +3,14 @@
   "sideEffects": false,
   "scripts": {
     "build:microns": "mkdir public/microns -p && cp node_modules/microns/fonts/* public/microns",
-    "build:css": "yarn clean:css && stylus styles/app.styl styles/cosmos.styl -o app/styles -c",
+    "build:css": "pnpm run clean:css && stylus styles/app.styl styles/cosmos.styl -o app/styles -c",
     "build:remix": "remix build",
     "build:userdeps": "node scripts/generate-cosmos-userdeps.js",
-    "build": "yarn build:microns && yarn build:css && yarn build:userdeps && yarn build:remix",
-    "dev": "remix dev",
+    "build": "pnpm run build:microns && pnpm run build:css && pnpm run build:userdeps && pnpm run build:remix",
+    "dev": "NODE_ENV=development remix dev",
     "start": "remix-serve build",
     "clean:css": "rm -rf app/styles/*",
-    "dev:css": "yarn clean:css && stylus styles/app.styl styles/cosmos.styl -o app/styles -m -w --sourcemap-inline",
+    "dev:css": "pnpm run clean:css && stylus styles/app.styl styles/cosmos.styl -o app/styles -m -w --sourcemap-inline",
     "cosmos": "cosmos",
     "build:cosmos": "cosmos-export --config prod.cosmos.config.json",
     "start:cosmos": "serve cosmos-export"

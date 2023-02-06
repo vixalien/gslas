@@ -30,15 +30,16 @@ export const Warnings = ({ terminated }: { terminated: boolean }) => {
 };
 
 export const GroupPage = (
-  { group, showMembers = true, settings = false }: {
+  { group, showMembers = true, settings = false, partner = false }: {
     group: GroupWithMembers;
     showMembers?: boolean;
     settings?: boolean;
+    partner?: boolean;
   },
 ) => {
   const { _ } = useFluent();
 
-  const groupColumns = useGroupColumns();
+  const groupColumns = useGroupColumns({ partner });
 
   const members = group.members?.map((member) => {
     return {
@@ -46,6 +47,8 @@ export const GroupPage = (
       group,
     };
   });
+
+  const to = partner ? "partner" : "supervisor";
 
   return (
     <div style={{ maxWidth: 1300 }}>
@@ -57,13 +60,13 @@ export const GroupPage = (
       <Card
         style={{ maxWidth: 600 }}
         title={_("group-details")}
-        actions={
+        actions={partner ? null : (
           <Stack direction="row" gap={12}>
             <T id="edit">
               <Button
                 to={settings
                   ? `/leader/group-settings/edit`
-                  : `/supervisor/groups/${group.id}/edit`}
+                  : `/${to}/groups/${group.id}/edit`}
                 prefix={<Icons.Edit />}
               >
                 Edit
@@ -73,7 +76,7 @@ export const GroupPage = (
               ? (
                 <T id={group.terminated ? "reactivate" : "delete"}>
                   <Button
-                    to={`/supervisor/groups/${group.id}/delete${
+                    to={`/${to}/groups/${group.id}/delete${
                       group.terminated ? "?reactivate" : ""
                     }`}
                     prefix={group.terminated
@@ -88,7 +91,7 @@ export const GroupPage = (
               )
               : null}
           </Stack>
-        }
+        )}
       >
         <Keyset
           columns={groupColumns
@@ -105,13 +108,15 @@ export const GroupPage = (
           <>
             <h3>Members</h3>
             <Stack>
-              <Button
-                size="small"
-                to={`/supervisor/groups/${group.id}/new`}
-                prefix={<Icons.PlusInline />}
-              >
-                New Member
-              </Button>
+              {partner ? null : (
+                <Button
+                  size="small"
+                  to={`/${to}/groups/${group.id}/new`}
+                  prefix={<Icons.PlusInline />}
+                >
+                  New Member
+                </Button>
+              )}
             </Stack>
             <Spacer block={0.5} />
             <MemberTable
@@ -119,6 +124,7 @@ export const GroupPage = (
                 m1.names.localeCompare(m2.names)
               )}
               showGroup={false}
+              partner={partner}
             />
             <Spacer />
           </>
