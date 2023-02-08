@@ -62,7 +62,7 @@ const Admin = () => {
       label: months.map((month) => dayjs(month).format("MMM")),
     },
     map: {
-      curve: "monotone"
+      curve: "linear"
     },
   });
 
