@@ -98,12 +98,11 @@ export const EditPartner = (
                 minLength: 8,
                 maxLength: 100,
               }],
-            }]),
-            {
+            }, {
               component: "spacer",
               name: "contacts-spacer",
               block: 0.5,
-            },
+            }]),
             {
               component: "schema",
               name: "contacts",
@@ -145,11 +144,6 @@ export const EditPartner = (
             ...ifCondition(editing === true && profile === false, [
               {
                 component: "toggle",
-                label: "Admin",
-                name: "admin",
-              },
-              {
-                component: "toggle",
                 label: "Active",
                 name: "active",
               },
@@ -174,6 +168,16 @@ export const EditPartner = (
                 name: "change-password",
                 children: _("change-password"),
                 to: "/partner/account/change-password",
+                variant: "inline",
+              },
+            ]),
+            ...ifCondition(profile === false, [
+              {
+                component: "button",
+                type: "button",
+                name: "change-password",
+                children: _("change-password"),
+                to: `/supervisor/partners/${data!.values.id!}/change-password`,
                 variant: "inline",
               },
             ]),

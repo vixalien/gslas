@@ -42,7 +42,7 @@ export const PartnerTable = (
     return partners.filter((partner) => partner.active === activated);
   }, [activated]);
 
-  const partnerColumns = usePartnerColumns(true);
+  const partnerColumns = usePartnerColumns(true, partner);
 
   return (
     <>
@@ -53,9 +53,7 @@ export const PartnerTable = (
         rows={rows}
         filters={[searchFilter, activatedFilter]}
         defaultRows={5}
-        empty={search
-          ? "Your search didn't match any partners"
-          : "No partners"}
+        empty={search ? "Your search didn't match any partners" : "No partners"}
       >
         <Stack row align="start" justify="flex-start" gap={12} wrap>
           <SearchInput
@@ -109,13 +107,14 @@ interface GetPartnerColumnsProps {
 
 export const usePartnerColumns = (
   data?: boolean | GetPartnerColumnsProps,
+  partner = false,
 ) => {
   const props: GetPartnerColumnsProps = {};
   if (typeof data === "object") Object.assign(props, data);
 
   const { _ } = useFluent();
 
-  const a = "partner";
+  const a = partner ? "partner" : "supervisor";
 
   return [
     {
@@ -155,11 +154,6 @@ export const usePartnerColumns = (
       numeral: true,
     },
     ...(props.profile ? [] : [
-      {
-        header: _("admin"),
-        accessor: "admin",
-        format: BooleanIndicator(),
-      },
       {
         header: _("active"),
         accessor: "active",

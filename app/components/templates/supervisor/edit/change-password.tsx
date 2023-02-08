@@ -7,10 +7,10 @@ import Form from "~/components/organisms/form";
 import { ParsedData } from "~/lib/data";
 import { useFluent } from "~/lib/l10n";
 
-import { Member } from "../data";
+import { Supervisor } from "../data";
 
 interface ChangePasswordProps {
-  data?: ParsedData<Member>;
+  data?: ParsedData<Supervisor>;
 }
 
 export const ChangePassword = ({ data }: ChangePasswordProps) => {
@@ -35,6 +35,7 @@ export const ChangePassword = ({ data }: ChangePasswordProps) => {
         : null}
       <Card>
         <Form
+          method="post"
           data={data}
           schema={[
             {

@@ -51,7 +51,7 @@ export const PartnerPage = (
     profile,
   });
 
-  const a = leader ? "leader" : "partner";
+  const a = leader ? "leader" : profile ? "partner" : "supervisor";
 
   return (
     <div style={{ maxWidth: 600 }}>

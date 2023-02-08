@@ -177,6 +177,16 @@ export const EditSupervisor = (
                 variant: "inline",
               },
             ]),
+            ...ifCondition(profile === false, [
+              {
+                component: "button",
+                type: "button",
+                name: "change-password",
+                children: _("change-password"),
+                to: `/supervisor/supervisors/${data!.values.id!}/change-password`,
+                variant: "inline",
+              },
+            ]),
           ]}
         >
           <Spacer block={0.5} />

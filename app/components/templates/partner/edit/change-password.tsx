@@ -35,6 +35,7 @@ export const ChangePassword = ({ data }: ChangePasswordProps) => {
         : null}
       <Card>
         <Form
+          method="post"
           data={data}
           schema={[
             {

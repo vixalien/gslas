@@ -35,6 +35,9 @@ export default function Admin() {
             ? [{
               text: "Supervisors",
               to: "/supervisor/supervisors",
+            }, {
+              text: "Partners",
+              to: "/supervisor/partners",
             }]
             : []),
 
