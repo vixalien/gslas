@@ -217,7 +217,7 @@ const MenuPopover = <T extends Row = Row>(props: MenuPopoverProps<T>) => {
         ? props.actions(props.data, props.rows)
         : props.actions(props.data);
     },
-    [props],
+    [JSON.stringify(props)],
   );
 
   if (!props.actions || !data) return <></>;
