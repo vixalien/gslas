@@ -73,14 +73,6 @@ export const EditLoan = (
             },
             {
               component: "input",
-              name: "deadline",
-              label: _("repayment-date"),
-              required: true,
-              type: "date",
-              min: minDate.toISOString().split("T")[0],
-            },
-            {
-              component: "input",
               name: "amount",
               label: _("amount"),
               type: "number",
@@ -115,21 +107,18 @@ export const EditLoan = (
               } as FormSchemaItem]
               : []),
             {
-              component: "spacer",
-              name: "button-spacer",
-              block: 0.5,
-            },
-            {
               component: "children",
               name: "loan-details",
               children: (
                 <Stack column gap={0}>
-                  {/* <Description title={_("max-loan-amount")}>
+                  {
+                    /* <Description title={_("max-loan-amount")}>
                     RWF 50,000
                   </Description>
                   <Description title={_("interest-rate")}>
                     10%
-                  </Description> */}
+                  </Description> */
+                  }
                   {monthly
                     ? (
                       <Description title={_("months-to-repay")}>
@@ -140,6 +129,19 @@ export const EditLoan = (
                     : null}
                 </Stack>
               ),
+            },
+            {
+              component: "input",
+              name: "deadline",
+              label: _("repayment-date"),
+              required: true,
+              type: "date",
+              min: minDate.toISOString().split("T")[0],
+            },
+            {
+              component: "spacer",
+              name: "button-spacer",
+              block: 0.5,
             },
             {
               component: "button",
