@@ -46,7 +46,7 @@ export const loader: LoaderFunction = async ({ request }) => {
   if (error || rpc_error) throw error || rpc_error;
 
   const outstanding = data?.filter((c) =>
-    c.reviewed === true && c.confirmed === true
+    c.reviewed === true && c.confirmed === true && c.paid === false
   );
   const pending = data?.filter((c) => !c.reviewed);
   const declined = data?.filter((c) =>

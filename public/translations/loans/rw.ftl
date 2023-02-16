@@ -57,7 +57,7 @@ loan-summary = Ibyerekeye inguzanyo wasabye
 loan-summary-month = Ibyerekeye inguzanyo wasabye uyu mwaka ukurikije
   buri kwezi
 
-outstanding-balance = Amafaranga y'inguzanyo
+outstanding-balance = Amafaranga y'inguzanyo zitarishyurwa
 
 name-of-loan = Igisobanuro cy'inguzanyo
 repayment-date = Itariki yanyumwa yo kwishyura inguzanyo
@@ -129,3 +129,25 @@ deposits-this-month = Ubwishyu bw'uku kwezi
 
 all-deposits = Ubwishyu bwose
 view-deposit = Reba ubwishyu
+
+fully-paid = Inguzanyo yarishyuwe ryose
+
+paid-title = {$paid ->
+  *[not-paid] Uremeza ko iyi nguzanyo yishyuwe yose?
+   [paid] Uremeza ko iyi nguzanyo itarishyurwa yose?
+}
+
+mark-as-paid = {$paid ->
+  *[not-paid] Emeza ko inguzanyo yishyuwe yose
+   [paid] Emeza ko inguzanyo itarishyurwa yose
+}
+
+marking-as-paid = {$paid ->
+  *[not-paid] Kwemeza ko inguzanyo yishyuwe yose...
+   [paid] Kwemeza ko inguzanyo itarishyurwa yose...
+}
+
+paid-text = {$paid ->
+  *[not-paid] Uremeza ko iyi nguzanyo yishyuwe ijana ku ijana bityo rero umwenda wose ukaba wishyuwe?
+   [paid] Uremeza ko iyi nguzanyo itarishyurwa ijana ku ijana bityo rero umwenda ukaba ukirimo?
+}

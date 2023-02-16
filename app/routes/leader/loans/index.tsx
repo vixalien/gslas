@@ -20,6 +20,7 @@ import { getAuthenticatedUser, supabaseClient } from "~/lib/supabase";
 import { OrBlankComponent } from "~/lib/util/string";
 
 interface LoaderData {
+  outstanding: LoanWithInitiatorAndDeposits[];
   newer: LoanWithInitiatorAndDeposits[];
   updated: LoanWithInitiatorAndDeposits[];
   this_month: number;
@@ -130,10 +131,16 @@ export const getColumns = (error_message?: boolean) => {
 
 const Loans = () => {
   const { _ } = useFluent();
-  const { this_month, newer, updated } = useLoaderData<LoaderData>();
+  const { this_month, newer, outstanding, updated } = useLoaderData<
+    LoaderData
+  >();
   const loanColumns = useLeaderLoanColumns({
     showStatus: false,
     calcPaid: false,
+  });
+  const outstandingLoanColumns = useLeaderLoanColumns({
+    showStatus: false,
+    calcPaid: true,
   });
 
   return (
@@ -174,6 +181,9 @@ const Loans = () => {
           {
             title: prettyNumber(updated.length),
             subtitle: _("loan-state", { state: "updated" }),
+          },{
+            title: prettyNumber(outstanding.length),
+            subtitle: _("loan-state", { state: "outstanding" }),
           },
           {
             title: prettyNumber(this_month),
@@ -201,6 +211,16 @@ const Loans = () => {
         rows={updated}
         empty={_("nothing")}
       />
+      <Spacer />
+      <T id="loan-state" vars={{ state: "outstanding" }}>
+        <h3>Outstanding loans</h3>
+      </T>
+      <Table
+        keyColumn="id"
+        columns={outstandingLoanColumns}
+        rows={outstanding}
+        empty={_("nothing")}
+      />
     </Stack>
   );
 };
@@ -225,6 +245,9 @@ export const loader: LoaderFunction = async ({ request }) => {
     newer: data?.filter((c) => !c.reviewed),
     updated: data?.filter((c) =>
       c.reviewed === true && c.needs_review === true
+    ),
+    outstanding: data?.filter((c) =>
+      c.reviewed === true && c.needs_review === false && c.paid === false
     ),
     this_month: await count(
       supabase,

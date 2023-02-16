@@ -149,6 +149,11 @@ export const useLoanColumns: (
         );
       },
     },
+    {
+      header: _("fully-paid"),
+      accessor: "paid",
+      format: (value: any) => <BooleanIndicatorComponent value={value} />,
+    },
     ...(details
       ? [
         {
@@ -167,12 +172,18 @@ interface GetLoaderColumnProps {
   showStatus?: boolean;
   details?: boolean;
   calcPaid?: boolean;
+  showFullyPaid?: boolean;
 }
 
 export const useLeaderLoanColumns: (
   props?: GetLoaderColumnProps,
 ) => Column<LoanWithDeposits>[] = (
-  { details = false, showStatus = true, calcPaid = true } = {},
+  {
+    details = false,
+    showStatus = true,
+    calcPaid = true,
+    showFullyPaid = true,
+  } = {},
 ) => {
   const { _ } = useFluent();
 
@@ -284,6 +295,15 @@ export const useLeaderLoanColumns: (
         },
       ]
       : []),
+    ...(showFullyPaid
+      ? [
+        {
+          header: _("fully-paid"),
+          accessor: "paid",
+          format: (value: any) => <BooleanIndicatorComponent value={value} />,
+        },
+      ]
+      : []),
 
     ...(details
       ? [
@@ -343,6 +363,20 @@ export const LoanPage = (
 
   const { last_date, groups, total_balance } = groupDeposits(loan);
 
+  const delete_component = (
+    <T id="delete">
+      <Button
+        to={`/${to}/loans/${loan.id}/delete`}
+        prefix={<Icons.Delete />}
+        disabled={disabled}
+        color="error"
+        variant="inline"
+      >
+        Delete
+      </Button>
+    </T>
+  );
+
   return (
     <>
       <div style={{ maxWidth: 600 }}>
@@ -352,68 +386,83 @@ export const LoanPage = (
         <Spacer />
         <Card
           actions={
-            <Stack direction="row" gap={8}>
+            <Stack
+              direction="column"
+              gap={8}
+              wrap={true}
+              style={{ width: "100%" }}
+            >
               {leader !== true
                 ? (
-                  <>
-                    {loan.confirmed
-                      ? (
-                        <T id="pay">
-                          <Button
-                            to={`/member/loans/${loan.id}/pay`}
-                            prefix={<Icons.Pass />}
-                          >
-                            Pay
-                          </Button>
-                        </T>
-                      )
-                      : null}
-                    <T id="edit">
-                      <Button
-                        to={`/member/loans/${loan.id}/edit`}
-                        prefix={<Icons.Edit />}
-                        disabled={disabled}
-                      >
-                        Edit
-                      </Button>
-                    </T>
-                  </>
+                  <Stack direction="row" gap={8} wrap={true}>
+                    <>
+                      {loan.confirmed
+                        ? (
+                          <T id="pay">
+                            <Button
+                              to={`/member/loans/${loan.id}/pay`}
+                              prefix={<Icons.Pass />}
+                            >
+                              Pay
+                            </Button>
+                          </T>
+                        )
+                        : null}
+                      <T id="edit">
+                        <Button
+                          to={`/member/loans/${loan.id}/edit`}
+                          prefix={<Icons.Edit />}
+                          disabled={disabled}
+                        >
+                          Edit
+                        </Button>
+                      </T>
+                      {delete_component}
+                    </>
+                  </Stack>
                 )
                 : (
                   <>
-                    <T id="approve">
-                      <Button
-                        to={`/leader/loans/${loan.id}/edit/approve`}
-                        prefix={<Icons.TickInline />}
-                        disabled={loan.confirmed === true}
+                    <Stack direction="row" gap={8} wrap={true}>
+                      <T
+                        id="mark-as-paid"
+                        vars={{ paid: loan.paid ? "paid" : "not-paid" }}
                       >
-                        Approve
-                      </Button>
-                    </T>
-                    <T id="reject">
-                      <Button
-                        to={`/leader/loans/${loan.id}/edit/reject`}
-                        prefix={<Icons.CrossInline />}
-                        disabled={loan.confirmed === false}
-                        variant="inline"
-                      >
-                        Reject
-                      </Button>
-                    </T>
+                        <Button
+                          to={`/leader/loans/${loan.id}/edit/paid`}
+                          prefix={loan.paid ? <Icons.Fail /> : <Icons.Pass />}
+                          disabled={loan.confirmed === false}
+                        >
+                          {loan.paid
+                            ? "Mark as Not Fully Paid"
+                            : "Mark as Fully Paid"}
+                        </Button>
+                      </T>
+                    </Stack>
+                    <Stack direction="row" gap={8} wrap={true}>
+                      <T id="approve">
+                        <Button
+                          to={`/leader/loans/${loan.id}/edit/approve`}
+                          prefix={<Icons.TickInline />}
+                          disabled={loan.confirmed === true || loan.paid}
+                        >
+                          Approve
+                        </Button>
+                      </T>
+                      <T id="reject">
+                        <Button
+                          to={`/leader/loans/${loan.id}/edit/reject`}
+                          prefix={<Icons.CrossInline />}
+                          disabled={loan.confirmed === false || loan.paid}
+                          variant="inline"
+                        >
+                          Reject
+                        </Button>
+                      </T>
+                      {delete_component}
+                    </Stack>
                   </>
                 )}
-
-              <T id="delete">
-                <Button
-                  to={`/${to}/loans/${loan.id}/delete`}
-                  prefix={<Icons.Delete />}
-                  disabled={disabled}
-                  color="error"
-                  variant="inline"
-                >
-                  Delete
-                </Button>
-              </T>
             </Stack>
           }
         >

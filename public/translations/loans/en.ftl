@@ -132,3 +132,25 @@ deposits-this-month = Deposits this month
 
 all-deposits = All deposits
 view-deposit = View deposit
+
+fully-paid = Fully Paid
+
+paid-title = {$paid ->
+  *[not-paid] Mark this loan as fully paid?
+   [paid] Mark this loan as not fully paid?
+}
+
+mark-as-paid = {$paid ->
+  *[not-paid] Mark as fully paid
+   [paid] Mark as not fully paid
+}
+
+marking-as-paid = {$paid ->
+  *[not-paid] Marking as fully paid...
+   [paid] Marking as not fully paid...
+}
+
+paid-text = {$paid ->
+  *[not-paid] Are you sure you want to mark this loan as fully paid?
+   [paid] Are you sure you want to mark this loan as not fully paid?
+}
