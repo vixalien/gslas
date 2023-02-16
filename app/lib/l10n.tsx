@@ -12,6 +12,16 @@ import {
 } from "@fluent/react";
 import { mapBundleSync } from "@fluent/sequence";
 
+export const useLocale = () => {
+  const [_count, setUpdateCount] = useState(l10nHelper.update_count);
+
+  l10nHelper.addEventListener("update", () => {
+    setUpdateCount(l10nHelper.update_count);
+  });
+
+  return l10nHelper.currentLocales[0];
+};
+
 export const useFluent = () => {
   const { l10n } = useLocalization();
 

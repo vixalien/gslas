@@ -23,6 +23,7 @@ export interface InputProps
   width?: number | string;
   blend?: boolean;
   datalist?: string[];
+  info?: string | JSX.Element;
 }
 
 const Input = (
@@ -42,6 +43,7 @@ const Input = (
     width,
     blend,
     datalist,
+    info,
     ...props
   }: InputProps,
 ) => {
@@ -137,6 +139,15 @@ const Input = (
           )
           : null}
       </div>
+
+      {info
+        ? (
+          <>
+            <Spacer y={.25} />
+            <span>{info}</span>
+          </>
+        )
+        : null}
 
       {typeof error === "string"
         ? (

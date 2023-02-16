@@ -154,3 +154,5 @@ paid-text = {$paid ->
   *[not-paid] Are you sure you want to mark this loan as fully paid?
    [paid] Are you sure you want to mark this loan as not fully paid?
 }
+
+loan-min-repayment = Closest repayment date is {$date}

@@ -5,7 +5,7 @@ import Card from "~/components/organisms/card";
 
 import { ParsedData } from "~/lib/data";
 import { Loan } from "../data";
-import { useFluent } from "~/lib/l10n";
+import { useFluent, useLocale } from "~/lib/l10n";
 import { ReactNode, useMemo, useState } from "react";
 import Description from "~/components/molecules/description";
 import Stack from "~/components/atoms/stack";
@@ -25,6 +25,8 @@ export const EditLoan = (
   },
 ) => {
   const { _ } = useFluent();
+
+  const locale = useLocale();
 
   const rate = 15;
 
@@ -137,6 +139,15 @@ export const EditLoan = (
               required: true,
               type: "date",
               min: minDate.toISOString().split("T")[0],
+              info: (
+                <span
+                  dangerouslySetInnerHTML={{
+                    __html: _("loan-min-repayment", {
+                      date: `<b>${minDate.toLocaleDateString(locale)}</b>`,
+                    }),
+                  }}
+                />
+              ),
             },
             {
               component: "spacer",

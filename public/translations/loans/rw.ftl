@@ -151,3 +151,5 @@ paid-text = {$paid ->
   *[not-paid] Uremeza ko iyi nguzanyo yishyuwe ijana ku ijana bityo rero umwenda wose ukaba wishyuwe?
    [paid] Uremeza ko iyi nguzanyo itarishyurwa ijana ku ijana bityo rero umwenda ukaba ukirimo?
 }
+
+loan-min-repayment = Itariki ya hafi warangirizaho kwishyurira ideni ni {$date}
