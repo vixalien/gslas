@@ -16,7 +16,7 @@ import Icons from "~/components/atoms/icons";
 import Checkbox from "~/components/atoms/checkbox";
 import Card from "~/components/organisms/card";
 import Spinner from "~/components/atoms/spinner";
-import type { MemberWithGroup } from "~/components/templates/member";
+import { memberSelect, MemberWithGroup } from "~/components/templates/member";
 import { MemberTable } from "~/components/templates/member";
 
 const Members = () => {
@@ -40,7 +40,12 @@ const Members = () => {
         </h1>
       </Stack>
       <Spacer />
-      <MemberTable members={data.members.sort((m1, m2) => m1.names.localeCompare(m2.names))} supervisor={true} />
+      <MemberTable
+        members={data.members.sort((m1, m2) =>
+          m1.names.localeCompare(m2.names)
+        )}
+        supervisor={true}
+      />
       <Spacer />
       <details>
         <summary>
@@ -82,7 +87,7 @@ export const loader: LoaderFunction = async ({ request }) => {
   const { data, error } = await supabase
     .from("member")
     .select(
-      "id,names,phone,email,gender,active,leader,group!group_id(name,id)",
+      memberSelect,
     )
     .eq("terminated", terminated);
 

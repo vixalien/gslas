@@ -11,7 +11,7 @@ import {
   useParsedActionData,
 } from "~/lib/data";
 
-import { signUp, supabase, supabaseClient } from "~/lib/supabase";
+import { signUp, supabaseClient } from "~/lib/supabase";
 
 import type { Group, MemberWithGroup } from "~/components/templates/member";
 import { EditMember } from "~/components/templates/member";
