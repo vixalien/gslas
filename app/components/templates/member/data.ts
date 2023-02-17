@@ -1,7 +1,9 @@
 import type { Tables } from "~/lib/supabase";
 
-export const memberSelect =
-  "id,names,phone,email,gender,active,terminated,group_id,created_at,leader,joined,country,province,district,sector,cell,village,group!group_id(name,id,terminated)";
+export const memberSelect = "*,group!group_id(name,id,terminated)" as const;
+
+export const memberWithDataSelect =
+  `${memberSelect},contributions:contribution!initiator_id(id,amount,created_at,confirmed),loans:loan!initiator_id(id,amount,created_at,confirmed,paid)` as const;
 
 export type BaseGroupProps = "id" | "name" | "terminated";
 
@@ -28,3 +30,14 @@ export type MemberWithOptGroup<
   & {
     group?: Pick<Group, GroupProps>;
   };
+
+export type MemberWithData = MemberWithGroup & {
+  contributions: Pick<
+    Tables["contribution"]["Row"],
+    "id" | "amount" | "created_at" | "confirmed"
+  >[];
+  loans: Pick<
+    Tables["loan"]["Row"],
+    "id" | "amount" | "created_at" | "confirmed" | "paid"
+  >[];
+};

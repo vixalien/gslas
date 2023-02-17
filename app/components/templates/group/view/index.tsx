@@ -6,6 +6,7 @@ import { Keyset } from "~/components/molecules/description";
 import Note from "~/components/molecules/note";
 import Card from "~/components/organisms/card";
 import { T, useFluent } from "~/lib/l10n";
+import { DashboardCards, DashboardCardsData } from "../../member";
 import MemberTable from "../../member/table";
 import type { GroupWithMembers } from "../data";
 
@@ -29,13 +30,16 @@ export const Warnings = ({ terminated }: { terminated: boolean }) => {
   );
 };
 
+interface GroupPageProps extends DashboardCardsData {
+  group: GroupWithMembers;
+  showMembers?: boolean;
+  settings?: boolean;
+  partner?: boolean;
+}
+
 export const GroupPage = (
-  { group, showMembers = true, settings = false, partner = false }: {
-    group: GroupWithMembers;
-    showMembers?: boolean;
-    settings?: boolean;
-    partner?: boolean;
-  },
+  { group, showMembers = true, settings = false, partner = false, ...props }:
+    GroupPageProps,
 ) => {
   const { _ } = useFluent();
 
@@ -102,6 +106,7 @@ export const GroupPage = (
           row={group}
         />
       </Card>
+      <DashboardCards {...props} />
       <Spacer />
       {(members && showMembers)
         ? (

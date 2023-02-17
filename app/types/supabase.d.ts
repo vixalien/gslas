@@ -17,10 +17,10 @@ export interface Database {
     Functions: {
       graphql: {
         Args: {
-          operationName: string
-          query: string
-          variables: Json
-          extensions: Json
+          operationName?: string
+          query?: string
+          variables?: Json
+          extensions?: Json
         }
         Returns: Json
       }
@@ -230,6 +230,8 @@ export interface Database {
           name: string
           needs_review: boolean
           paid: boolean
+          paid_at: string | null
+          paid_by_id: string | null
           reason: string | null
           reviewed: boolean
         }
@@ -251,6 +253,8 @@ export interface Database {
           name: string
           needs_review?: boolean
           paid?: boolean
+          paid_at?: string | null
+          paid_by_id?: string | null
           reason?: string | null
           reviewed?: boolean
         }
@@ -272,6 +276,8 @@ export interface Database {
           name?: string
           needs_review?: boolean
           paid?: boolean
+          paid_at?: string | null
+          paid_by_id?: string | null
           reason?: string | null
           reviewed?: boolean
         }
@@ -349,10 +355,11 @@ export interface Database {
       }
       partner: {
         Row: {
+          activated_at: string | null
           activated_by_id: string | null
           active: boolean
-          created_at: string
-          email: string
+          created_at: string | null
+          email: string | null
           gender: string
           id: string
           names: string
@@ -362,12 +369,13 @@ export interface Database {
           terminated_by_id: string | null
         }
         Insert: {
+          activated_at?: string | null
           activated_by_id?: string | null
           active?: boolean
-          created_at?: string
-          email: string
+          created_at?: string | null
+          email?: string | null
           gender: string
-          id: string
+          id?: string
           names: string
           phone: string
           terminated?: boolean
@@ -375,10 +383,11 @@ export interface Database {
           terminated_by_id?: string | null
         }
         Update: {
+          activated_at?: string | null
           activated_by_id?: string | null
           active?: boolean
-          created_at?: string
-          email?: string
+          created_at?: string | null
+          email?: string | null
           gender?: string
           id?: string
           names?: string
@@ -440,16 +449,77 @@ export interface Database {
       [_ in never]: never
     }
     Functions: {
+      average_contributions: {
+        Args: {
+          uid?: string
+          gid?: number
+        }
+        Returns: {
+          avg_contributions_per_month: number
+          num_months: number
+          avg_number: number
+        }[]
+      }
       contributions_by_month: {
-        Args: { iid: string; date: string }
+        Args: {
+          iid: string
+          date?: string
+        }
         Returns: {
           contributions_number: number
           total_amount: number
           created_month: string
         }[]
       }
+      get_all_contributions: {
+        Args: {
+          uid?: string
+          group_id?: number
+        }
+        Returns: {
+          state: string
+          num_contributions_all: number
+          total_amount_all: number
+        }[]
+      }
+      get_all_loans: {
+        Args: {
+          uid?: string
+          group_id?: number
+        }
+        Returns: {
+          state: string
+          num_loans_all: number
+          total_amount_all: number
+        }[]
+      }
+      get_contributions: {
+        Args: {
+          uid?: string
+          group_id?: number
+          state?: string
+        }
+        Returns: {
+          num_contributions: number
+          total_amount: number
+        }[]
+      }
+      get_loans: {
+        Args: {
+          uid?: string
+          group_id?: number
+          state?: string
+        }
+        Returns: {
+          num_loans: number
+          total_amount: number
+        }[]
+      }
       loans_by_month: {
-        Args: { iid: string; date: string }
+        Args: {
+          iid: string
+          date?: string
+        }
         Returns: {
           loans_number: number
           total_amount: number
@@ -553,31 +623,40 @@ export interface Database {
     }
     Functions: {
       extension: {
-        Args: { name: string }
+        Args: {
+          name: string
+        }
         Returns: string
       }
       filename: {
-        Args: { name: string }
+        Args: {
+          name: string
+        }
         Returns: string
       }
       foldername: {
-        Args: { name: string }
+        Args: {
+          name: string
+        }
         Returns: string[]
       }
       get_size_by_bucket: {
         Args: Record<PropertyKey, never>
-        Returns: { size: number; bucket_id: string }[]
+        Returns: {
+          size: number
+          bucket_id: string
+        }[]
       }
       search: {
         Args: {
           prefix: string
           bucketname: string
-          limits: number
-          levels: number
-          offsets: number
-          search: string
-          sortcolumn: string
-          sortorder: string
+          limits?: number
+          levels?: number
+          offsets?: number
+          search?: string
+          sortcolumn?: string
+          sortorder?: string
         }
         Returns: {
           name: string

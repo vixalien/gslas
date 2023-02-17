@@ -37,11 +37,13 @@ contributed-money-month = Amafaranga wizigamye uku kwezi
 
 ### # state
 contribution-state = {$state ->
-  *[normal] ${-contributions-uppercase}
+  *[normal] {-contributions-uppercase}
    [pending] {-contributions-uppercase} buteramezwa
    [declined] {-contributions-uppercase} bwanzwe
    [new] {-contributions-uppercase} bushya
    [updated] {-contributions-uppercase} bwahinduwe
+   [approved] {-contributions-uppercase} bwemejwe
+   [monthly] {-contributions-uppercase} buri kwezi ugereranije
 }
 contribution-state-text = {$state ->
   *[normal] {-contributions-uppercase} bwatanzwe.

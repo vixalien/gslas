@@ -78,12 +78,13 @@ const Card = (
 
 export default Card;
 
-interface StatusCard {
+export interface StatusCard {
   title?: any;
   subtitle?: any;
   actions?: any;
   link?: any;
   to?: LinkProps["to"];
+  content?: any;
 }
 
 interface StatusCardProps {
@@ -114,7 +115,9 @@ export const StatusCards = (
               : card.actions
               ? card.actions
               : null}
-          />
+          >
+            {card.content}
+          </Card>
         );
       })}
     </Grid>

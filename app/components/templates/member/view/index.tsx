@@ -1,11 +1,17 @@
+import { prettyPercent, prettyPrice } from "written";
+
 import Icons from "~/components/atoms/icons";
 import Spacer from "~/components/atoms/spacer";
 import Stack from "~/components/atoms/stack";
 import Button from "~/components/molecules/button";
 import { Keyset } from "~/components/molecules/description";
 import Note from "~/components/molecules/note";
-import Card from "~/components/organisms/card";
+import Card, { StatusCards } from "~/components/organisms/card";
+
 import { T, useFluent } from "~/lib/l10n";
+import { Functions } from "~/lib/supabase";
+import { DashboardCards, DashboardCardsData } from "../dash";
+
 import type { MemberWithGroup } from "../data";
 import { useMemberColumns } from "../table";
 
@@ -46,7 +52,7 @@ export const Warnings = (
   );
 };
 
-interface MemberPageProps {
+interface MemberPageProps extends DashboardCardsData {
   member: MemberWithGroup;
   showLinks?: boolean;
   profile?: boolean;
@@ -55,8 +61,14 @@ interface MemberPageProps {
 }
 
 export const MemberPage = (
-  { member, showLinks, profile, leader = false, partner = false }:
-    MemberPageProps,
+  {
+    member,
+    showLinks,
+    profile,
+    leader = false,
+    partner = false,
+    ...props
+  }: MemberPageProps,
 ) => {
   const { _ } = useFluent();
 
@@ -76,7 +88,7 @@ export const MemberPage = (
   const a = leader ? "leader" : partner ? "partner" : "supervisor";
 
   return (
-    <div style={{ maxWidth: 600 }}>
+    <div style={{ maxWidth: 800 }}>
       <h1>{title}</h1>
       <Spacer />
       <Warnings
@@ -131,7 +143,8 @@ export const MemberPage = (
           row={member}
         />
       </Card>
-      <Spacer />
+      <DashboardCards {...props} />
+      <Spacer block={12} />
     </div>
   );
 };

@@ -34,11 +34,13 @@ contributed-money-month = Contributed money this month
 
 ### # state
 contribution-state = {$state ->
-  *[normal] ${-contributions-uppercase}
+  *[normal] {-contributions-uppercase}
    [pending] Pending {-contributions-lowercase}
    [declined] Declined {-contributions-lowercase}
    [new] New {-contributions-lowercase}
    [updated] Updated {-contributions-lowercase}
+   [approved] Approved {-contributions-lowercase}
+   [monthly] Average monthly {-contributions-lowercase}
 }
 contribution-state-text = {$state ->
   *[normal] Your {-contributions-lowercase}.

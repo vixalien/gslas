@@ -32,12 +32,14 @@ lent-money-month = Amafaranga wasabye nk'inguzanyo uku kwezi
 
 ### # state
 loan-state = {$state ->
-  *[normal] ${-loans-uppercase}
+  *[normal] {-loans-uppercase}
    [pending] {-loans-uppercase} zitaremezwa
    [declined] {-loans-uppercase} zanzwe
    [outstanding] {-loans-uppercase} zitarishyurwa
    [new] {-loans-uppercase} nshya
    [updated] {-loans-uppercase} zahinduwe
+   [approved] {-loans-uppercase} zemejwe
+   [paid] {-loans-uppercase} zarangije kwishyurwa
 }
 loan-state-text = {$state ->
   *[normal] {-loans-uppercase} wasabye.

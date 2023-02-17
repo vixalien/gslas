@@ -34,12 +34,14 @@ lent-money-month = Lent money this month
 
 ### # state
 loan-state = {$state ->
-  *[normal] ${-loans-uppercase}
+  *[normal] {-loans-uppercase}
    [pending] Pending {-loans-lowercase}
    [declined] Declined {-loans-lowercase}
    [outstanding] Outstanding {-loans-lowercase}
    [new] New {-loans-lowercase}
    [updated] Updated {-loans-lowercase}
+   [approved] Approved {-loans-lowercase}
+   [paid] Fully paid {-loans-lowercase}
 }
 loan-state-text = {$state ->
   *[normal] Your {-loans-lowercase}.

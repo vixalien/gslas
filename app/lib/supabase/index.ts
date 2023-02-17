@@ -10,6 +10,8 @@ import type { Database } from "~/types/supabase";
 
 export type Tables = Database["public"]["Tables"];
 
+export type Functions = Database["public"]["Functions"];
+
 export * from "./auth";
 export * from "./cookie";
 
