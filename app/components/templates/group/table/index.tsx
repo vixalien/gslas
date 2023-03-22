@@ -286,9 +286,14 @@ export const GroupsTable = (
         <Button
           size="small"
           variant="inline"
-          to={csv_url(groups, {
-            omit: ["members", "terminated"],
-          }) ?? ""}
+          to={csv_url(
+            groups.map((group) => {
+              return { ...group, members: group.members.length + 1 };
+            }),
+            {
+              omit: ["terminated"],
+            },
+          ) ?? ""}
           // to="https://text/plain;base64,SGVsbG8sIFdvcmxkIQ=="
           download="groups.csv"
           external={true}
