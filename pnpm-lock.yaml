@@ -7,6 +7,7 @@ specifiers:
   '@fluent/langneg': ^0.6.2
   '@fluent/react': ^0.14.1
   '@fluent/sequence': ^0.7.0
+  '@json2csv/plainjs': ^6.1.2
   '@remix-run/dev': ^1.10.1
   '@remix-run/eslint-config': ^1.10.1
   '@remix-run/node': ^1.10.1
@@ -81,6 +82,7 @@ dependencies:
 
 devDependencies:
   '@faker-js/faker': 7.6.0
+  '@json2csv/plainjs': 6.1.2
   '@remix-run/dev': 1.10.1_rihab5wqvvuqhydpoaq2xhpxeu
   '@remix-run/eslint-config': 1.10.1_wvykjhgtukofhefoe5m2qcm46i
   '@types/cookie': 0.5.1
@@ -1783,6 +1785,18 @@ packages:
       '@jridgewell/sourcemap-codec': 1.4.14
     dev: true
 
+  /@json2csv/formatters/6.1.2:
+    resolution: {integrity: sha512-l8i5EdQvHZHrtSgRFEXMkRnIn8CBopT/ecZSIyPKuee9+pm/Sxcb/r/N2jQWARnOQc7uyqQWAtpPpxU7HhZ2tg==}
+    dev: true
+
+  /@json2csv/plainjs/6.1.2:
+    resolution: {integrity: sha512-XNcBd6W4G5mlP6ZL13idEx21diQAM5AJgIe78RxRfZctWRppaZrtpiGTzhc/sNv7UM1FpfO/aa5wel4+aQW7MQ==}
+    dependencies:
+      '@json2csv/formatters': 6.1.2
+      '@streamparser/json': 0.0.10
+      lodash.get: 4.4.2
+    dev: true
+
   /@nicolo-ribaudo/eslint-scope-5-internals/5.1.1-v1:
     resolution: {integrity: sha512-54/JRvkLIzzDWshCWfuhadfrfZVPiElY8Fcgmg1HroEly/EDSszzhBAsarCux+D/kOslTRquNzuyGSmUSTTHGg==}
     dependencies:
@@ -2098,6 +2112,10 @@ packages:
       html-entities: 2.3.3
       querystring: 0.2.1
       strip-ansi: 6.0.1
+    dev: true
+
+  /@streamparser/json/0.0.10:
+    resolution: {integrity: sha512-juqNFdqqmY/nvsODq1Vba7PWIaqr01VcqICIrxbws97QKSQhQUMml8FqdHLmevwVpqH39H5mVXKFWiWCi1ke0w==}
     dev: true
 
   /@supabase/auth-helpers-remix/0.1.3_fjsejuhspb6db5pg2h5ujso754:
@@ -5844,6 +5862,10 @@ packages:
 
   /lodash.debounce/4.0.8:
     resolution: {integrity: sha512-FT1yDzDYEoYWhnSGnpE/4Kj1fLZkDFyqRb7fNt6FdYOSxlUWAtp42Eh6Wb0rGIv/m9Bgo7x4GhQbm5Ys4SG5ow==}
+    dev: true
+
+  /lodash.get/4.4.2:
+    resolution: {integrity: sha512-z+Uw/vLuy6gQe8cfaFWD7p0wVv8fJl3mbzXh33RS+0oW2wvUqiRXiQ69gLWSLpgB5/6sU+r6BlQR0MBILadqTQ==}
     dev: true
 
   /lodash.merge/4.6.2:

@@ -1,4 +1,4 @@
-import { Database, supabase, SupabaseClient } from "./supabase";
+import { Database, SupabaseClient } from "./supabase";
 import { PostgrestFilterBuilder } from "@supabase/postgrest-js";
 import { GetResult } from "@supabase/postgrest-js/dist/module/select-query-parser";
 import {

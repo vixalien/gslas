@@ -15,6 +15,7 @@ import * as Menu from "~/components/organisms/menu";
 import type { Column } from "~/components/organisms/table";
 import Table from "~/components/organisms/table";
 import { prettyDate } from "~/lib/date";
+import { csv_url } from "~/lib/json2csv";
 import { useFluent } from "~/lib/l10n";
 import { GroupWithMemberIds } from "../../member";
 
@@ -278,6 +279,21 @@ export const GroupsTable = (
           }}
         >
           Reset filters
+        </Button>
+      </Stack>
+      <Spacer />
+      <Stack row align="start" justify="flex-start" gap={12} wrap>
+        <Button
+          size="small"
+          variant="inline"
+          to={csv_url(groups, {
+            omit: ["members", "terminated"],
+          }) ?? ""}
+          // to="https://text/plain;base64,SGVsbG8sIFdvcmxkIQ=="
+          download="groups.csv"
+          external={true}
+        >
+          Export CSV
         </Button>
       </Stack>
       <Spacer block={0.5} />

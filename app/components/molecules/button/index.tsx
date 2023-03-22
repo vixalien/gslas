@@ -20,6 +20,7 @@ interface RawButtonProps {
   flex?: CSSProperties["flex"] | boolean;
   prefix?: any;
   suffix?: any;
+  external?: boolean;
 }
 
 type LinkButtonProps =
@@ -53,6 +54,7 @@ const Button = (
     prefix,
     suffix,
     className,
+    external,
     ...props
   }: ButtonProps,
 ) => {
@@ -63,30 +65,35 @@ const Button = (
     width,
   };
 
-  const component = (!to || disabled) ? "button" : Link;
+  const component = (!to || disabled) ? "button" : external ? "a" : Link;
+
+  const link_props = {
+    to: external ? undefined : to! as any,
+    // @-ts-expect-error disabled is not a valid property of type LinkProps
+    href: external ? to! : undefined as any,
+    className: cn("button", [
+      {
+        circle: shape === "circle",
+      },
+      size === "medium" ? undefined : size,
+      type,
+      variant,
+      className,
+    ]),
+    style: {
+      flex: (flex === true ? 1 : flex) || undefined,
+      ...(width ? fixedWidthStyles : {}),
+      ...style,
+    },
+    // @-ts-expect-error disabled is not a valid property of type LinkProps
+    "disabled": disabled,
+    ...(external ? { target: "_blank", rel: "noopener noreferrer" } : {}),
+    ...props,
+  } as any;
 
   return createElement(
     component,
-    {
-      to: to!,
-      className: cn("button", [
-        {
-          circle: shape === "circle",
-        },
-        size === "medium" ? undefined : size,
-        type,
-        variant,
-        className,
-      ]),
-      style: {
-        flex: (flex === true ? 1 : flex) || undefined,
-        ...(width ? fixedWidthStyles : {}),
-        ...style,
-      },
-      /// @ts-expect-error disabled is not a valid property of type LinkProps
-      "disabled": disabled,
-      ...props,
-    },
+    link_props,
     <>
       {prefix
         ? (
