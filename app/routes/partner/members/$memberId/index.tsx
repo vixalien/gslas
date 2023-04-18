@@ -1,20 +1,25 @@
 import type { LoaderFunction } from "@remix-run/node";
 import { useLoaderData } from "@remix-run/react";
 
-import type { MemberWithGroup } from "~/components/templates/member";
-import { MemberPage, memberSelect } from "~/components/templates/member";
+import {
+  DashboardCardsData,
+  getDashboardData,
+  MemberPage,
+  memberWithDataSelect,
+  MemberWithGroup,
+} from "~/components/templates/member";
 
 import { supabaseClient } from "~/lib/supabase";
 
 const MemberView = () => {
   const data = useLoaderData<LoaderData>();
 
-  return <MemberPage member={data.member} partner={true} />;
+  return <MemberPage {...data} partner={true} />;
 };
 
 export default MemberView;
 
-interface LoaderData {
+interface LoaderData extends DashboardCardsData {
   member: MemberWithGroup;
 }
 
@@ -24,7 +29,7 @@ export const loader: LoaderFunction = async ({ request, params }) => {
 
   const { data, error } = await supabase
     .from("member")
-    .select(memberSelect)
+    .select(memberWithDataSelect)
     .eq("id", id);
 
   if (error) throw error;
@@ -34,5 +39,8 @@ export const loader: LoaderFunction = async ({ request, params }) => {
       status: 404,
     });
   }
-  return { member } as LoaderData;
+
+  const dash_data = await getDashboardData(supabase, id);
+
+  return { member, ...dash_data } as LoaderData;
 };
