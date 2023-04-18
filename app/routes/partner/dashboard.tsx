@@ -17,30 +17,16 @@ import { count } from "~/lib/db";
 
 import { supabaseClient } from "~/lib/supabase";
 import dayjs from "dayjs";
-import { Member } from "~/components/templates/member";
+import {
+  DashboardCards,
+  DashboardCardsData,
+  getDashboardData,
+  Member,
+} from "~/components/templates/member";
 import { useMemo } from "react";
 
-const WithWarning = (
-  { text, showIcon = true }: { text: string; showIcon?: boolean },
-) => {
-  return (
-    <Stack row>
-      {showIcon
-        ? (
-          <span style={{ color: "var(--warning-color-dark)" }}>
-            <Icons.Warn />
-          </span>
-        )
-        : null}
-      <span>
-        {text}
-      </span>
-    </Stack>
-  );
-};
-
 const Admin = () => {
-  const { count, members_creation } = useLoaderData<LoaderData>();
+  const { count, members_creation, ...data } = useLoaderData<LoaderData>();
   const { _ } = useFluent();
 
   const months = useMemo(() => {
@@ -62,7 +48,7 @@ const Admin = () => {
       label: months.map((month) => dayjs(month).format("MMM")),
     },
     map: {
-      curve: "linear"
+      curve: "linear",
     },
   });
 
@@ -130,32 +116,16 @@ const Admin = () => {
         ]}
       />
       <Spacer />
-      <Description title="Contributions">
-        <p>Information about contributions</p>
-        <Spacer block={0.25} />
-      </Description>
-      <StatusCards
-        keyProp="subtitle"
-        cards={[
-          {
-            title: prettyNumber(count.contributionsThisMonth),
-            subtitle: "Contributions this month",
-          },
-        ]}
-      />
-      <Spacer />
-      <Description title="Loans">
-        <p>Information about loans</p>
-        <Spacer block={0.25} />
-      </Description>
-      <StatusCards
-        keyProp="subtitle"
-        cards={[
-          {
-            title: prettyNumber(count.loansThisMonth),
-            subtitle: "Loans this month",
-          },
-        ]}
+      <DashboardCards
+        {...data}
+        extra_loans={[{
+          title: prettyNumber(count.contributionsThisMonth),
+          subtitle: "Contributions this month",
+        }]}
+        extra_contributions={[{
+          title: prettyNumber(count.loansThisMonth),
+          subtitle: "Loans this month",
+        }]}
       />
     </div>
   );
@@ -163,15 +133,7 @@ const Admin = () => {
 
 export default Admin;
 
-// const select = async (table: string, statement: string) => {
-//   const { data, error } = await supabase
-//     .from(table)
-//     .select(statement);
-//   if (error) throw error;
-//   return data;
-// };
-
-interface LoaderData {
+interface LoaderData extends DashboardCardsData {
   members_creation: Pick<Member, "created_at">[];
   count: {
     groups: number;
@@ -183,12 +145,14 @@ interface LoaderData {
 }
 
 export const loader: LoaderFunction = async ({ request }) => {
-  const { supabase } = await supabaseClient(request);
+  const { supabase } = supabaseClient(request);
 
   const { data, error } = await supabase
     .from("member")
     .select("created_at")
     .order("created_at", { ascending: true });
+
+  const dash_data = await getDashboardData(supabase);
 
   if (error) throw error;
 
@@ -225,5 +189,6 @@ export const loader: LoaderFunction = async ({ request }) => {
             .gt("created_at", dayjs().set("date", 1).toISOString()),
       ),
     },
+    ...dash_data,
   } as LoaderData;
 };

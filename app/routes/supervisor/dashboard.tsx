@@ -25,25 +25,6 @@ import {
 } from "~/components/templates/member";
 import { useMemo } from "react";
 
-const WithWarning = (
-  { text, showIcon = true }: { text: string; showIcon?: boolean },
-) => {
-  return (
-    <Stack row>
-      {showIcon
-        ? (
-          <span style={{ color: "var(--warning-color-dark)" }}>
-            <Icons.Warn />
-          </span>
-        )
-        : null}
-      <span>
-        {text}
-      </span>
-    </Stack>
-  );
-};
-
 const Admin = () => {
   const { count, members_creation, ...data } = useLoaderData<LoaderData>();
   const { _ } = useFluent();
@@ -152,14 +133,6 @@ const Admin = () => {
 
 export default Admin;
 
-// const select = async (table: string, statement: string) => {
-//   const { data, error } = await supabase
-//     .from(table)
-//     .select(statement);
-//   if (error) throw error;
-//   return data;
-// };
-
 interface LoaderData extends DashboardCardsData {
   members_creation: Pick<Member, "created_at">[];
   count: {
@@ -172,7 +145,7 @@ interface LoaderData extends DashboardCardsData {
 }
 
 export const loader: LoaderFunction = async ({ request }) => {
-  const { supabase } = await supabaseClient(request);
+  const { supabase } = supabaseClient(request);
 
   const { data, error } = await supabase
     .from("member")
@@ -181,11 +154,8 @@ export const loader: LoaderFunction = async ({ request }) => {
 
   const dash_data = await getDashboardData(supabase);
 
-  if (
-    error
-  ) {
-    throw error;
-  }
+  if (error) throw error;
+
   return {
     members_creation: data,
     count: {
