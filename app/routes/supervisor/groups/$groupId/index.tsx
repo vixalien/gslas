@@ -2,7 +2,7 @@ import type { LoaderFunction } from "@remix-run/node";
 import { useLoaderData } from "@remix-run/react";
 
 import type { GroupWithMembers } from "~/components/templates/group";
-import { groupFields, GroupPage } from "~/components/templates/group";
+import { GroupPage } from "~/components/templates/group";
 import {
   DashboardCardsData,
   getDashboardData,
@@ -23,7 +23,7 @@ interface LoaderData extends DashboardCardsData {
 }
 
 export const loader: LoaderFunction = async ({ params, request }) => {
-  const { supabase } = await supabaseClient(request);
+  const { supabase } = supabaseClient(request);
   const id = params.groupId;
   const { data, error } = await supabase
     .from("group")

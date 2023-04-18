@@ -2,24 +2,28 @@ import type { LoaderFunction } from "@remix-run/node";
 import { useLoaderData } from "@remix-run/react";
 
 import type { GroupWithMembers } from "~/components/templates/group";
-import { groupFields, GroupPage } from "~/components/templates/group";
+import { GroupPage } from "~/components/templates/group";
+import {
+  DashboardCardsData,
+  getDashboardData,
+} from "~/components/templates/member";
 
 import { supabaseClient } from "~/lib/supabase";
 
 const GroupView = () => {
   const data = useLoaderData<LoaderData>();
 
-  return <GroupPage group={data.group} partner={true} />;
+  return <GroupPage {...data} partner={true} />;
 };
 
 export default GroupView;
 
-interface LoaderData {
+interface LoaderData extends DashboardCardsData {
   group: GroupWithMembers;
 }
 
 export const loader: LoaderFunction = async ({ params, request }) => {
-  const { supabase } = await supabaseClient(request);
+  const { supabase } = supabaseClient(request);
   const id = params.groupId;
   const { data, error } = await supabase
     .from("group")
@@ -35,5 +39,10 @@ export const loader: LoaderFunction = async ({ params, request }) => {
       status: 404,
     });
   }
-  return { group } as LoaderData;
+
+  const dash_data = await getDashboardData(supabase, undefined, parseInt(id!));
+
+  console.log("dash datra", dash_data);
+
+  return { group, ...dash_data } as LoaderData;
 };
