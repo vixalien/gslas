@@ -156,7 +156,7 @@ const LoanHistory = () => {
 export default LoanHistory;
 
 export const loader: LoaderFunction = async ({ request }) => {
-  const { supabase } = await supabaseClient(request);
+  const { supabase } = supabaseClient(request);
   const user = await getAuthenticatedUser(request, supabase);
   const searchparams = new URL(request.url).searchParams;
   const month = searchparams.get("month") ??

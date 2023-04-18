@@ -28,7 +28,7 @@ export default NewLoan;
 type InsertLoan = Tables["loan"]["Insert"];
 
 export const action: ActionFunction = async ({ request }) => {
-  const { supabase } = await supabaseClient(request);
+  const { supabase } = supabaseClient(request);
   const values = await getFormObject(request);
   const user = await getAuthenticatedUser(request, supabase);
 

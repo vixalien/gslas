@@ -57,7 +57,7 @@ export default function Admin() {
 }
 
 const logCheck = async ({ request }: { request: Request }) => {
-  const { supabase } = await supabaseClient(request);
+  const { supabase } = supabaseClient(request);
   const user = await getAuthenticatedUser(request, supabase);
 
   return user.leader;

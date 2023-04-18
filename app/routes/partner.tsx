@@ -42,7 +42,7 @@ export default function Admin() {
 }
 
 const logCheck = async ({ request }: { request: Request }) => {
-  const { supabase } = await supabaseClient(request);
+  const { supabase } = supabaseClient(request);
   // TODO: Check if user is admin
   await getAuthenticatedPartner(request, supabase);
   

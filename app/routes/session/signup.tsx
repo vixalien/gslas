@@ -59,7 +59,7 @@ interface LoaderData {
 }
 
 export const loader: LoaderFunction = async ({ request }) => {
-  const { supabase } = await supabaseClient(request);
+  const { supabase } = supabaseClient(request);
   const { data, error } = await supabase
     .from("group")
     .select("name,id,province")

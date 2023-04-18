@@ -21,7 +21,7 @@ interface LoaderData {
 }
 
 export const loader: LoaderFunction = async ({ request }) => {
-  const { supabase } = await supabaseClient(request);
+  const { supabase } = supabaseClient(request);
   const supervisor = await getAuthenticatedSupervisor(request, supabase);
 
   return { supervisor } as LoaderData;

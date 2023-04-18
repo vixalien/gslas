@@ -54,7 +54,7 @@ const GroupView = () => {
 export default GroupView;
 
 export const loader: LoaderFunction = async ({ request, params }) => {
-  const { supabase } = await supabaseClient(request);
+  const { supabase } = supabaseClient(request);
   const id = params.groupId;
   try {
     const { data, error } = await supabase
@@ -108,7 +108,7 @@ const groupSchema = z.object({
 });
 
 export const action: ActionFunction = async ({ request, params }) => {
-  const { supabase } = await supabaseClient(request);
+  const { supabase } = supabaseClient(request);
   if (!params.groupId) throw new Response("Not Found", { status: 404 });
 
   const id = parseNumber(params.groupId);

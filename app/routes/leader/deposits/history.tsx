@@ -154,7 +154,7 @@ const DepositHistory = () => {
 export default DepositHistory;
 
 export const loader: LoaderFunction = async ({ request }) => {
-  const { supabase } = await supabaseClient(request);
+  const { supabase } = supabaseClient(request);
   const user = await getAuthenticatedUser(request, supabase);
   const searchparams = new URL(request.url).searchParams;
   const month = searchparams.get("month") ??

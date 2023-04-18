@@ -38,7 +38,7 @@ const passwordSchema = z.object({
 });
 
 export const action: ActionFunction = async ({ request }) => {
-  const { supabase } = await supabaseClient(request);
+  const { supabase } = supabaseClient(request);
   const values = await getFormObject(request);
 
   try {

@@ -3,7 +3,7 @@ import { redirect } from "@remix-run/node";
 import { getAuthenticatedUser, supabaseClient } from "~/lib/supabase";
 
 export const loader: LoaderFunction = async ({ params, request }) => {
-  const { supabase } = await supabaseClient(request);
+  const { supabase } = supabaseClient(request);
   const user = await getAuthenticatedUser(request, supabase);
   const reactivate = new URL(request.url).searchParams.has("reactivate");
 

@@ -70,7 +70,7 @@ const MemberView = () => {
 export default MemberView;
 
 export const loader: LoaderFunction = async ({ request, params }) => {
-  const { supabase } = await supabaseClient(request);
+  const { supabase } = supabaseClient(request);
   const user = await getAuthenticatedUser(request, supabase);
   const id = params.memberId;
 
@@ -124,7 +124,7 @@ const memberSchema = z.object({
 });
 
 export const action: ActionFunction = async ({ request, params }) => {
-  const { supabase } = await supabaseClient(request);
+  const { supabase } = supabaseClient(request);
   const user = await getAuthenticatedUser(request, supabase);
   if (!params.memberId) throw new Response("Not Found", { status: 404 });
 

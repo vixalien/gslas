@@ -20,7 +20,7 @@ interface LoaderData {
 
 export const loader: LoaderFunction = async ({ request, params }) => {
   const id = params.partnerId;
-  const { supabase } = await supabaseClient(request);
+  const { supabase } = supabaseClient(request);
 
   const { data, error } = await supabase
     .from("partner")

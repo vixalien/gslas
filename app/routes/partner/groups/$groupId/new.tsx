@@ -52,7 +52,7 @@ interface LoaderData {
 }
 
 export const loader: LoaderFunction = async ({ request, params }) => {
-  const { supabase } = await supabaseClient(request);
+  const { supabase } = supabaseClient(request);
   const id = params.groupId;
 
   if (!id || Number.isNaN(Number(id))) {
@@ -77,7 +77,7 @@ const notFound = new Response("Not Found", {
 });
 
 export const action: ActionFunction = async ({ request, params }) => {
-  const { supabase } = await supabaseClient(request);
+  const { supabase } = supabaseClient(request);
   const values = await getFormObject(request);
 
   const id = params.groupId;

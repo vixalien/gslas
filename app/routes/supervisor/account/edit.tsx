@@ -47,14 +47,14 @@ const accountSchema = z.object({
 });
 
 export const loader: LoaderFunction = async ({ request }) => {
-  const { supabase } = await supabaseClient(request);
+  const { supabase } = supabaseClient(request);
   const supervisor = await getAuthenticatedSupervisor(request, supabase);
 
   return { values: supervisor };
 };
 
 export const action: ActionFunction = async ({ request, params }) => {
-  const { supabase } = await supabaseClient(request);
+  const { supabase } = supabaseClient(request);
   const account = await getAuthenticatedSupervisor(request, supabase);
 
   const values = await getFormObject(request);

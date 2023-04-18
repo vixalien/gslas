@@ -151,7 +151,7 @@ const partnerSchema = z.object({
 });
 
 export const action: ActionFunction = async ({ request }) => {
-  const { supabase, response } = await supabaseClient(request);
+  const { supabase, response } = supabaseClient(request);
   const values = await getFormObject(request);
 
   try {
@@ -198,7 +198,7 @@ export const action: ActionFunction = async ({ request }) => {
 };
 
 export const loader: LoaderFunction = async ({ request }) => {
-  const { supabase } = await supabaseClient(request);
+  const { supabase } = supabaseClient(request);
   const user = await isAuthenticated(supabase, true);
 
   return json({

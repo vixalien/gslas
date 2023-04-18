@@ -10,7 +10,7 @@ const Supervisors = () => {
 export default Supervisors;
 
 const logCheck = async ({ request }: { request: Request }) => {
-  const { supabase } = await supabaseClient(request);
+  const { supabase } = supabaseClient(request);
   // TODO: Check if user is admin
   const supervisor = await getAuthenticatedSupervisor(request, supabase, {
     admin: true,

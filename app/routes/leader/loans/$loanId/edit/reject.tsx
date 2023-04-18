@@ -81,7 +81,7 @@ const rejectLoanSchema = z.object({
 });
 
 export const loader: LoaderFunction = async ({ request, params }) => {
-  const { supabase } = await supabaseClient(request);
+  const { supabase } = supabaseClient(request);
   const user = await getAuthenticatedUser(request, supabase);
 
   if (!params.loanId) {
@@ -102,7 +102,7 @@ export const loader: LoaderFunction = async ({ request, params }) => {
 };
 
 export const action: ActionFunction = async ({ request, params }) => {
-  const { supabase } = await supabaseClient(request);
+  const { supabase } = supabaseClient(request);
   const user = await getAuthenticatedUser(request, supabase);
 
   if (!params.loanId) throw notFound;

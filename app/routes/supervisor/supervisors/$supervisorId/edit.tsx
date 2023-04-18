@@ -59,7 +59,7 @@ const SupervisorView = () => {
 export default SupervisorView;
 
 export const loader: LoaderFunction = async ({ request, params }) => {
-  const { supabase } = await supabaseClient(request);
+  const { supabase } = supabaseClient(request);
   const id = params.supervisorId;
 
   const { data, error } = await supabase
@@ -92,7 +92,7 @@ const supervisorSchema = z.object({
 });
 
 export const action: ActionFunction = async ({ request, params }) => {
-  const { supabase } = await supabaseClient(request);
+  const { supabase } = supabaseClient(request);
   if (!params.supervisorId) throw new Response("Not Found", { status: 404 });
 
   const id = params.supervisorId;
