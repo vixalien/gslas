@@ -112,7 +112,7 @@ const groupSchema = z.object({
   // preprocessed to be a number
   shareouts: z.preprocess(
     (a) => parseInt(z.string().parse(a), 10),
-    z.number().positive(),
+    z.number().gte(0),
   ),
 });
 
