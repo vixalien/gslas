@@ -82,7 +82,7 @@ const Text = (
   };
 
   if (size && typeof size === "number") {
-    const em = (size / 16);
+    const em = size / 16;
     sizeProps = {
       fontSize: `${em}rem`,
       fontWeight: em >= 3 ? 700 : em > 1 ? 600 : 400,

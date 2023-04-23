@@ -183,7 +183,8 @@ export const EditSupervisor = (
                 type: "button",
                 name: "change-password",
                 children: _("change-password"),
-                to: `/supervisor/supervisors/${data!.values.id!}/change-password`,
+                to: `/supervisor/supervisors/${data!.values
+                  .id!}/change-password`,
                 variant: "inline",
               },
             ]),

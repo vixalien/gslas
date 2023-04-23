@@ -20,9 +20,9 @@ export const Warnings = (
         ? (
           <div style={{ maxWidth: 600 }}>
             <Note type="warning" variant="contrast">
-              This partner account has been deleted. It is not visible, and
-              the account owner is unable to login. It's shown for archive
-              purposes only.
+              This partner account has been deleted. It is not visible, and the
+              account owner is unable to login. It's shown for archive purposes
+              only.
             </Note>
             <Spacer />
           </div>

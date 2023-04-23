@@ -2,7 +2,10 @@ import type { LoaderFunction } from "@remix-run/node";
 import { useLoaderData } from "@remix-run/react";
 
 import type { Supervisor } from "~/components/templates/supervisor";
-import { SupervisorPage, supervisorSelect } from "~/components/templates/supervisor";
+import {
+  SupervisorPage,
+  supervisorSelect,
+} from "~/components/templates/supervisor";
 
 import { supabaseClient } from "~/lib/supabase";
 

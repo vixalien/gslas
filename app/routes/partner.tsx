@@ -45,7 +45,7 @@ const logCheck = async ({ request }: { request: Request }) => {
   const { supabase } = supabaseClient(request);
   // TODO: Check if user is admin
   await getAuthenticatedPartner(request, supabase);
-  
+
   return null;
 };
 

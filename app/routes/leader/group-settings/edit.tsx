@@ -72,7 +72,7 @@ export const loader: LoaderFunction = async ({ request }) => {
       )
       .eq("id", user.group_id)
       .limit(1)
-    .order("id");
+      .order("id");
 
     if (error) throw error;
     const group = data[0];
@@ -113,7 +113,7 @@ const groupSchema = z.object({
   // preprocessed to be a number
   shareouts: z.preprocess(
     (a) => parseInt(z.string().parse(a), 10),
-    z.number().gte(0),  
+    z.number().gte(0),
   ),
 });
 

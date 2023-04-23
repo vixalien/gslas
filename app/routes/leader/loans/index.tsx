@@ -181,7 +181,8 @@ const Loans = () => {
           {
             title: prettyNumber(updated.length),
             subtitle: _("loan-state", { state: "updated" }),
-          },{
+          },
+          {
             title: prettyNumber(outstanding.length),
             subtitle: _("loan-state", { state: "outstanding" }),
           },

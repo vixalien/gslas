@@ -66,7 +66,7 @@ export const loader: LoaderFunction = async ({ request, params }) => {
       )
       .eq("id", id)
       .limit(1)
-    .order("id");
+      .order("id");
 
     if (error) throw error;
     const group = data[0];

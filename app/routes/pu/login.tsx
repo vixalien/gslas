@@ -168,7 +168,7 @@ export const action: ActionFunction = async ({ request }) => {
       .select("terminated,active")
       .eq("email", login.username)
       .limit(1)
-    .order("id");
+      .order("id");
 
     if (error) throw error;
 
@@ -188,7 +188,7 @@ export const action: ActionFunction = async ({ request }) => {
 
     const next = _getNextURL(request);
 
-    console.log("next", next)
+    console.log("next", next);
 
     return redirect(next?.pathname || "/partner/account", {
       headers: response.headers,

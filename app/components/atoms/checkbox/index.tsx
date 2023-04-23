@@ -50,7 +50,7 @@ const Checkbox = (
   );
 
   const toggle = () => {
-    const value = (managedChecked === "indeterminate" ? true : !managedChecked);
+    const value = managedChecked === "indeterminate" ? true : !managedChecked;
     setChecked(value);
   };
 
@@ -110,7 +110,7 @@ export const useCheckbox = (
   const [checked, setChecked] = useState(value ?? false);
 
   const toggle = () => {
-    const value = (checked === "indeterminate" ? true : !checked);
+    const value = checked === "indeterminate" ? true : !checked;
     setChecked(value);
     return value;
   };

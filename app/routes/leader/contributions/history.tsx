@@ -60,7 +60,7 @@ const ContributionHistory = () => {
     }
   }, [status]);
 
-  const statusMap = useStatusMap()
+  const statusMap = useStatusMap();
 
   return (
     <Stack column align="stretch" style={{ maxWidth: 1300 }}>
