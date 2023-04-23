@@ -27,7 +27,8 @@ export const loader: LoaderFunction = async ({ request }) => {
     .select(`*`)
     .eq("id", user.group_id)
     .eq("terminated", false)
-    .limit(1);
+    .limit(1)
+    .order("id");
 
   if (error) throw error;
 

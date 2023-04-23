@@ -92,7 +92,8 @@ export const action: ActionFunction = async ({ request, params }) => {
   const { data, error } = await supabase
     .from("loan")
     .select("paid")
-    .limit(1);
+    .limit(1)
+    .order("id");
 
   if (error) throw error;
   if (data.length <= 0) throw notFound;

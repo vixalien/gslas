@@ -37,6 +37,8 @@ const GroupView = () => {
     );
   }
 
+  console.log("data", actionData);
+
   return (
     <Stack column style={{ maxWidth: 600 }} align="stretch">
       <h1>Edit Group</h1>
@@ -63,7 +65,8 @@ export const loader: LoaderFunction = async ({ request, params }) => {
         "*",
       )
       .eq("id", id)
-      .limit(1);
+      .limit(1)
+    .order("id");
 
     if (error) throw error;
     const group = data[0];
@@ -120,7 +123,8 @@ export const action: ActionFunction = async ({ request, params }) => {
       .from("group")
       .update(group)
       .match({ id })
-      .limit(1);
+      .limit(1)
+      .order("id");
 
     if (error) throw error;
     return redirect(`/supervisor/groups/${params.groupId}`);

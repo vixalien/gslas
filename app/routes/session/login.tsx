@@ -162,7 +162,8 @@ export const action: ActionFunction = async ({ request }) => {
       .from("member")
       .select("terminated,active")
       .eq("email", login.username)
-      .limit(1);
+      .limit(1)
+    .order("id");
 
     if (error) throw error;
 

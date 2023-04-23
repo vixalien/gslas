@@ -129,7 +129,8 @@ export const getUser = async (
     .eq("id", rawUser.id)
     .eq("terminated", false)
     .eq("active", true)
-    .limit(1);
+    .limit(1)
+    .order("id");
 
   if (leader !== undefined) {
     query.eq("leader", leader);
