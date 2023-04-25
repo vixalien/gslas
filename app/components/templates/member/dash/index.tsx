@@ -141,7 +141,7 @@ export const DashboardCards = (
                 {
                   title: month_loans.num_loans_all.toString(),
                   subtitle: _("loan-state", { state: "monthly-total" }),
-                  content: <h4>{p(loans.total_amount_all)}</h4>,
+                  content: <h4>{p(month_loans.total_amount_all)}</h4>,
                 },
                 {
                   title: month_approved_loans.num_loans_all
@@ -149,7 +149,7 @@ export const DashboardCards = (
                   subtitle: _("loan-state", {
                     state: "monthly-approved",
                   }),
-                  content: <h4>{p(approved_loans.total_amount_all)}</h4>,
+                  content: <h4>{p(month_approved_loans.total_amount_all)}</h4>,
                   actions: (
                     <i>
                       {prettyPercent(
@@ -208,7 +208,7 @@ export const DashboardCards = (
                 {
                   title: month_contributions.num_contributions_all.toString(),
                   subtitle: _("contribution-state", { state: "monthly-total" }),
-                  content: <h4>{p(contributions.total_amount_all)}</h4>,
+                  content: <h4>{p(month_contributions.total_amount_all)}</h4>,
                 },
                 {
                   title: month_approved_contributions.num_contributions_all
@@ -216,8 +216,9 @@ export const DashboardCards = (
                   subtitle: _("contribution-state", {
                     state: "monthly-approved",
                   }),
-                  content: <h4>{p(approved_contributions.total_amount_all)}
-                  </h4>,
+                  content: (
+                    <h4>{p(month_approved_contributions.total_amount_all)}</h4>
+                  ),
                   actions: (
                     <i>
                       {prettyPercent(
