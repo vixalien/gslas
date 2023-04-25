@@ -237,7 +237,7 @@ export const getDashboardData = async (
 
   const { data: month_contributions_data, error: month_contributions_error } =
     await supabase
-      .rpc("get_all_contributions", {
+      .rpc("get_all_contributions_this_month", {
         uid,
         group_id,
       });
