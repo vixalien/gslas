@@ -118,11 +118,11 @@ const Admin = () => {
       <Spacer />
       <DashboardCards
         {...data}
-        extra_loans={[{
+        extra_contributions={[{
           title: prettyNumber(count.contributionsThisMonth),
           subtitle: "Contributions this month",
         }]}
-        extra_contributions={[{
+        extra_loans={[{
           title: prettyNumber(count.loansThisMonth),
           subtitle: "Loans this month",
         }]}
