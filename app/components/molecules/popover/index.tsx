@@ -1,6 +1,6 @@
 import type { HTMLAttributes } from "react";
 import { useEffect, useRef, useState } from "react";
-import type { Placement } from "@floating-ui/react-dom-interactions";
+import type { Placement } from "@floating-ui/react";
 import {
   arrow,
   autoUpdate,
@@ -13,7 +13,7 @@ import {
   useFloating,
   useInteractions,
   useRole,
-} from "@floating-ui/react-dom-interactions";
+} from "@floating-ui/react";
 import cn from "classnames";
 
 import type { Type } from "../../atoms/variables";

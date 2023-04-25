@@ -1,4 +1,4 @@
-import type { Placement } from "@floating-ui/react-dom-interactions";
+import type { Placement } from "@floating-ui/react";
 import type { LinkProps } from "@remix-run/react";
 import { Link } from "@remix-run/react";
 import cn from "classnames";

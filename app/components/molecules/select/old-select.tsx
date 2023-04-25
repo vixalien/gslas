@@ -2,7 +2,7 @@ import type { ClassAttributes } from "react";
 import { useEffect } from "react";
 import { useRef, useState } from "react";
 import cn from "classnames";
-import type { Placement } from "@floating-ui/react-dom-interactions";
+import type { Placement } from "@floating-ui/react";
 import {
   autoUpdate,
   flip,
@@ -15,7 +15,7 @@ import {
   useFocus,
   useInteractions,
   useRole,
-} from "@floating-ui/react-dom-interactions";
+} from "@floating-ui/react";
 
 import type { Type } from "~/components/atoms/variables";
 import Icons from "~/components/atoms/icons";

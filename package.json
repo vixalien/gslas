@@ -16,7 +16,7 @@
     "start:cosmos": "serve cosmos-export"
   },
   "dependencies": {
-    "@floating-ui/react-dom-interactions": "^0.9.3",
+    "@floating-ui/react": "^0.23.1",
     "@fluent/bundle": "^0.17.1",
     "@fluent/langneg": "^0.6.2",
     "@fluent/react": "^0.14.1",
