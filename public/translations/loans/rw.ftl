@@ -40,6 +40,9 @@ loan-state = {$state ->
    [updated] {-loans-uppercase} zahinduwe
    [approved] {-loans-uppercase} zemejwe
    [paid] {-loans-uppercase} zarangije kwishyurwa
+   [requested] {-loans-uppercase} zasabwe
+   [monthly-total] {-loans-uppercase} zose uku kwezi
+   [monthly-approved] {-loans-uppercase} zemejwe uku kwezi
 }
 loan-state-text = {$state ->
   *[normal] {-loans-uppercase} wasabye.

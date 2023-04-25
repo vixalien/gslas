@@ -42,7 +42,7 @@ contribution-state = {$state ->
    [approved] Approved {-contributions-lowercase}
    [monthly] Average monthly {-contributions-lowercase}
    [total] Total {-contributions-lowercase}
-   [monthly-total] Total monthly {-contributions-lowercase}
+   [monthly-total] Total {-contributions-lowercase} this month
    [monthly-approved] {-contributions-uppercase} approved this month
 }
 contribution-state-text = {$state ->

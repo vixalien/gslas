@@ -42,6 +42,9 @@ loan-state = {$state ->
    [updated] Updated {-loans-lowercase}
    [approved] Approved {-loans-lowercase}
    [paid] Fully paid {-loans-lowercase}
+   [requested] Requested {-loans-lowercase}
+   [monthly-total] Total monthly {-loans-lowercase}
+   [monthly-approved] {-loans-uppercase} approved this month
 }
 loan-state-text = {$state ->
   *[normal] Your {-loans-lowercase}.

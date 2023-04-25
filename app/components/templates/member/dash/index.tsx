@@ -14,6 +14,7 @@ export interface DashboardCardsData {
   average_contributions_data?: Functions["average_contributions"]["Returns"][0];
   month_contributions_data?:
     Functions["get_all_contributions_this_month"]["Returns"];
+  month_loans_data?: Functions["get_all_loans_this_month"]["Returns"];
 }
 
 interface DashboardCardsProps extends DashboardCardsData {
@@ -27,6 +28,12 @@ const blank_contribution = {
   total_amount_all: 0,
 };
 
+const blank_loan = {
+  state: "all",
+  num_loans_all: 0,
+  total_amount_all: 0,
+};
+
 export const DashboardCards = (
   {
     loans_data,
@@ -35,16 +42,24 @@ export const DashboardCards = (
     extra_loans,
     extra_contributions,
     month_contributions_data,
+    month_loans_data,
   }: DashboardCardsProps,
 ) => {
   const { _ } = useFluent();
 
-  const loans = loans_data?.filter((i) => i.state === "all")[0];
-  const approved_loans = loans_data?.filter((i) => i.state === "approved")[0]!;
-  const paid_loans = loans_data?.filter((i) => i.state === "paid")[0]!;
-  const outstanding_loans = loans_data?.filter((i) =>
-    i.state === "outstanding"
-  )[0]!;
+  const loans = loans_data?.filter((i) => i.state === "all")[0] || blank_loan;
+  const approved_loans =
+    loans_data?.filter((i) => i.state === "approved")[0]! || blank_loan;
+  const paid_loans = loans_data?.filter((i) => i.state === "paid")[0]! ||
+    blank_loan;
+  const outstanding_loans =
+    loans_data?.filter((i) => i.state === "outstanding")[0]! || blank_loan;
+
+  const month_loans = month_loans_data?.filter((i) => i.state === "all")[0] ||
+    blank_loan;
+  const month_approved_loans =
+    month_loans_data?.filter((i) => i.state === "approved")[0]! ||
+    blank_loan;
 
   const contributions =
     contributions_data?.filter((i) => i.state === "all")[0] ||
@@ -80,7 +95,7 @@ export const DashboardCards = (
               cards={[
                 {
                   title: loans.num_loans_all.toString(),
-                  subtitle: _("loan-state", { state: "normal" }),
+                  subtitle: _("loan-state", { state: "requested" }),
                   content: <h4>{p(loans.total_amount_all)}</h4>,
                 },
                 {
@@ -117,6 +132,34 @@ export const DashboardCards = (
                   content: <h4>{p(outstanding_loans.total_amount_all)}</h4>,
                 },
                 ...(extra_loans || []),
+              ]}
+            />
+            <Spacer />
+            <StatusCards
+              keyProp="subtitle"
+              cards={[
+                {
+                  title: month_loans.num_loans_all.toString(),
+                  subtitle: _("loan-state", { state: "monthly-total" }),
+                  content: <h4>{p(loans.total_amount_all)}</h4>,
+                },
+                {
+                  title: month_approved_loans.num_loans_all
+                    .toString(),
+                  subtitle: _("loan-state", {
+                    state: "monthly-approved",
+                  }),
+                  content: <h4>{p(approved_loans.total_amount_all)}</h4>,
+                  actions: (
+                    <i>
+                      {prettyPercent(
+                        month_approved_loans.num_loans_all,
+                        month_loans.num_loans_all,
+                        0,
+                      )}
+                    </i>
+                  ),
+                },
               ]}
             />
           </>
@@ -235,6 +278,12 @@ export const getDashboardData = async (
       gid: group_id,
     });
 
+  const { data: month_loans_data, error: month_loans_error } = await supabase
+    .rpc("get_all_loans_this_month", {
+      uid,
+      group_id,
+    });
+
   const { data: month_contributions_data, error: month_contributions_error } =
     await supabase
       .rpc("get_all_contributions_this_month", {
@@ -244,10 +293,10 @@ export const getDashboardData = async (
 
   if (
     loans_error || contributions_error || average_contributions_error ||
-    month_contributions_error
+    month_contributions_error || month_loans_error
   ) {
     throw loans_error || contributions_error || average_contributions_error ||
-      month_contributions_error;
+      month_contributions_error || month_loans_error;
   }
 
   return {
@@ -256,5 +305,6 @@ export const getDashboardData = async (
     average_contributions_data: (average_contributions_data ?? [])
       ?.[0],
     month_contributions_data: month_contributions_data ?? [],
+    month_loans_data: month_loans_data ?? [],
   } as DashboardCardsData;
 };
