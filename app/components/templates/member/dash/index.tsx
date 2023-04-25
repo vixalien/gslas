@@ -6,18 +6,26 @@ import Description from "~/components/molecules/description";
 import { StatusCard, StatusCards } from "~/components/organisms/card";
 
 import { useFluent } from "~/lib/l10n";
-import { Functions } from "~/lib/supabase";
+import { Database, Functions } from "~/lib/supabase";
 
 export interface DashboardCardsData {
   loans_data?: Functions["get_all_loans"]["Returns"];
   contributions_data?: Functions["get_all_contributions"]["Returns"];
   average_contributions_data?: Functions["average_contributions"]["Returns"][0];
+  month_contributions_data?:
+    Functions["get_all_contributions_this_month"]["Returns"];
 }
 
 interface DashboardCardsProps extends DashboardCardsData {
   extra_loans?: StatusCard[];
   extra_contributions?: StatusCard[];
 }
+
+const blank_contribution = {
+  state: "all",
+  num_contributions_all: 0,
+  total_amount_all: 0,
+};
 
 export const DashboardCards = (
   {
@@ -26,6 +34,7 @@ export const DashboardCards = (
     average_contributions_data,
     extra_loans,
     extra_contributions,
+    month_contributions_data,
   }: DashboardCardsProps,
 ) => {
   const { _ } = useFluent();
@@ -37,10 +46,19 @@ export const DashboardCards = (
     i.state === "outstanding"
   )[0]!;
 
-  const contributions = contributions_data?.filter((i) => i.state === "all")[0];
-  const approved_contributions = contributions_data?.filter((i) =>
-    i.state === "approved"
-  )[0]!;
+  const contributions =
+    contributions_data?.filter((i) => i.state === "all")[0] ||
+    blank_contribution;
+  const approved_contributions =
+    contributions_data?.filter((i) => i.state === "approved")[0]! ||
+    blank_contribution;
+
+  const month_contributions =
+    month_contributions_data?.filter((i) => i.state === "all")[0] ||
+    blank_contribution;
+  const month_approved_contributions =
+    month_contributions_data?.filter((i) => i.state === "approved")[0]! ||
+    blank_contribution;
 
   const p = (data: number) => {
     return prettyPrice(data, { currency: "RWF ", decimals: 2 });
@@ -118,7 +136,7 @@ export const DashboardCards = (
               cards={[
                 {
                   title: contributions.num_contributions_all.toString(),
-                  subtitle: _("contribution-state", { state: "normal" }),
+                  subtitle: _("contribution-state", { state: "total" }),
                   content: <h4>{p(contributions.total_amount_all)}</h4>,
                 },
                 {
@@ -132,6 +150,36 @@ export const DashboardCards = (
                       {prettyPercent(
                         approved_contributions.num_contributions_all,
                         contributions.num_contributions_all,
+                        0,
+                      )}
+                    </i>
+                  ),
+                },
+                ...(extra_contributions || []),
+              ]}
+            />
+            <Spacer />
+            <StatusCards
+              keyProp="subtitle"
+              cards={[
+                {
+                  title: month_contributions.num_contributions_all.toString(),
+                  subtitle: _("contribution-state", { state: "monthly-total" }),
+                  content: <h4>{p(contributions.total_amount_all)}</h4>,
+                },
+                {
+                  title: month_approved_contributions.num_contributions_all
+                    .toString(),
+                  subtitle: _("contribution-state", {
+                    state: "monthly-approved",
+                  }),
+                  content: <h4>{p(approved_contributions.total_amount_all)}
+                  </h4>,
+                  actions: (
+                    <i>
+                      {prettyPercent(
+                        month_approved_contributions.num_contributions_all,
+                        month_contributions.num_contributions_all,
                         0,
                       )}
                     </i>
@@ -151,7 +199,6 @@ export const DashboardCards = (
                     ),
                   }]
                   : []),
-                ...(extra_contributions || []),
               ]}
             />
           </>
@@ -162,7 +209,7 @@ export const DashboardCards = (
 };
 
 export const getDashboardData = async (
-  supabase: SupabaseClient,
+  supabase: SupabaseClient<Database>,
   uid?: string,
   group_id?: number,
 ) => {
@@ -188,17 +235,26 @@ export const getDashboardData = async (
       gid: group_id,
     });
 
+  const { data: month_contributions_data, error: month_contributions_error } =
+    await supabase
+      .rpc("get_all_contributions", {
+        uid,
+        group_id,
+      });
+
   if (
-    loans_error || contributions_error || average_contributions_error
+    loans_error || contributions_error || average_contributions_error ||
+    month_contributions_error
   ) {
-    throw loans_error || contributions_error ||
-      average_contributions_error;
+    throw loans_error || contributions_error || average_contributions_error ||
+      month_contributions_error;
   }
 
   return {
-    contributions_data: contributions_data as unknown || [],
-    loans_data: loans_data as unknown || [],
-    average_contributions_data: (average_contributions_data as unknown[] || [])
+    contributions_data: contributions_data ?? [],
+    loans_data: loans_data ?? [],
+    average_contributions_data: (average_contributions_data ?? [])
       ?.[0],
+    month_contributions_data: month_contributions_data ?? [],
   } as DashboardCardsData;
 };

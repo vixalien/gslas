@@ -44,6 +44,9 @@ contribution-state = {$state ->
    [updated] {-contributions-uppercase} bwahinduwe
    [approved] {-contributions-uppercase} bwemejwe
    [monthly] {-contributions-uppercase} buri kwezi ugereranije
+   [total] {-contributions-uppercase} bwose
+   [monthly-total] {-contributions-uppercase} bwose uku kwezi
+   [monthly-approved] {-contributions-uppercase} bwemejwe uku kwezi
 }
 contribution-state-text = {$state ->
   *[normal] {-contributions-uppercase} bwatanzwe.

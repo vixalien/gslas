@@ -118,14 +118,6 @@ const Admin = () => {
       <Spacer />
       <DashboardCards
         {...data}
-        extra_contributions={[{
-          title: prettyNumber(count.contributionsThisMonth),
-          subtitle: "Contributions this month",
-        }]}
-        extra_loans={[{
-          title: prettyNumber(count.loansThisMonth),
-          subtitle: "Loans this month",
-        }]}
       />
     </div>
   );
@@ -139,8 +131,6 @@ interface LoaderData extends DashboardCardsData {
     groups: number;
     members: number;
     activeMembers: number;
-    contributionsThisMonth: number;
-    loansThisMonth: number;
   };
 }
 
@@ -173,20 +163,6 @@ export const loader: LoaderFunction = async ({ request }) => {
         supabase,
         "member",
         (member) => member.eq("active", true).eq("terminated", false),
-      ),
-      contributionsThisMonth: await count(
-        supabase,
-        "contribution",
-        (contribution) =>
-          contribution
-            .gt("created_at", dayjs().set("date", 1).toISOString()),
-      ),
-      loansThisMonth: await count(
-        supabase,
-        "loan",
-        (loan) =>
-          loan
-            .gt("created_at", dayjs().set("date", 1).toISOString()),
       ),
     },
     ...dash_data,
