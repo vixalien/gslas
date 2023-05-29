@@ -29,7 +29,6 @@ export const loader: LoaderFunction = async ({ params, request }) => {
     .from("group")
     .select(`*,members:member!group_id(*)`)
     .eq("id", id)
-    .eq("terminated", false)
     .eq("member.terminated", false);
 
   if (error) throw error;
