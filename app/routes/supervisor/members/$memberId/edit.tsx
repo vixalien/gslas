@@ -11,7 +11,7 @@ import {
   useParsedActionData,
   useParsedLoaderData,
 } from "~/lib/data";
-import { supabaseClient } from "~/lib/supabase";
+import { createSupabaseAdmin, supabaseClient } from "~/lib/supabase";
 
 import type { Group, MemberWithGroup } from "~/components/templates/member";
 import {
@@ -118,6 +118,8 @@ const memberSchema = z.object({
 
 export const action: ActionFunction = async ({ request, params }) => {
   const { supabase } = supabaseClient(request);
+  const supabaseAdmin = createSupabaseAdmin();
+  
   if (!params.memberId) throw new Response("Not Found", { status: 404 });
 
   const id = params.memberId;
@@ -134,14 +136,17 @@ export const action: ActionFunction = async ({ request, params }) => {
       .update(member)
       .match({ id });
 
+    console.log("before updating email");
+
     if (member.email) {
-      const { error } = await supabase
+      const { error } = await supabaseAdmin
         .auth.admin.updateUserById(id, {
           email: member.email,
         });
 
       if (error) throw error;
     }
+    console.log("after updating email");
 
     if (error || groupErrors) throw error || groupErrors;
     return redirect(`/supervisor/members/${params.memberId}`);

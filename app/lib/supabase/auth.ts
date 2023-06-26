@@ -5,7 +5,7 @@ import {
 } from "@supabase/supabase-js";
 import { omit } from "lodash";
 import { z } from "zod";
-import { Database, Tables } from ".";
+import { createSupabaseAdmin, Database, Tables } from ".";
 
 export type SupabaseClient = RawSupabaseClient<Database>;
 
@@ -32,13 +32,17 @@ export const signUp = async (
   supabase: SupabaseClient,
   values: Record<string, string>,
 ) => {
+  const supabaseAdmin = createSupabaseAdmin();
+
   const member = memberSchema.parse(values);
 
-  const { data: { user }, error: signupError } = await supabase
+  const { data: { user }, error: signupError } = await supabaseAdmin
     .auth
-    .signUp({
+    .admin
+    .createUser({
       email: member.email,
       password: member.password,
+      email_confirm: true,
     });
 
   if (signupError) throw signupError;
@@ -55,7 +59,7 @@ export const signUp = async (
 
   if (error) {
     try {
-      supabase.auth.admin.deleteUser(user.id);
+      supabaseAdmin.auth.admin.deleteUser(user.id);
     } catch {}
     throw error;
   }

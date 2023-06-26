@@ -11,7 +11,7 @@ import {
   useParsedActionData,
   useParsedLoaderData,
 } from "~/lib/data";
-import { supabaseClient } from "~/lib/supabase";
+import { createSupabaseAdmin, supabaseClient } from "~/lib/supabase";
 
 import {
   EditPartner,
@@ -59,6 +59,7 @@ export default PartnerView;
 
 export const loader: LoaderFunction = async ({ request, params }) => {
   const { supabase } = supabaseClient(request);
+
   const id = params.partnerId;
 
   const { data, error } = await supabase
@@ -91,6 +92,8 @@ const partnerSchema = z.object({
 
 export const action: ActionFunction = async ({ request, params }) => {
   const { supabase } = supabaseClient(request);
+  const supabaseAdmin = createSupabaseAdmin();
+  
   if (!params.partnerId) throw new Response("Not Found", { status: 404 });
 
   const id = params.partnerId;
@@ -105,7 +108,7 @@ export const action: ActionFunction = async ({ request, params }) => {
       .match({ id });
 
     if (partner.email) {
-      const { error } = await supabase
+      const { error } = await supabaseAdmin
         .auth.admin.updateUserById(id, {
           email: partner.email,
         });

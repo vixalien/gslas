@@ -2,7 +2,7 @@ import { redirect } from "@remix-run/node";
 import { AuthApiError } from "@supabase/supabase-js";
 import { omit } from "lodash";
 import { z } from "zod";
-import type { SupabaseClient, Tables } from ".";
+import { createSupabaseAdmin, type SupabaseClient, type Tables } from ".";
 
 const partnerSchema = z.object({
   names: z.string().min(4).max(100),
@@ -26,13 +26,17 @@ export const signUp = async (
   supabase: SupabaseClient,
   values: Record<string, string>,
 ) => {
+  const supabaseAdmin = createSupabaseAdmin();
+
   const partner = partnerSchema.parse(values);
 
   const { data: { user }, error: signupError } = await supabase
     .auth
-    .signUp({
+    .admin
+    .createUser({
       email: partner.email,
       password: partner.password,
+      email_confirm: true,
     });
 
   if (signupError) throw signupError;
@@ -49,7 +53,7 @@ export const signUp = async (
 
   if (error) {
     try {
-      supabase.auth.admin.deleteUser(user?.id!);
+      supabaseAdmin.auth.admin.deleteUser(user?.id!);
     } catch {}
     throw error;
   }

@@ -8,7 +8,7 @@ import {
   useParsedActionData,
 } from "~/lib/data";
 import { T } from "~/lib/l10n";
-import { supabaseClient } from "~/lib/supabase";
+import { createSupabaseAdmin } from "~/lib/supabase";
 
 const Account = () => {
   const data = useParsedActionData<Partner>();
@@ -33,7 +33,8 @@ const passwordSchema = z.object({
 });
 
 export const action: ActionFunction = async ({ request, params }) => {
-  const { supabase } = supabaseClient(request);
+  const supabaseAdmin = createSupabaseAdmin();
+
   if (!params.partnerId) throw new Response("Not Found", { status: 404 });
 
   const id = params.partnerId;
@@ -42,7 +43,7 @@ export const action: ActionFunction = async ({ request, params }) => {
   try {
     const partner = passwordSchema.parse(values);
 
-    const { error } = await supabase
+    const { error } = await supabaseAdmin
       .auth.admin.updateUserById(id, {
         password: partner.password,
       });

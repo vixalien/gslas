@@ -19,7 +19,11 @@ import {
   useParsedLoaderData,
 } from "~/lib/data";
 import { T, useFluent } from "~/lib/l10n";
-import { getAuthenticatedUser, supabaseClient } from "~/lib/supabase";
+import {
+  createSupabaseAdmin,
+  getAuthenticatedUser,
+  supabaseClient,
+} from "~/lib/supabase";
 
 const Account = () => {
   const loaderData = useParsedLoaderData<MemberWithGroup>();
@@ -72,6 +76,7 @@ export const loader: LoaderFunction = async ({ request }) => {
 };
 
 export const action: ActionFunction = async ({ request }) => {
+  const supabaseAdmin = createSupabaseAdmin();
   const { supabase, response } = supabaseClient(request);
   const account = await getAuthenticatedUser(request, supabase);
 
@@ -87,7 +92,7 @@ export const action: ActionFunction = async ({ request }) => {
     if (error) throw error;
 
     if (member.email !== account.email) {
-      const { error } = await supabase
+      const { error } = await supabaseAdmin
         .auth.admin.updateUserById(account.id, {
           email: member.email,
         });

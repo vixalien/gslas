@@ -28,3 +28,10 @@ export const supabaseClient = (request: Request) => {
 };
 
 export { Database };
+
+export const createSupabaseAdmin = () => {
+  return createClient<Database>(
+    process.env.SUPABASE_URL!,
+    process.env.SUPABASE_SERVICE_ROLE_KEY!,
+  );
+};

@@ -11,7 +11,7 @@ import {
   useParsedActionData,
   useParsedLoaderData,
 } from "~/lib/data";
-import { supabaseClient } from "~/lib/supabase";
+import { createSupabaseAdmin, supabaseClient } from "~/lib/supabase";
 
 import {
   EditSupervisor,
@@ -92,6 +92,8 @@ const supervisorSchema = z.object({
 });
 
 export const action: ActionFunction = async ({ request, params }) => {
+  const supabaseAdmin = createSupabaseAdmin();
+  
   const { supabase } = supabaseClient(request);
   if (!params.supervisorId) throw new Response("Not Found", { status: 404 });
 
@@ -106,7 +108,7 @@ export const action: ActionFunction = async ({ request, params }) => {
       .match({ id });
 
     if (supervisor.email) {
-      const { error } = await supabase
+      const { error } = await supabaseAdmin
         .auth.admin.updateUserById(id, {
           email: supervisor.email,
         });
