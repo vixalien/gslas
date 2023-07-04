@@ -192,8 +192,8 @@ const Contributions = () => {
         empty={_("nothing")}
       />
       <Spacer />
-      <T id="contribution-state" vars={{ state: "new" }}>
-        <h3>New contributions</h3>
+      <T id="contribution-state" vars={{ state: "updated" }}>
+        <h3>Updated contributions</h3>
       </T>
       <Table
         keyColumn="id"
