@@ -107,7 +107,7 @@ export const loader: LoaderFunction = async ({ request }) => {
   const { data, error } = await supabase
     .from("deposit")
     .select(
-      "*,initiator:initiator_id(id,names,terminated,group_id),loan:loan_id(id,amount,name)",
+      "*,initiator:member!initiator_id(id,names,terminated,group_id),loan:loan_id(id,amount,name)",
     )
     .eq("initiator.group_id", user.group_id)
     .eq("deleted", false)

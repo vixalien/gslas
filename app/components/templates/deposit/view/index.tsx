@@ -32,6 +32,8 @@ export const useViewDepositColumns = (
       header: _("member"),
       accessor: "initiator",
       format: (initiator: DepositWithInitiatorAndLoan["initiator"]) => {
+        if (!initiator) return;
+        
         return (
           <Link
             className="text link-text"
@@ -140,6 +142,8 @@ export const useDepositColumns = ({ status = true }: DepositColumns = {}) => {
       header: _("member"),
       accessor: "initiator",
       format: (initiator: DepositWithInitiatorAndLoan["initiator"]) => {
+        if (!initiator) return;
+
         return (
           <Link
             className="text link-text"
