@@ -104,14 +104,18 @@ export const loader: LoaderFunction = async ({ request }) => {
   const { supabase } = supabaseClient(request);
   const user = await getAuthenticatedUser(request, supabase);
 
-  const { data, error } = await supabase
+  let { data, error } = await supabase
     .from("deposit")
     .select(
-      "*,initiator:member!initiator_id(id,names,terminated,group_id),loan:loan_id(id,amount,name)",
+      "*,member!deposit_initiator_id_fkey(id,names,terminated,group_id),loan:loan_id(id,amount,name)",
     )
-    .eq("initiator.group_id", user.group_id)
+    // .not("member", "is", null)
+    .eq("member.group_id", user.group_id)
     .eq("deleted", false)
-    .eq("initiator.terminated", false);
+    .eq("member.terminated", false);
+
+  // @ts-expect-error
+  data = data?.filter((c) => c.member !== null);
 
   if (error) throw error;
 
@@ -124,19 +128,19 @@ export const loader: LoaderFunction = async ({ request }) => {
       supabase,
       "deposit",
       (q) =>
-        q.eq("initiator.group_id", user.group_id)
+        q.eq("member.group_id", user.group_id)
           .lt("created_at", new Date().toISOString())
           .gte(
             "created_at",
             new Date(new Date().setMonth(new Date().getMonth() - 1))
               .toISOString(),
           )
-          .eq("initiator.terminated", false)
+          .eq("member.terminated", false)
           .eq("loan.deleted", false)
           .eq("deleted", false)
           .not("confirmed", "is", null)
           .eq("needs_review", false),
-      "*,initiator:initiator_id(group_id,terminated),loan:loan_id(id,amount,name)",
+      "*,member:initiator_id(group_id,terminated),loan:loan_id(id,amount,name)",
     ) as any,
   } as LoaderData;
 };
