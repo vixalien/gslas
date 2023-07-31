@@ -155,74 +155,29 @@ export const loader: LoaderFunction = async ({ request }) => {
 export function ErrorBoundary() {
   const error = useRouteError();
 
-  if (isRouteErrorResponse(error)) {
-    return (
-      <>
-        <AppLocalizationProvider languages={[]} messages={[]}>
-          <CatchComponent error={error} />
-        </AppLocalizationProvider>
-      </>
-    );
-  }
-
   return (
-    <html>
-      <head>
-        <title>Oh no!</title>
-        <Meta />
-        <Links />
-      </head>
-      <body
-        style={{
-          maxWidth: 600,
-          margin: "30px auto",
-          wordWrap: "break-word",
-          padding: "0 10px",
-          width: "100%",
-        }}
-      >
-        <h1>Application Error!</h1>
-        <Spacer />
-        <Note variant="contrast" type="success">
-          The error has been reported and will be fixed as soon as possible.
-        </Note>
-        <Spacer />
-        {error instanceof Error
+    <>
+      <AppLocalizationProvider languages={[]} messages={[]}>
+        {isRouteErrorResponse(error)
           ? (
-            <>
-              <Description title="Error name">
-                {error.name}
-              </Description>
-              <Description title="Error message">
-                {error.message}
-              </Description>
-              {error.stack
-                ? (
-                  <Description title="Error stack">
-                    <pre>{error.stack}</pre>
-                  </Description>
-                )
-                : null}
-            </>
+            <CatchComponent
+              error={error.error ?? error.data}
+              error_response={error}
+            />
           )
-          : (
-            <>
-              <Description title="Error message">
-                {error}
-              </Description>
-            </>
-          )}
-        <Scripts />
-        <LiveReload />
-      </body>
-    </html>
+          : <CatchComponent error={error} />}
+      </AppLocalizationProvider>
+    </>
   );
 }
 
-export const CatchComponent = ({ error }: { error: ErrorResponse }) => {
+export const CatchComponent = (
+  { error, error_response }: {
+    error: Error | any;
+    error_response?: ErrorResponse;
+  },
+) => {
   const { _ } = useFluent();
-
-  console.log("error", error.data, error.error);
 
   return (
     <html lang="en">
@@ -250,25 +205,29 @@ export const CatchComponent = ({ error }: { error: ErrorResponse }) => {
               ]}
               content={
                 <Stack column>
-                  <h1>{error.status} - {error.statusText}</h1>
+                  <h1>
+                    {error_response
+                      ? `${error_response.status} - ${error_response.statusText}`
+                      : "Application Error"}
+                  </h1>
                   <Spacer />
                   <Button to="/" prefix={<Icons.LeftArrow />}>
                     Back to {name}
                   </Button>
                   <Spacer />
-                  {error.error
+                  {error instanceof Error
                     ? (
                       <>
                         <Description title="Error name">
-                          {error.error.name}
+                          {error.name}
                         </Description>
                         <Description title="Error message">
-                          {error.error.message}
+                          {error.message}
                         </Description>
-                        {error.error.stack
+                        {error.stack
                           ? (
                             <Description title="Error stack">
-                              <pre>{error.error.stack}</pre>
+                              <pre>{error.stack}</pre>
                             </Description>
                           )
                           : null}
@@ -277,7 +236,7 @@ export const CatchComponent = ({ error }: { error: ErrorResponse }) => {
                     : (
                       <>
                         <Description title="Error message">
-                          {error.data}
+                          {error}
                         </Description>
                       </>
                     )}
