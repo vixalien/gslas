@@ -1,6 +1,6 @@
 import { json, redirect } from "@remix-run/node";
 import type { ActionFunction } from "@remix-run/node";
-import { useTransition } from "@remix-run/react";
+import { useNavigation } from "@remix-run/react";
 import { capitalize } from "written";
 import { z } from "zod";
 
@@ -18,12 +18,12 @@ import { EditGroup, GroupPage } from "~/components/templates/group";
 
 export default function Login() {
   const parsedData = useParsedActionData<InsertGroup>();
-  const transition = useTransition();
+  const navigation = useNavigation();
 
-  if (transition.submission) {
+  if (navigation.formData) {
     return (
       <GroupPage
-        group={Object.fromEntries(transition.submission.formData) as any}
+        group={Object.fromEntries(navigation.formData ?? []) as any}
       />
     );
   }

@@ -11,7 +11,7 @@ import {
   useFetchers,
   useLoaderData,
   useRouteError,
-  useTransition,
+  useNavigation,
 } from "@remix-run/react";
 import { Toaster } from "react-hot-toast";
 import { z } from "zod";
@@ -79,26 +79,26 @@ export default function App() {
     { languages: string[]; messages: [string, string][] }
   >();
 
-  const transition = useTransition();
+  const navigation = useNavigation();
 
   const fetchers = useFetchers();
 
   const state = useMemo<"idle" | "loading">(
     function getGlobalState() {
       let states = [
-        transition.state,
+        navigation.state,
         ...fetchers.map((fetcher) => fetcher.state),
       ];
       if (states.every((state) => state === "idle")) return "idle";
       return "loading";
     },
-    [transition.state, fetchers],
+    [navigation.state, fetchers],
   );
 
   useEffect(() => {
     if (state === "loading") NProgress.start();
     if (state === "idle") NProgress.done();
-  }, [transition.state]);
+  }, [navigation.state]);
 
   return (
     <html lang="en">

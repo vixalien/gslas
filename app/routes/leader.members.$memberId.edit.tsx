@@ -1,6 +1,6 @@
 import type { ActionFunction, LoaderFunction } from "@remix-run/node";
 import { json, redirect } from "@remix-run/node";
-import { useTransition } from "@remix-run/react";
+import { useNavigation } from "@remix-run/react";
 import { z } from "zod";
 
 import Stack from "~/components/atoms/stack";
@@ -34,15 +34,15 @@ const MemberView = () => {
   const loaderData = useParsedLoaderData<MemberWithGroup, WithGroups>();
   const actionData = useParsedActionData<MemberWithGroup, WithGroups>();
 
-  const transition = useTransition();
+  const navigation = useNavigation();
 
-  if (transition.submission) {
+  if (navigation.formData) {
     return (
       <MemberPage
         member={{
           ...loaderData.values,
           ...actionData.values,
-          ...Object.fromEntries(transition.submission.formData) as any,
+          ...Object.fromEntries(navigation.formData ?? []) as any,
         }}
         leader={true}
       />

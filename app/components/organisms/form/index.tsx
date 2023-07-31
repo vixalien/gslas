@@ -1,7 +1,7 @@
 import _ from "lodash";
 import { Fragment } from "react";
 import type { FormProps as RemixFormProps } from "@remix-run/react";
-import { Form as RemixForm, useTransition } from "@remix-run/react";
+import { Form as RemixForm, useNavigation } from "@remix-run/react";
 import type { ZodIssue } from "zod";
 
 import type { CheckboxProps } from "~/components/atoms/checkbox";
@@ -110,7 +110,7 @@ const RenderItem = <Data extends {}>(
     data?: ParsedData<Data>;
   },
 ) => {
-  const transition = useTransition();
+  const navigation = useNavigation();
 
   if (props.component === "children") {
     return props.children;
@@ -137,7 +137,7 @@ const RenderItem = <Data extends {}>(
     return {
       ..._.omit(otherProps, ["noDefault", ...(omit || [])]),
       disabled:
-        (transition.state === "submitting" ? true : otherProps.disabled) ??
+        (navigation.formData ? true : otherProps.disabled) ??
           false,
     } as
       & Omit<BaseSchemaItem, "component" & V>
@@ -208,7 +208,7 @@ const RenderItem = <Data extends {}>(
           defaultValue={value}
           {...getProps(props, ["children", "submitting"])}
         >
-          {transition.state === "submitting" && props.submitting
+          {navigation.formData && props.submitting
             ? props.submitting
             : props.children}
         </Button>

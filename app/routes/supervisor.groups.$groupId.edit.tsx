@@ -1,6 +1,6 @@
 import type { ActionFunction, LoaderFunction } from "@remix-run/node";
 import { json, redirect } from "@remix-run/node";
-import { useTransition } from "@remix-run/react";
+import { useNavigation } from "@remix-run/react";
 import { z } from "zod";
 import { capitalize, parseNumber } from "written";
 
@@ -23,14 +23,14 @@ const GroupView = () => {
   const loaderData = useParsedLoaderData<Group>();
   const actionData = useParsedActionData<Group>();
 
-  const transition = useTransition();
+  const navigation = useNavigation();
 
-  if (transition.submission) {
+  if (navigation.formData) {
     return (
       <GroupPage
         group={{
           ...(actionData.hasValues ? actionData.values : loaderData.values),
-          ...Object.fromEntries(transition.submission.formData) as any,
+          ...Object.fromEntries(navigation.formData ?? []) as any,
           members: [],
         }}
       />

@@ -3,7 +3,7 @@ import {
   Form,
   useLoaderData,
   useSearchParams,
-  useTransition,
+  useNavigation,
 } from "@remix-run/react";
 
 import { supabaseClient } from "~/lib/supabase";
@@ -22,8 +22,8 @@ import { PartnerTable } from "~/components/templates/partner";
 const Partners = () => {
   const data = useLoaderData<LoaderData>();
   const [searchParams] = useSearchParams();
-  const transition = useTransition();
-  const submitting = transition.state === "submitting";
+  const navigation = useNavigation();
+  const submitting = !!navigation.formData;
 
   return (
     <Stack column align="stretch" style={{ maxWidth: 1300 }}>
@@ -60,6 +60,7 @@ const Partners = () => {
               <Button
                 prefix={submitting ? <Spinner /> : <Icons.Pass /> as any}
                 size="small"
+                disabled={submitting}
               >
                 {submitting ? "Updating..." : "Update"}
               </Button>
