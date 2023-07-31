@@ -4,7 +4,8 @@ module.exports = {
   watchPaths: ["!**/*.fixture.tsx"],
   future: {
     v2_normalizeFormMethod: true,
-    v2_meta: true
+    v2_meta: true,
+    v2_headers: true
   },
   // When running locally in development mode, we use the built in remix
   // server. This does not understand the vercel lambda module format,
