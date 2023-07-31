@@ -9,7 +9,7 @@ import Table from "~/components/organisms/table";
 import { T, useFluent } from "~/lib/l10n";
 import { getAuthenticatedUser, supabaseClient } from "~/lib/supabase";
 
-import { getColumns, IContribution } from ".";
+import { getColumns, IContribution } from "./leader.contributions._index";
 
 export const useStatusMap = () => {
   const { _ } = useFluent();
