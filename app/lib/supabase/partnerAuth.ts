@@ -30,7 +30,7 @@ export const signUp = async (
 
   const partner = partnerSchema.parse(values);
 
-  const { data: { user }, error: signupError } = await supabase
+  const { data: { user }, error: signupError } = await supabaseAdmin
     .auth
     .admin
     .createUser({
