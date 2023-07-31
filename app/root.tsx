@@ -1,5 +1,7 @@
 import type { LoaderFunction, V2_MetaFunction } from "@remix-run/node";
+import type { ErrorResponse } from "@remix-run/router";
 import {
+  isRouteErrorResponse,
   Links,
   LiveReload,
   Meta,
@@ -8,6 +10,7 @@ import {
   ScrollRestoration,
   useFetchers,
   useLoaderData,
+  useRouteError,
   useTransition,
 } from "@remix-run/react";
 import { Toaster } from "react-hot-toast";
@@ -149,8 +152,19 @@ export const loader: LoaderFunction = async ({ request }) => {
   };
 };
 
-export function ErrorBoundary({ error, ...data }: any) {
-  console.error(error);
+export function ErrorBoundary() {
+  const error = useRouteError();
+
+  if (isRouteErrorResponse(error)) {
+    return (
+      <>
+        <AppLocalizationProvider languages={[]} messages={[]}>
+          <CatchComponent error={error} />
+        </AppLocalizationProvider>
+      </>
+    );
+  }
+
   return (
     <html>
       <head>
@@ -205,8 +219,10 @@ export function ErrorBoundary({ error, ...data }: any) {
   );
 }
 
-export const CatchComponent = () => {
+export const CatchComponent = ({ error }: { error: ErrorResponse }) => {
   const { _ } = useFluent();
+
+  console.log("error", error.data, error.error);
 
   return (
     <html lang="en">
@@ -234,11 +250,37 @@ export const CatchComponent = () => {
               ]}
               content={
                 <Stack column>
-                  <h1>404 - Not Found</h1>
+                  <h1>{error.status} - {error.statusText}</h1>
                   <Spacer />
                   <Button to="/" prefix={<Icons.LeftArrow />}>
                     Back to {name}
                   </Button>
+                  <Spacer />
+                  {error.error
+                    ? (
+                      <>
+                        <Description title="Error name">
+                          {error.error.name}
+                        </Description>
+                        <Description title="Error message">
+                          {error.error.message}
+                        </Description>
+                        {error.error.stack
+                          ? (
+                            <Description title="Error stack">
+                              <pre>{error.error.stack}</pre>
+                            </Description>
+                          )
+                          : null}
+                      </>
+                    )
+                    : (
+                      <>
+                        <Description title="Error message">
+                          {error.data}
+                        </Description>
+                      </>
+                    )}
                 </Stack>
               }
               extra={<LanguageSwitcher />}
@@ -247,19 +289,5 @@ export const CatchComponent = () => {
         </CustomApp>
       </body>
     </html>
-  );
-};
-
-export const CatchBoundary = () => {
-  // const { languages, messages } = useLoaderData<
-  //   { languages: string[]; messages: [string, string][] }
-  // >();
-
-  return (
-    <>
-      <AppLocalizationProvider languages={[]} messages={[]}>
-        <CatchComponent />
-      </AppLocalizationProvider>
-    </>
   );
 };
