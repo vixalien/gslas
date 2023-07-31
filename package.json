@@ -7,7 +7,7 @@
     "build:remix": "remix build",
     "build:userdeps": "node scripts/generate-cosmos-userdeps.js",
     "build": "pnpm run build:microns && pnpm run build:css && pnpm run build:userdeps && pnpm run build:remix",
-    "dev": "NODE_ENV=development remix dev",
+    "dev": "remix dev",
     "start": "remix-serve build",
     "clean:css": "rm -rf app/styles/*",
     "dev:css": "pnpm run clean:css && stylus styles/app.styl styles/cosmos.styl -o app/styles -m -w --sourcemap-inline",
