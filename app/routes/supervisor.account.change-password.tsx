@@ -51,7 +51,7 @@ export const action: ActionFunction = async ({ request }) => {
 
     if (error) throw error;
 
-    return redirect(`/member/account`);
+    return redirect(`/supervisor/account`);
   } catch (errors) {
     return json({
       errors: normalizeErrors<keyof Member>(errors),
