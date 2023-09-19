@@ -185,22 +185,26 @@ export const loader: LoaderFunction = async ({ request }) => {
       activeMembers: await count(supabase, "member", (q) =>
         q
           .eq("group_id", user.group_id)
-          .eq("active", true)),
+          .eq("active", true)
+          .eq("terminated", false)),
       inActiveMembers: await count(supabase, "member", (q) =>
         q
           .eq("group_id", user.group_id)
-          .eq("active", false)),
+          .eq("active", false)
+          .eq("terminated", false)),
     },
     contributions: {
       newer: await count(supabase, "contribution", (q) =>
         q
           .eq("group_id", user.group_id)
-          .eq("reviewed", false)),
+          .eq("reviewed", false)
+          .eq("deleted", false)),
       updated: await count(supabase, "contribution", (q) =>
         q
           .eq("group_id", user.group_id)
           .eq("reviewed", true)
-          .eq("needs_review", true)),
+          .eq("needs_review", true)
+          .eq("deleted", false)),
       this_month: await count(
         supabase,
         "contribution",
@@ -221,12 +225,14 @@ export const loader: LoaderFunction = async ({ request }) => {
       newer: await count(supabase, "loan", (q) =>
         q
           .eq("group_id", user.group_id)
-          .eq("reviewed", false)),
+          .eq("reviewed", false)
+          .eq("deleted", false)),
       updated: await count(supabase, "loan", (q) =>
         q
           .eq("group_id", user.group_id)
           .eq("reviewed", true)
-          .eq("needs_review", true)),
+          .eq("needs_review", true)
+          .eq("deleted", false)),
       this_month: await count(
         supabase,
         "loan",
