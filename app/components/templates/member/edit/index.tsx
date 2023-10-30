@@ -412,18 +412,23 @@ export const EditMember = (
               submitting: submitting || _("submitting-member"),
               to: undefined,
             },
-            ...ifCondition((profile === true) || (supervisor === true), [
-              {
-                component: "button",
-                type: "button",
-                name: "change-password",
-                children: _("change-password"),
-                to: supervisor
-                  ? `/supervisor/members/${data?.values.id!}/change-password`
-                  : "/member/account/change-password",
-                variant: "inline",
-              },
-            ]),
+            ...ifCondition(
+              (profile === true) || (supervisor === true) || (leader == true),
+              [
+                {
+                  component: "button",
+                  type: "button",
+                  name: "change-password",
+                  children: _("change-password"),
+                  to: leader
+                    ? `/leader/members/${data?.values.id!}/change-password`
+                    : supervisor
+                    ? `/supervisor/members/${data?.values.id!}/change-password`
+                    : "/member/account/change-password",
+                  variant: "inline",
+                },
+              ],
+            ),
           ]}
         >
           <Spacer block={0.5} />
