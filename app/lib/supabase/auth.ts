@@ -6,8 +6,16 @@ import {
 import { omit } from "lodash";
 import { z } from "zod";
 import { createSupabaseAdmin, Database, Tables } from ".";
+import { capitalize } from "written";
 
 export type SupabaseClient = RawSupabaseClient<Database>;
+
+const sql_date = z
+  .preprocess(
+    (val) => new Date(val as string).toISOString().split("T")[0],
+    z.string(),
+  )
+  .default(new Date().toISOString().split("T")[0]);
 
 const memberSchema = z.object({
   names: z.string().min(4).max(100),
@@ -21,6 +29,13 @@ const memberSchema = z.object({
   group_id: z.string().transform(Number),
   password: z.string().min(8).max(100),
   password_confirmation: z.string().min(8).max(100),
+  joined: sql_date,
+  country: z.string().trim().min(1).transform(capitalize),
+  province: z.string().trim().min(1).transform(capitalize),
+  district: z.string().trim().min(1).transform(capitalize),
+  sector: z.string().trim().min(1).transform(capitalize),
+  cell: z.string().trim().min(1).transform(capitalize),
+  village: z.string().trim().min(1).transform(capitalize),
 }).refine((data) => data.password === data.password_confirmation, {
   message: "doesn't match password",
   path: ["password_confirmation"],
